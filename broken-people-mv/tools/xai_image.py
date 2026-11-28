@@ -6,11 +6,11 @@ refs -> /v1/images/edits (reference images), no refs -> /v1/images/generations. 
 import argparse, base64, json, os, subprocess, sys, urllib.request, urllib.error, concurrent.futures as cf
 
 API = "https://api.x.ai/v1"
-STYLE = ("Black-and-white hand-drawn graphic novel illustration in the exact drawing style of the style reference image: "
-         "ink linework, fine pen crosshatching, rough pencil strokes, grey watercolor ink washes, charcoal shading, traditional "
-         "paper texture, imperfect handmade lines, realistic human proportions, expressive faces, European underground graphic "
-         "novel and mature manga aesthetics, brutalist concrete architecture, film-noir composition. Monochrome only. "
-         "Full-bleed 16:9 image that fills the whole frame edge to edge. ")
+STYLE = (""
+
+
+
+         "Full-bleed 16:9 film frame that fills the whole image edge to edge. ")
 
 ap = argparse.ArgumentParser(); ap.add_argument("shots"); ap.add_argument("out")
 ap.add_argument("--jobs", type=int, default=3); ap.add_argument("--only", default="")
