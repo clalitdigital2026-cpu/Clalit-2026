@@ -1,0 +1,7 @@
+mode: image-to-video
+request_id: fbe9a917-630d-993a-8b54-99cc3be36700
+status: pending
+status: done
+duration: 7s
+v2/samples/s3_blindfold.mp4
+source-url: https://vidgen.x.ai/xai-vidgen-bucket/xai-video-fbe9a917-630d-993a-8b54-99cc3be36700.mp4

@@ -1,0 +1,7 @@
+mode: image-to-video
+request_id: 46ce2fd4-51fb-91bb-9ec9-6378b740f2af
+status: pending
+status: done
+duration: 7s
+v2/samples/s1_freeze.mp4
+source-url: https://vidgen.x.ai/xai-vidgen-bucket/xai-video-46ce2fd4-51fb-91bb-9ec9-6378b740f2af.mp4

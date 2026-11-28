@@ -1,0 +1,7 @@
+mode: image-to-video
+request_id: 0ad791b4-1d01-9d10-952a-7820a28ad944
+status: pending
+status: done
+duration: 7s
+v2/samples/s2_rain.mp4
+source-url: https://vidgen.x.ai/xai-vidgen-bucket/xai-video-0ad791b4-1d01-9d10-952a-7820a28ad944.mp4
