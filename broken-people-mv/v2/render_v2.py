@@ -104,9 +104,16 @@ def shot_image(s, t, fi):
         m = cv2.GaussianBlur(m, (0, 0), 0.03 * OW)
         bg = fr[0].astype(np.float32) / 255
         img = img * m + bg * (1 - m)
-    if s["id"] == "b24":  # point of view: the world comes into focus
-        sig = (1 - ease(min(1, u / 0.7))) * 14 * SC
-        if sig > 0.3: img = cv2.GaussianBlur(img, (0, 0), sig)
+    if s["id"] == "b24":  # point of view: the world comes into focus, but stays charcoal and never fully clean
+        sig = (5.5 + (1 - ease(min(1, u / 0.8))) * 9) * SC
+        soft = cv2.GaussianBlur(img, (0, 0), sig)
+        g8 = (cv2.GaussianBlur(img, (0, 0), 1.2 * SC) * 255).astype(np.uint8)
+        lines = cv2.GaussianBlur(cv2.Canny(g8, 40, 110).astype(np.float32) / 255, (0, 0), 1.1 * SC + 0.3)
+        smudge = cv2.GaussianBlur(np.random.default_rng(int(dt * 12)).random((OH // 6, OW // 6)).astype(np.float32), (0, 0), 2)
+        smudge = cv2.resize(smudge, (OW, OH)) * 0.12
+        hatch = cv2.resize(np.random.default_rng(5).random((OH // 3, OW // 3)).astype(np.float32), (OW, OH))
+        hatch = cv2.filter2D(hatch, -1, np.eye(9, dtype=np.float32) / 9)          # diagonal charcoal strokes
+        img = np.clip(soft * 0.9 + 0.05 - lines * 0.7 * (0.4 + 0.6 * ease(u)) - smudge - (hatch - 0.5) * 0.18 * (1 - soft), 0, 1)
     return img
 
 # ------------------------------------------------------------------ look
