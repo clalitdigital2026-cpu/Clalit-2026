@@ -98,28 +98,16 @@ body{font-family:RubikL,Rubik,sans-serif;color:var(--n);direction:rtl}
     </div>
   </section>
 
-  <!-- ============ SCENE 3 : OVERVIEW ============ -->
+  <!-- ============ SCENE 3 : OVERVIEW (calendar) ============ -->
   <section class="scene" id="s3">
-    <div class="abs" style="left:0;right:0;top:110px;text-align:center">
+    <div class="abs" style="right:130px;top:250px;width:760px">
       <div class="chip l" id="s3kick">בקצרה</div>
+      <div class="line" style="margin-top:34px"><span class="s3t" style="font-size:96px;font-weight:900">העבודות יימשכו</span></div>
+      <div class="line"><span class="s3t" style="font-size:128px;font-weight:900;color:var(--g)">3 שבועות</span></div>
+      <div class="line" style="margin-top:20px"><span class="s3t" style="font-size:70px;font-weight:800">שבוע אחד לכל קומה</span></div>
+      <div id="s3days" style="margin-top:34px;font-size:46px;color:var(--gray)">ימים ראשון עד חמישי</div>
     </div>
-    <div class="abs" style="left:0;right:0;top:270px;display:flex;justify-content:center;gap:60px">
-      <div class="card s3card" style="width:470px;height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">
-        <div class="s3num" style="font-size:260px;font-weight:900;color:var(--g);line-height:1">3</div>
-        <div style="font-size:72px;font-weight:800;margin-top:10px">קומות</div>
-        <div style="font-size:40px;color:var(--gray);margin-top:14px" class="ltr">13 · 14 · 15</div>
-      </div>
-      <div class="card s3card" style="width:470px;height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">
-        <div class="s3num" style="font-size:260px;font-weight:900;color:var(--b);line-height:1">3</div>
-        <div style="font-size:72px;font-weight:800;margin-top:10px">שבועות</div>
-        <div style="font-size:40px;color:var(--gray);margin-top:14px">במהלך דצמבר</div>
-      </div>
-      <div class="card s3card" style="width:470px;height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">
-        <div class="s3num" style="font-size:260px;font-weight:900;color:var(--g);line-height:1">1</div>
-        <div style="font-size:62px;font-weight:800;margin-top:10px;white-space:nowrap">שבוע לכל קומה</div>
-        <div style="font-size:40px;color:var(--gray);margin-top:14px">ימים ראשון עד חמישי</div>
-      </div>
-    </div>
+    <div id="s3cal" class="card abs" style="left:100px;top:110px;width:960px;height:860px;padding:40px 40px"></div>
   </section>
 
   <!-- ============ SCENE 4 : SCHEDULE ============ -->
@@ -362,14 +350,35 @@ tl.to('#s2sticker',{scale:1,rotation:12,duration:.7,ease:'back.out(2.2)'},10.7);
 tl.to('#s2frame',{rotation:0,duration:3,ease:'sine.inOut'},10.5);
 sceneOut('#s2',13.5);
 
-/* ================= SCENE 3 (14-20) ================= */
+/* ================= SCENE 3 (14-20) : calendar ================= */
 show('#s3',14);
-popIn('#s3kick',14.1);
-gsap.set('.s3card',{y:120,autoAlpha:0,rotationX:30});
-tl.to('.s3card',{y:0,autoAlpha:1,rotationX:0,duration:.9,ease:'power3.out',stagger:.22},14.3);
-gsap.set('.s3num',{scale:0});
-tl.to('.s3num',{scale:1,duration:.7,ease:'elastic.out(1,.5)',stagger:.22},14.7);
-tl.to('.s3card',{y:-14,duration:.6,ease:'sine.inOut',yoyo:true,repeat:5,stagger:.25},16);
+(()=>{
+  const cal=$('#s3cal');const C=96,R=112,GR=920,G0=100; // grid right edge x, header offset
+  let h=`<div class="abs" style="right:40px;top:34px;font-size:60px;font-weight:900">דצמבר</div>`;
+  const wd=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+  wd.forEach((d,i)=>h+=`<div class="abs" style="left:${GR-(i+1)*C}px;top:${G0+40}px;width:${C}px;text-align:center;font-size:34px;font-weight:700;color:${i>4?'#B7C3BC':'var(--gray)'}">${d}</div>`);
+  const rows=[[null,null,1,2,3,4,5],[6,7,8,9,10,11,12],[13,14,15,16,17,18,19],[20,21,22,23,24,25,26],[27,28,29,30,31,null,null]];
+  const hl={1:['13','#00A651'],2:['14','#00AEEF'],3:['15','#0B2340']};
+  rows.forEach((r,ri)=>{const y=G0+100+ri*R;
+    if(hl[ri]){const [f,c]=hl[ri];
+      h+=`<div class="abs s3bar" id="s3bar${ri}" style="left:${GR-5*C+6}px;top:${y+8}px;width:${5*C-12}px;height:${R-16}px;border-radius:26px;background:${c};transform-origin:100% 50%"></div>`;
+      h+=`<div class="abs s3tag" id="s3tag${ri}" style="left:30px;top:${y+16}px;height:${R-32}px;padding:0 20px;border-radius:18px;border:4px solid ${c};color:${c};display:flex;align-items:center;font-size:36px;font-weight:900;white-space:nowrap">קומה ${f}</div>`;}
+    r.forEach((d,i)=>{if(d==null)return;const on=hl[ri]&&i<5;
+      h+=`<div class="abs ${on?'s3on'+ri:''}" style="left:${GR-(i+1)*C}px;top:${y}px;width:${C}px;height:${R}px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:${on?800:500};color:${i>4?'#B7C3BC':'#0B2340'}">${d}</div>`;});
+  });
+  cal.innerHTML=h;
+})();
+gsap.set('#s3cal',{x:-100,autoAlpha:0});
+tl.to('#s3cal',{x:0,autoAlpha:1,duration:.8,ease:'power3.out'},14.05);
+upIn('#s3kick',14.2);
+lineIn('.s3t',14.4,.25);
+upIn('#s3days',15.4,{y:20});
+gsap.set('.s3bar',{scaleX:0});gsap.set('.s3tag',{autoAlpha:0,x:-30});
+[1,2,3].forEach((ri,k)=>{const t=15.0+k*.9;
+  tl.to('#s3bar'+ri,{scaleX:1,duration:.6,ease:'power2.inOut'},t);
+  tl.to('.s3on'+ri,{color:'#fff',duration:.25,stagger:.06},t+.15);
+  tl.to('#s3tag'+ri,{autoAlpha:1,x:0,duration:.45,ease:'back.out(2)'},t+.4);
+});
 sceneOut('#s3',19.5);
 
 /* ================= SCENE 4 (20-36) ================= */
