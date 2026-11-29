@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Phone Booths Refresh</title>
+<style>
+@font-face{font-family:Rubik;font-weight:300;src:url(assets/rubik-hebrew-300-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:400;src:url(assets/rubik-hebrew-400-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:500;src:url(assets/rubik-hebrew-500-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:700;src:url(assets/rubik-hebrew-700-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:800;src:url(assets/rubik-hebrew-800-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:900;src:url(assets/rubik-hebrew-900-normal.woff2) format('woff2')}
+@font-face{font-family:RubikL;font-weight:400;src:url(assets/rubik-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:RubikL;font-weight:700;src:url(assets/rubik-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:RubikL;font-weight:800;src:url(assets/rubik-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:RubikL;font-weight:900;src:url(assets/rubik-latin-900-normal.woff2) format('woff2')}
+:root{--g:#00A651;--gd:#008A43;--b:#00AEEF;--n:#0B2340;--gray:#5B6B7C;--bg:#F2F7F4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{font-family:RubikL,Rubik,sans-serif;color:var(--n);direction:rtl}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+.abs{position:absolute}
+.scene{position:absolute;inset:0;visibility:hidden;opacity:0}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35}
+.chip{display:inline-block;padding:14px 34px;border-radius:999px;font-weight:700;font-size:40px}
+.chip.g{background:var(--g);color:#fff}
+.chip.l{background:#DFF3E7;color:var(--gd)}
+.chip.b{background:#DDF3FC;color:#0079A8}
+.card{background:#fff;border-radius:40px;box-shadow:0 30px 80px rgba(11,35,64,.12)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.line{overflow:hidden;padding-bottom:.08em}
+.line>span{display:inline-block}
+#footer{position:absolute;left:70px;bottom:44px;display:flex;align-items:center;gap:26px;direction:ltr}
+#footer img{height:54px}
+#footer span{font-size:28px;font-weight:500;color:var(--gray);direction:rtl}
+.badge{width:150px;height:150px;border-radius:50%;background:var(--g);color:#fff;font-size:100px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,166,81,.35)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="blob1" style="width:900px;height:900px;background:#7FDCA6;left:-250px;top:-300px"></div>
+  <div class="blob" id="blob2" style="width:800px;height:800px;background:#8DDCF7;right:-250px;bottom:-320px"></div>
+  <div class="blob" id="blob3" style="width:520px;height:520px;background:#BDEFD0;left:900px;top:600px"></div>
+
+  <!-- ============ SCENE 1 : INTRO ============ -->
+  <section class="scene" id="s1">
+    <img id="s1logo" class="abs" src="assets/logo.png" style="height:130px;left:50%;top:110px;transform:translateX(-50%)">
+    <div id="s1band" class="abs" style="left:240px;top:330px;width:1440px;height:230px;border-radius:40px;background:var(--g);display:flex;align-items:center;justify-content:center;clip-path:inset(0 0 0 100% round 40px)">
+      <div style="font-size:150px;font-weight:900;color:#fff;letter-spacing:-2px">תאי הפון בוטים</div>
+    </div>
+    <div id="s1drips"></div>
+    <div id="s1roller" class="abs" style="left:1545px;top:300px;width:200px;height:290px;transform-origin:50% 50%">
+      <svg viewBox="0 0 200 290" width="200" height="290" style="transform:rotate(-90deg)">
+        <rect x="6" y="8" width="188" height="64" rx="32" fill="#00A651"/>
+        <rect x="20" y="18" width="160" height="12" rx="6" fill="#fff" opacity=".35"/>
+        <path d="M194 40 H200 V100 L100 112 V150" stroke="#0B2340" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="84" y="146" width="32" height="136" rx="16" fill="#0B2340"/>
+      </svg>
+    </div>
+    <div id="s1sub" class="abs" style="left:0;right:0;top:600px;text-align:center;font-size:110px;font-weight:800">
+      <div class="line"><span>מקבלים <span style="color:var(--g)">צבע חדש!</span></span></div>
+    </div>
+    <div class="abs" style="left:0;right:0;top:790px;display:flex;justify-content:center;gap:30px">
+      <div class="chip l s1chip" style="font-size:46px">קומות <span class="ltr">13–15</span></div>
+      <div class="chip b s1chip" style="font-size:46px">במהלך חודש דצמבר</div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 2 : WHAT ============ -->
+  <section class="scene" id="s2">
+    <div id="s2frame" class="abs" style="left:150px;top:140px;width:600px;height:800px;border-radius:40px;overflow:hidden;box-shadow:0 40px 90px rgba(11,35,64,.25);border:12px solid #fff">
+      <img src="assets/booth.jpg" class="abs" style="inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.55) brightness(.8) contrast(.95)">
+      <div id="s2fresh" class="abs" style="inset:0;clip-path:inset(0 0 100% 0)">
+        <img src="assets/booth.jpg" class="abs" style="inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.35) brightness(1.12)">
+        <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(0,166,81,.18),rgba(0,174,239,.10))"></div>
+        <div id="s2gloss" class="abs" style="top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(20deg)"></div>
+      </div>
+    </div>
+    <div id="s2roller" class="abs" style="left:250px;top:60px;width:400px;height:300px">
+      <svg viewBox="0 0 200 150" width="400" height="300">
+        <rect x="6" y="8" width="188" height="56" rx="28" fill="#00A651"/>
+        <rect x="20" y="16" width="160" height="10" rx="5" fill="#fff" opacity=".35"/>
+        <path d="M194 36 H200 V80 L100 90 V112" stroke="#0B2340" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="86" y="108" width="28" height="60" rx="14" fill="#0B2340"/>
+      </svg>
+    </div>
+    <div id="s2spark"></div>
+    <div id="s2sticker" class="abs" style="left:610px;top:100px;width:230px;height:230px;border-radius:50%;background:var(--b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:54px;line-height:1.05;box-shadow:0 20px 40px rgba(0,174,239,.4)">רענון<br><span style="font-size:40px;font-weight:700">ושדרוג</span></div>
+
+    <div class="abs" style="right:140px;top:230px;width:940px">
+      <div class="chip l" id="s2kick">מה הולך לקרות?</div>
+      <div style="font-size:112px;font-weight:900;line-height:1.08;margin-top:40px">
+        <div class="line"><span class="s2t">צביעה ורענון</span></div>
+        <div class="line"><span class="s2t" style="color:var(--g)">של כל תאי</span></div>
+        <div class="line"><span class="s2t" style="color:var(--g)">הפון בוטים</span></div>
+      </div>
+      <div id="s2sub" style="font-size:46px;font-weight:400;color:var(--gray);margin-top:40px;line-height:1.35">במסגרת תחזוקת ושדרוג סביבת העבודה<br>בקומות <span class="ltr">13–15</span></div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 3 : OVERVIEW ============ -->
+  <section class="scene" id="s3">
+    <div class="abs" style="left:0;right:0;top:110px;text-align:center">
+      <div class="chip l" id="s3kick">בקצרה</div>
+    </div>
+    <div class="abs" style="left:0;right:0;top:270px;display:flex;justify-content:center;gap:60px">
+      <div class="card s3card" style="width:470px;height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="s3num" style="font-size:260px;font-weight:900;color:var(--g);line-height:1">3</div>
+        <div style="font-size:72px;font-weight:800;margin-top:10px">קומות</div>
+        <div style="font-size:40px;color:var(--gray);margin-top:14px" class="ltr">13 · 14 · 15</div>
+      </div>
+      <div class="card s3card" style="width:470px;height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="s3num" style="font-size:260px;font-weight:900;color:var(--b);line-height:1">3</div>
+        <div style="font-size:72px;font-weight:800;margin-top:10px">שבועות</div>
+        <div style="font-size:40px;color:var(--gray);margin-top:14px">במהלך דצמבר</div>
+      </div>
+      <div class="card s3card" style="width:470px;height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="s3num" style="font-size:260px;font-weight:900;color:var(--g);line-height:1">1</div>
+        <div style="font-size:62px;font-weight:800;margin-top:10px;white-space:nowrap">שבוע לכל קומה</div>
+        <div style="font-size:40px;color:var(--gray);margin-top:14px">ימים ראשון עד חמישי</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 4 : SCHEDULE ============ -->
+  <section class="scene" id="s4">
+    <div class="abs" style="right:140px;top:80px;text-align:right">
+      <div class="chip l" id="s4kick">לוח הזמנים</div>
+      <div id="s4title" style="font-size:84px;font-weight:900;margin-top:18px">שבוע לכל קומה</div>
+    </div>
+    <div id="s4building" class="abs" style="left:130px;top:150px;width:700px;height:800px"></div>
+    <div id="s4cards" class="abs" style="left:930px;top:330px;width:850px;height:400px"></div>
+    <div id="s4summary" class="abs" style="left:930px;top:300px;width:850px"></div>
+    <div id="s4prog" class="abs" style="left:930px;top:790px;width:850px;display:flex;gap:18px"></div>
+  </section>
+
+  <!-- ============ SCENE 5 : WHAT YOU NEED ============ -->
+  <section class="scene" id="s5">
+    <div id="s5circle" class="abs" style="inset:0;background:var(--g);clip-path:circle(0% at 50% 50%)"></div>
+    <div id="s5rings"></div>
+    <div class="abs" style="left:0;right:0;top:330px;text-align:center;color:#fff">
+      <div id="s5title" style="font-size:200px;font-weight:900;line-height:1">מה נדרש מכם?</div>
+      <svg id="s5squig" width="900" height="60" viewBox="0 0 900 60" style="margin-top:20px"><path d="M10 30 Q 60 0 110 30 T 210 30 T 310 30 T 410 30 T 510 30 T 610 30 T 710 30 T 810 30 T 890 30" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity=".9"/></svg>
+      <div style="margin-top:30px"><div id="s5chip" class="chip" style="background:#fff;color:var(--gd);font-size:60px;padding:18px 50px">2 צעדים פשוטים</div></div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 6 : STEP 1 ============ -->
+  <section class="scene" id="s6">
+    <div class="abs" style="right:110px;top:110px;width:820px">
+      <div style="display:flex;align-items:center;gap:36px">
+        <div class="badge" id="s6badge">1</div>
+        <div id="s6head" style="font-size:110px;font-weight:900">היערכו מראש</div>
+      </div>
+      <div style="margin-top:70px">
+        <div class="s6l" style="font-size:58px;font-weight:700">עובדים מתוך הפון בוטים?</div>
+        <div class="s6l" style="font-size:84px;font-weight:900;color:var(--g);line-height:1.1;margin-top:26px">מצאו מקום ישיבה<br>חלופי</div>
+        <div class="s6l" style="font-size:48px;font-weight:400;color:var(--gray);margin-top:30px;line-height:1.35">בימים שבהם מתבצעות<br>העבודות בקומה שלכם</div>
+      </div>
+    </div>
+    <div id="s6vis" class="card abs" style="left:90px;top:130px;width:880px;height:800px;overflow:hidden">
+      <div class="abs" style="inset:0;background-image:radial-gradient(#D7E3DC 3px,transparent 3px);background-size:44px 44px;opacity:.7"></div>
+      <!-- booth -->
+      <div id="s6booth" class="abs" style="left:520px;top:110px;width:300px;height:400px;border:14px solid var(--n);border-radius:26px;background:#E6F6EC">
+        <div class="abs" style="left:-14px;bottom:60px;width:14px;height:120px;background:#fff"></div>
+        <div class="abs" style="left:110px;top:30px;width:150px;height:70px;background:#C99E6B;border-radius:10px"></div>
+        <div class="abs" style="left:150px;top:-50px;font-size:34px;font-weight:800;color:var(--n);white-space:nowrap">פון בוט</div>
+        <div id="s6tape" class="abs" style="inset:-14px;overflow:hidden;border-radius:26px">
+          <div class="s6strip abs" style="left:-80px;top:120px;width:480px;height:56px;background:repeating-linear-gradient(45deg,#FFC928 0 30px,#0B2340 30px 60px);transform:rotate(-28deg)"></div>
+          <div class="s6strip abs" style="left:-80px;top:220px;width:480px;height:56px;background:repeating-linear-gradient(45deg,#FFC928 0 30px,#0B2340 30px 60px);transform:rotate(28deg)"></div>
+        </div>
+      </div>
+      <div id="s6sign" class="abs" style="left:560px;top:540px;padding:14px 30px;background:#FFC928;color:var(--n);font-size:40px;font-weight:900;border-radius:16px;box-shadow:0 10px 20px rgba(0,0,0,.12)">בצביעה 🖌</div>
+      <!-- paint bucket -->
+      <svg id="s6bucket" class="abs" style="left:740px;top:560px" width="120" height="130" viewBox="0 0 120 130">
+        <path d="M14 30 H106 L96 124 H24 Z" fill="#00AEEF"/>
+        <ellipse cx="60" cy="30" rx="46" ry="12" fill="#00A651"/>
+        <path d="M30 32 q0 24 8 30 q8 6 8 -10" fill="#00A651"/>
+        <path d="M16 28 Q60 -18 104 28" stroke="#0B2340" stroke-width="6" fill="none"/>
+      </svg>
+      <!-- alternative desk -->
+      <div id="s6desk" class="abs" style="left:70px;top:450px;width:330px;height:240px">
+        <div class="abs" style="left:0;top:90px;width:330px;height:110px;background:#C99E6B;border-radius:16px"></div>
+        <div class="abs" style="left:120px;top:20px;width:110px;height:76px;background:var(--n);border-radius:10px"></div>
+        <div class="abs" style="left:162px;top:94px;width:26px;height:10px;background:var(--n)"></div>
+        <div class="abs" style="left:0;top:215px;width:330px;text-align:center;font-size:36px;font-weight:800;color:var(--gd);white-space:nowrap">עמדה חלופית</div>
+      </div>
+      <div id="s6dots"></div>
+      <!-- pin -->
+      <svg id="s6pin" class="abs" style="left:175px;top:300px" width="120" height="150" viewBox="0 0 120 150">
+        <path d="M60 145 C60 145 10 85 10 55 A50 50 0 1 1 110 55 C110 85 60 145 60 145Z" fill="#00A651"/>
+        <circle cx="60" cy="55" r="20" fill="#fff"/>
+      </svg>
+      <div id="s6ring" class="abs" style="left:175px;top:410px;width:120px;height:40px;border:6px solid var(--g);border-radius:50%"></div>
+      <!-- person -->
+      <div id="s6person" class="abs" style="left:610px;top:200px;width:120px;height:180px">
+        <svg width="120" height="180" viewBox="0 0 120 180">
+          <circle cx="60" cy="38" r="32" fill="#0B2340"/>
+          <path d="M14 180 V120 A46 46 0 0 1 106 120 V180Z" fill="#00AEEF"/>
+        </svg>
+        <div id="s6q" class="abs" style="left:96px;top:-50px;width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.15);font-size:54px;font-weight:900;color:var(--b);display:flex;align-items:center;justify-content:center">?</div>
+      </div>
+      <div id="s6check" class="abs" style="left:60px;top:80px;width:110px;height:110px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,166,81,.4)">
+        <svg width="64" height="64" viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 7 : STEP 2 ============ -->
+  <section class="scene" id="s7">
+    <div class="abs" style="right:110px;top:90px;width:820px">
+      <div style="display:flex;align-items:center;gap:36px">
+        <div class="badge" id="s7badge">2</div>
+        <div id="s7head" style="font-size:96px;font-weight:900;white-space:nowrap">פנו ציוד אישי</div>
+      </div>
+      <div style="margin-top:46px">
+        <div class="s7l" style="font-size:50px;font-weight:500;color:var(--gray)">כבלים, מחברות, חפצים אישיים…</div>
+        <div class="s7l" style="font-size:72px;font-weight:900;color:var(--g);line-height:1.12;margin-top:22px">ביום חמישי שלפני<br>תחילת העבודות בקומה</div>
+      </div>
+      <div style="display:flex;gap:22px;margin-top:44px">
+        <div class="card s7chip" style="flex:1;padding:24px 10px;text-align:center"><div style="font-size:34px;font-weight:700;color:var(--gray)">קומה 13</div><div style="font-size:30px;font-weight:500;margin-top:6px">יום ה׳</div><div class="ltr" style="font-size:78px;font-weight:900;color:var(--g)">3.12</div></div>
+        <div class="card s7chip" style="flex:1;padding:24px 10px;text-align:center"><div style="font-size:34px;font-weight:700;color:var(--gray)">קומה 14</div><div style="font-size:30px;font-weight:500;margin-top:6px">יום ה׳</div><div class="ltr" style="font-size:78px;font-weight:900;color:var(--g)">10.12</div></div>
+        <div class="card s7chip" style="flex:1;padding:24px 10px;text-align:center"><div style="font-size:34px;font-weight:700;color:var(--gray)">קומה 15</div><div style="font-size:30px;font-weight:500;margin-top:6px">יום ה׳</div><div class="ltr" style="font-size:78px;font-weight:900;color:var(--g)">17.12</div></div>
+      </div>
+      <div class="s7why" style="font-size:38px;color:var(--gray);margin-top:30px">כדי למנוע לכלוך או נזק לציוד</div>
+    </div>
+    <div id="s7vis" class="card abs" style="left:90px;top:130px;width:860px;height:800px;overflow:hidden">
+      <div class="abs" style="inset:0;background-image:radial-gradient(#D7E3DC 3px,transparent 3px);background-size:44px 44px;opacity:.7"></div>
+      <div class="abs" style="left:60px;top:300px;width:780px;height:34px;background:#C99E6B;border-radius:12px"></div>
+      <div class="abs" style="left:110px;top:334px;width:24px;height:120px;background:#B0885A"></div>
+      <div class="abs" style="left:766px;top:334px;width:24px;height:120px;background:#B0885A"></div>
+      <!-- items -->
+      <svg class="s7item abs" style="left:90px;top:200px" width="150" height="100" viewBox="0 0 150 100"><rect x="20" y="4" width="110" height="76" rx="8" fill="#0B2340"/><rect x="28" y="12" width="94" height="60" rx="4" fill="#8DDCF7"/><rect x="4" y="80" width="142" height="14" rx="6" fill="#5B6B7C"/></svg>
+      <svg class="s7item abs" style="left:262px;top:210px" width="90" height="90" viewBox="0 0 90 90"><rect x="10" y="4" width="70" height="84" rx="8" fill="#00A651"/><rect x="22" y="20" width="46" height="6" rx="3" fill="#fff" opacity=".8"/><rect x="22" y="34" width="34" height="6" rx="3" fill="#fff" opacity=".8"/><g fill="#0B2340"><circle cx="10" cy="18" r="4"/><circle cx="10" cy="34" r="4"/><circle cx="10" cy="50" r="4"/><circle cx="10" cy="66" r="4"/></g></svg>
+      <svg class="s7item abs" style="left:378px;top:200px" width="100" height="100" viewBox="0 0 100 100"><path d="M18 70 V44 A32 32 0 0 1 82 44 V70" stroke="#0B2340" stroke-width="10" fill="none"/><rect x="6" y="58" width="26" height="38" rx="10" fill="#00AEEF"/><rect x="68" y="58" width="26" height="38" rx="10" fill="#00AEEF"/></svg>
+      <svg class="s7item abs" style="left:500px;top:208px" width="100" height="92" viewBox="0 0 100 92"><rect x="14" y="20" width="56" height="70" rx="10" fill="#FFC928"/><path d="M70 36 h10 a12 12 0 0 1 0 24 h-10" stroke="#FFC928" stroke-width="9" fill="none"/><path d="M32 14 q-6 -7 0 -12 M48 14 q-6 -7 0 -12" stroke="#5B6B7C" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <svg class="s7item abs" style="left:630px;top:215px" width="160" height="85" viewBox="0 0 160 85"><path d="M8 70 C 40 70 40 20 70 20 S 100 70 130 50" stroke="#0B2340" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="124" y="36" width="30" height="26" rx="5" fill="#5B6B7C"/><rect x="152" y="42" width="8" height="5" fill="#5B6B7C"/><rect x="152" y="51" width="8" height="5" fill="#5B6B7C"/></svg>
+      <!-- box -->
+      <div id="s7box" class="abs" style="left:290px;top:500px;width:320px;height:240px">
+        <div id="s7flapL" class="abs" style="left:0;top:-90px;width:160px;height:90px;background:#B98349;border-radius:6px;transform-origin:0% 100%;transform:rotate(-35deg)"></div>
+        <div id="s7flapR" class="abs" style="right:0;top:-90px;width:160px;height:90px;background:#B98349;border-radius:6px;transform-origin:100% 100%;transform:rotate(35deg)"></div>
+        <div class="abs" style="inset:0;background:#D4A06A;border-radius:10px;z-index:2"></div>
+        <div class="abs" style="left:110px;top:70px;width:100px;height:60px;border:6px solid #B98349;border-radius:8px;z-index:3"></div>
+        <div id="s7tape" class="abs" style="left:136px;top:-40px;width:48px;height:100px;background:#00AEEF;opacity:.9;z-index:4;transform-origin:50% 0%"></div>
+      </div>
+      <div id="s7check" class="abs" style="left:560px;top:440px;width:120px;height:120px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,166,81,.4);z-index:5">
+        <svg width="70" height="70" viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 8 : CONTACT + THANKS ============ -->
+  <section class="scene" id="s8">
+    <div id="s8a" class="abs" style="inset:0">
+      <div id="s8bubble" class="abs" style="left:230px;top:300px;width:460px;height:340px">
+        <svg width="460" height="400" viewBox="0 0 460 400"><path d="M60 20 H400 A50 50 0 0 1 450 70 V250 A50 50 0 0 1 400 300 H170 L90 380 V300 H60 A50 50 0 0 1 10 250 V70 A50 50 0 0 1 60 20Z" fill="#00AEEF"/></svg>
+        <div class="abs" style="left:0;top:0;width:460px;height:320px;display:flex;align-items:center;justify-content:center;gap:34px">
+          <div class="s8dot" style="width:54px;height:54px;border-radius:50%;background:#fff"></div>
+          <div class="s8dot" style="width:54px;height:54px;border-radius:50%;background:#fff"></div>
+          <div class="s8dot" style="width:54px;height:54px;border-radius:50%;background:#fff"></div>
+        </div>
+      </div>
+      <div class="abs" style="right:150px;top:300px;width:1000px">
+        <div class="line"><span class="s8t" style="font-size:120px;font-weight:900">שאלה? צריכים סיוע?</span></div>
+        <div class="line" style="margin-top:30px"><span class="s8t" style="font-size:66px;font-weight:500;color:var(--gray)">פנו אלינו דרך</span></div>
+        <div class="line"><span class="s8t" style="font-size:86px;font-weight:900;color:var(--g)">מערכת הפניות הייעודית</span></div>
+      </div>
+    </div>
+    <div id="s8b" class="abs" style="inset:0">
+      <div id="s8splats"></div>
+      <svg id="s8heart" class="abs" style="left:880px;top:120px" width="160" height="150" viewBox="0 0 160 150"><path d="M80 140 C 20 95 4 70 4 44 A40 40 0 0 1 80 26 A40 40 0 0 1 156 44 C156 70 140 95 80 140Z" fill="#00A651"/></svg>
+      <div class="abs" style="left:0;right:0;top:310px;text-align:center">
+        <div class="line"><span class="s8u" style="font-size:130px;font-weight:900">תודה על שיתוף הפעולה!</span></div>
+        <div class="line" style="margin-top:24px"><span class="s8u" style="font-size:54px;font-weight:400;color:var(--gray)">ומתנצלים מראש על אי-הנוחות הזמנית</span></div>
+      </div>
+      <div id="s8brand" class="abs" style="left:0;right:0;top:720px;display:flex;flex-direction:column;align-items:center;gap:22px">
+        <img src="assets/logo.png" style="height:120px">
+        <div style="font-size:40px;font-weight:700;color:var(--n)">חטיבת מערכות מידע ודיגיטל</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer"><img src="assets/logo.png"><span>חטיבת מערכות מידע ודיגיטל</span></div>
+</div>
+
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const tl=gsap.timeline({paused:true});
+const DUR=72;
+window.DUR=DUR;
+
+/* ---------- helpers ---------- */
+function show(sel,t){tl.to(sel,{autoAlpha:1,duration:.01},t)}
+function hide(sel,t,d=.45){tl.to(sel,{autoAlpha:0,duration:d,ease:'power2.in'},t)}
+function popIn(sel,t,o={}){gsap.set(sel,{scale:0,autoAlpha:0});tl.to(sel,{scale:1,autoAlpha:1,duration:.6,ease:'back.out(1.8)',stagger:o.stagger||0},t)}
+function upIn(sel,t,o={}){gsap.set(sel,{y:o.y||60,autoAlpha:0});tl.to(sel,{y:0,autoAlpha:1,duration:o.d||.7,ease:'power3.out',stagger:o.stagger||0},t)}
+function lineIn(sel,t,stagger=.12){gsap.set(sel,{yPercent:110});tl.to(sel,{yPercent:0,duration:.8,ease:'power4.out',stagger},t)}
+function sceneOut(sel,t){tl.to(sel,{autoAlpha:0,scale:1.04,duration:.5,ease:'power2.in'},t)}
+
+/* ---------- background ---------- */
+tl.to('#blob1',{x:260,y:180,duration:12,ease:'sine.inOut',repeat:5,yoyo:true},0);
+tl.to('#blob2',{x:-300,y:-160,duration:14,ease:'sine.inOut',repeat:4,yoyo:true},0);
+tl.to('#blob3',{x:-500,y:-300,duration:9,ease:'sine.inOut',repeat:7,yoyo:true},0);
+
+/* footer */
+gsap.set('#footer',{autoAlpha:0});
+tl.to('#footer',{autoAlpha:1,duration:.5},7.3);
+hide('#footer',35.6,.3); tl.to('#footer',{autoAlpha:1,duration:.4},39.8);
+hide('#footer',61.6,.3);
+
+/* ================= SCENE 1 (0-7) ================= */
+show('#s1',0);
+gsap.set('#s1logo',{y:-80,autoAlpha:0});
+tl.to('#s1logo',{y:0,autoAlpha:1,duration:.9,ease:'back.out(1.6)'},.2);
+// roller sweeps right->left painting band
+gsap.set('#s1roller',{x:120,autoAlpha:0});
+tl.to('#s1roller',{autoAlpha:1,x:0,duration:.4,ease:'power2.out'},.8);
+tl.to('#s1roller',{x:-1445,duration:1.4,ease:'power2.inOut'},1.2);
+tl.to('#s1band',{clipPath:'inset(0 0 0 0% round 40px)',duration:1.4,ease:'power2.inOut'},1.2);
+tl.to('#s1roller',{autoAlpha:0,y:-60,duration:.4},2.6);
+// drips
+const drips=$('#s1drips');
+[[1500,40],[1260,70],[980,50],[700,85],[430,45]].forEach(([x,h],i)=>{
+  const d=document.createElement('div');d.className='abs s1drip';
+  Object.assign(d.style,{left:x+'px',top:'540px',width:'26px',height:h+'px',background:'#00A651',borderRadius:'0 0 13px 13px',transformOrigin:'50% 0%'});
+  drips.appendChild(d);gsap.set(d,{scaleY:0});
+  tl.to(d,{scaleY:1,duration:1.2,ease:'power2.out'},1.5+i*.22);
+});
+tl.from('#s1band',{scale:1,duration:.01},0);
+tl.to('#s1band',{scale:1.03,duration:.25,yoyo:true,repeat:1,ease:'power1.inOut'},2.65);
+lineIn('#s1sub .line>span',2.9);
+popIn('.s1chip',3.6,{stagger:.18});
+sceneOut('#s1',6.5);
+
+/* ================= SCENE 2 (7-14) ================= */
+show('#s2',7);
+gsap.set('#s2frame',{x:-120,rotation:-6,autoAlpha:0});
+tl.to('#s2frame',{x:0,rotation:-2,autoAlpha:1,duration:.9,ease:'power3.out'},7.05);
+upIn('#s2kick',7.3);
+lineIn('.s2t',7.5,.14);
+upIn('#s2sub',8.3,{y:30});
+gsap.set('#s2roller',{autoAlpha:0,y:-60});
+tl.to('#s2roller',{autoAlpha:1,y:0,duration:.4},8.2);
+tl.to('#s2roller',{y:800,duration:1.7,ease:'power1.inOut'},8.6);
+tl.to('#s2fresh',{clipPath:'inset(0 0 0% 0)',duration:1.7,ease:'power1.inOut'},8.6);
+tl.to('#s2roller',{autoAlpha:0,duration:.3},10.3);
+tl.to('#s2gloss',{left:'130%',duration:1.0,ease:'power2.inOut'},10.4);
+// sparkles
+const sp=$('#s2spark');
+[[200,260,70],[620,380,52],[260,760,60],[640,820,44],[430,180,38]].forEach(([x,y,s],i)=>{
+  const e=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  e.setAttribute('viewBox','0 0 40 40');e.setAttribute('width',s);e.setAttribute('height',s);
+  e.innerHTML='<path d="M20 0 L24 16 L40 20 L24 24 L20 40 L16 24 L0 20 L16 16Z" fill="#fff"/>';
+  e.classList.add('abs');e.style.left=x+'px';e.style.top=y+'px';e.style.filter='drop-shadow(0 0 8px rgba(255,255,255,.9))';
+  sp.appendChild(e);gsap.set(e,{scale:0,rotation:-45});
+  tl.to(e,{scale:1,rotation:0,duration:.4,ease:'back.out(2)'},10.4+i*.1);
+  tl.to(e,{scale:0,rotation:45,duration:.4,ease:'power2.in'},11.3+i*.1);
+});
+gsap.set('#s2sticker',{scale:0,rotation:-40});
+tl.to('#s2sticker',{scale:1,rotation:12,duration:.7,ease:'back.out(2.2)'},10.7);
+tl.to('#s2frame',{rotation:0,duration:3,ease:'sine.inOut'},10.5);
+sceneOut('#s2',13.5);
+
+/* ================= SCENE 3 (14-20) ================= */
+show('#s3',14);
+popIn('#s3kick',14.1);
+gsap.set('.s3card',{y:120,autoAlpha:0,rotationX:30});
+tl.to('.s3card',{y:0,autoAlpha:1,rotationX:0,duration:.9,ease:'power3.out',stagger:.22},14.3);
+gsap.set('.s3num',{scale:0});
+tl.to('.s3num',{scale:1,duration:.7,ease:'elastic.out(1,.5)',stagger:.22},14.7);
+tl.to('.s3card',{y:-14,duration:.6,ease:'sine.inOut',yoyo:true,repeat:5,stagger:.25},16);
+sceneOut('#s3',19.5);
+
+/* ================= SCENE 4 (20-36) ================= */
+show('#s4',20);
+upIn('#s4kick',20.1); upIn('#s4title',20.25);
+const floors=[
+  {n:15,w:3,dates:'20–24',dshort:'20–24.12',top:0},
+  {n:14,w:2,dates:'13–17',dshort:'13–17.12',top:200},
+  {n:13,w:1,dates:'6–10',dshort:'6–10.12',top:400},
+];
+const bld=$('#s4building');
+// roof
+bld.insertAdjacentHTML('beforeend',`<div class="abs s4part" style="left:40px;top:-40px;width:620px;height:30px;background:#0B2340;border-radius:14px 14px 0 0"></div>`);
+floors.forEach(f=>{
+  bld.insertAdjacentHTML('beforeend',`
+  <div class="abs s4floor" id="fl${f.n}" style="left:0;top:${f.top}px;width:700px;height:180px;border-radius:28px;background:#fff;box-shadow:0 14px 40px rgba(11,35,64,.10);overflow:hidden">
+    <div class="abs fill" style="inset:0;background:linear-gradient(90deg,#00A651,#00C064);transform-origin:100% 50%;transform:scaleX(0)"></div>
+    <div class="abs flabel" style="right:36px;top:0;height:180px;display:flex;flex-direction:column;justify-content:center;color:#0B2340">
+      <div style="font-size:30px;font-weight:700;opacity:.7">קומה</div><div style="font-size:96px;font-weight:900;line-height:.95">${f.n}</div>
+    </div>
+    <div class="abs" style="left:40px;top:40px;display:flex;gap:28px">
+      ${[0,1,2,3].map(()=>`<div class="booth" style="width:72px;height:100px;border:7px solid #0B2340;border-radius:12px;position:relative"><div style="position:absolute;right:8px;top:42px;width:8px;height:18px;border-radius:4px;background:#0B2340"></div></div>`).join('')}
+    </div>
+    <div class="abs fcheck" style="left:420px;top:50px;width:80px;height:80px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center">
+      <svg width="48" height="48" viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18" stroke="#00A651" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>`);
+});
+bld.insertAdjacentHTML('beforeend',`<div class="abs s4part" style="left:-30px;top:600px;width:760px;height:22px;background:#0B2340;border-radius:11px"></div>
+<div id="s4roll" class="abs" style="left:640px;top:0;width:90px;height:200px">
+  <svg viewBox="0 0 200 290" width="140" height="203" style="transform:rotate(90deg) translate(-30px,20px)">
+    <rect x="6" y="8" width="188" height="64" rx="32" fill="#00AEEF"/><rect x="20" y="18" width="160" height="12" rx="6" fill="#fff" opacity=".4"/>
+    <path d="M194 40 H200 V100 L100 112 V150" stroke="#0B2340" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="84" y="146" width="32" height="136" rx="16" fill="#0B2340"/></svg></div>`);
+gsap.set('.s4floor,.s4part',{y:80,autoAlpha:0});
+gsap.set('.fcheck',{scale:0});
+gsap.set('#s4roll',{autoAlpha:0});
+tl.to(['#s4building .s4part:last-of-type','#fl13','#fl14','#fl15','#s4building .s4part:first-child'],{y:0,autoAlpha:1,duration:.6,ease:'back.out(1.4)',stagger:.15},20.3);
+
+// cards
+const cards=$('#s4cards'), prog=$('#s4prog');
+[...floors].reverse().forEach((f,i)=>{
+  cards.insertAdjacentHTML('beforeend',`
+   <div class="card abs s4card" id="c${f.n}" style="inset:0;padding:44px 60px">
+     <div class="chip b" style="font-size:34px;padding:10px 28px">שבוע ${f.w} מתוך 3</div>
+     <div style="display:flex;align-items:baseline;gap:30px;margin-top:20px">
+       <div style="font-size:150px;font-weight:900;line-height:1">קומה ${f.n}</div>
+     </div>
+     <div style="display:flex;align-items:baseline;gap:28px;margin-top:16px">
+       <div style="font-size:48px;font-weight:700;color:var(--gray)">ימים א׳–ה׳</div>
+       <div class="ltr" style="font-size:96px;font-weight:900;color:var(--g)">${f.dates}.12</div>
+     </div>
+   </div>`);
+  prog.insertAdjacentHTML('beforeend',`
+   <div style="flex:1">
+     <div style="height:22px;border-radius:11px;background:#DCE6E0;overflow:hidden"><div class="pfill" id="p${f.n}" style="height:100%;background:#00A651;transform-origin:100% 50%;transform:scaleX(0)"></div></div>
+     <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:30px;font-weight:700"><span>קומה ${f.n}</span><span class="ltr" style="color:var(--gray);font-weight:500">${f.dshort}</span></div>
+   </div>`);
+});
+gsap.set('.s4card',{autoAlpha:0,x:-80});
+gsap.set('#s4prog',{autoAlpha:0,y:30});
+tl.to('#s4prog',{autoAlpha:1,y:0,duration:.6},21);
+
+const fl=n=>'#fl'+n;
+[[13,21.2],[14,25.4],[15,29.6]].forEach(([n,t],i)=>{
+  const f=floors.find(x=>x.n===n);
+  if(i>0) tl.to('#c'+(n-1),{autoAlpha:0,x:80,duration:.4,ease:'power2.in'},t-.3);
+  tl.to('#c'+n,{autoAlpha:1,x:0,duration:.6,ease:'power3.out'},t);
+  tl.to(fl(n),{scale:1.05,boxShadow:'0 24px 60px rgba(0,166,81,.35)',duration:.4,ease:'power2.out'},t);
+  // roller
+  tl.set('#s4roll',{y:f.top-10,x:0},t+.2);
+  tl.to('#s4roll',{autoAlpha:1,duration:.2},t+.2);
+  tl.to('#s4roll',{x:-640,duration:1.5,ease:'power1.inOut'},t+.4);
+  tl.to(fl(n)+' .fill',{scaleX:1,duration:1.5,ease:'power1.inOut'},t+.4);
+  tl.to('#p'+n,{scaleX:1,duration:3.4,ease:'none'},t+.4);
+  tl.to('#s4roll',{autoAlpha:0,duration:.2},t+1.9);
+  tl.to([fl(n)+' .flabel'],{color:'#fff',duration:.4},t+1.1);
+  tl.to(fl(n)+' .booth',{borderColor:'#fff',duration:.4},t+1.1);
+  tl.to(fl(n)+' .booth div',{background:'#fff',duration:.4},t+1.1);
+  tl.to(fl(n)+' .fcheck',{scale:1,duration:.5,ease:'back.out(2.5)'},t+2);
+  tl.to(fl(n),{scale:1,boxShadow:'0 14px 40px rgba(11,35,64,.10)',duration:.5},t+3.6);
+});
+// summary
+tl.to('#c15',{autoAlpha:0,x:80,duration:.4},33.4);
+tl.to('#s4prog',{autoAlpha:0,duration:.3},33.4);
+$('#s4summary').innerHTML=[[13,'6–10.12'],[14,'13–17.12'],[15,'20–24.12']].map(([n,d])=>`
+ <div class="card s4row" style="display:flex;align-items:center;justify-content:space-between;padding:26px 50px;margin-bottom:26px">
+  <div style="font-size:64px;font-weight:900">קומה ${n}</div>
+  <div style="font-size:38px;font-weight:500;color:var(--gray)">א׳–ה׳</div>
+  <div class="ltr" style="font-size:72px;font-weight:900;color:var(--g)">${d}</div>
+ </div>`).join('');
+gsap.set('.s4row',{autoAlpha:0,x:-60});
+tl.to('.s4row',{autoAlpha:1,x:0,duration:.5,ease:'power3.out',stagger:.15},33.7);
+sceneOut('#s4',35.6);
+
+/* ================= SCENE 5 (36-39.5) ================= */
+show('#s5',36);
+tl.to('#s5circle',{clipPath:'circle(75% at 50% 50%)',duration:.8,ease:'power3.inOut'},36);
+const rings=$('#s5rings');
+for(let i=0;i<3;i++){const r=document.createElement('div');r.className='abs';Object.assign(r.style,{left:'960px',top:'540px',width:'0',height:'0',border:'8px solid rgba(255,255,255,.35)',borderRadius:'50%'});rings.appendChild(r);
+  tl.fromTo(r,{width:0,height:0,x:0,y:0,autoAlpha:1},{width:1600,height:1600,x:-800,y:-800,autoAlpha:0,duration:1.8,ease:'power2.out',immediateRender:false},36.6+i*.35);}
+gsap.set('#s5title',{scale:.3,autoAlpha:0});
+tl.to('#s5title',{scale:1,autoAlpha:1,duration:.8,ease:'back.out(1.7)'},36.4);
+const sq=$('#s5squig path');const L=sq.getTotalLength();gsap.set(sq,{strokeDasharray:L,strokeDashoffset:L});
+tl.to(sq,{strokeDashoffset:0,duration:.8,ease:'power2.out'},37.0);
+popIn('#s5chip',37.4);
+tl.to('#s5title',{scale:1.05,duration:.35,yoyo:true,repeat:3,ease:'sine.inOut'},38);
+tl.to('#s5',{autoAlpha:0,duration:.4},39.3);
+
+/* ================= SCENE 6 (39.6-50) ================= */
+show('#s6',39.6);
+popIn('#s6badge',39.7);
+upIn('#s6head',39.85);
+gsap.set('#s6vis',{x:-100,autoAlpha:0});
+tl.to('#s6vis',{x:0,autoAlpha:1,duration:.8,ease:'power3.out'},40);
+upIn('.s6l',40.9,{stagger:.9});
+gsap.set('#s6person',{scale:0,transformOrigin:'50% 100%'});
+tl.to('#s6person',{scale:1,duration:.5,ease:'back.out(2)'},40.6);
+gsap.set('.s6strip',{scaleX:0});
+tl.to('.s6strip',{scaleX:1,duration:.35,ease:'power4.out',stagger:.2},41.4);
+tl.to('#s6booth',{x:-8,duration:.06,yoyo:true,repeat:5},41.45);
+popIn('#s6sign',41.8); popIn('#s6bucket',41.95);
+gsap.set('#s6q',{scale:0});
+tl.to('#s6q',{scale:1,duration:.4,ease:'back.out(3)'},42.0);
+tl.to('#s6q',{rotation:15,duration:.15,yoyo:true,repeat:3},42.4);
+tl.to('#s6q',{scale:0,duration:.25},43.0);
+// dotted path from booth (670,330) to desk (235,450)
+const dots=$('#s6dots');const P0=[650,420],P1=[540,170],P2=[450,520];const N=16;
+for(let i=0;i<N;i++){const t=i/(N-1);const x=(1-t)**2*P0[0]+2*(1-t)*t*P1[0]+t*t*P2[0];const y=(1-t)**2*P0[1]+2*(1-t)*t*P1[1]+t*t*P2[1];
+ const d=document.createElement('div');d.className='abs s6dot';Object.assign(d.style,{left:x-9+'px',top:y-9+'px',width:'18px',height:'18px',borderRadius:'50%',background:'#00AEEF'});dots.appendChild(d);}
+gsap.set('.s6dot',{scale:0});
+tl.to('.s6dot',{scale:1,duration:.25,ease:'back.out(3)',stagger:.06},42.6);
+// walk along same curve
+const walker={t:0};
+tl.to(walker,{t:1,duration:2.2,ease:'power1.inOut',onUpdate(){
+  const t=walker.t;const x=(1-t)**2*P0[0]+2*(1-t)*t*P1[0]+t*t*P2[0];const y=(1-t)**2*P0[1]+2*(1-t)*t*P1[1]+t*t*P2[1];
+  const bob=Math.abs(Math.sin(t*Math.PI*7))*-18;
+  gsap.set('#s6person',{x:x-670,y:y-380+bob,rotation:Math.sin(t*Math.PI*7)*6});
+}},43.2);
+// person shrink slightly at desk
+tl.to('#s6person',{scale:.85,duration:.3},45.4);
+gsap.set('#s6pin',{y:-300,autoAlpha:0});
+tl.to('#s6pin',{y:0,autoAlpha:1,duration:.7,ease:'bounce.out'},45.0);
+gsap.set('#s6ring',{scale:0,autoAlpha:0});
+tl.fromTo('#s6ring',{scale:.3,autoAlpha:1},{scale:2.2,autoAlpha:0,duration:1.1,ease:'power2.out',repeat:2,immediateRender:false},45.6);
+popIn('#s6check',45.9);
+tl.to('.s6dot',{autoAlpha:.35,duration:.5},46);
+sceneOut('#s6',49.6);
+
+/* ================= SCENE 7 (50-62) ================= */
+show('#s7',50);
+popIn('#s7badge',50.1);
+upIn('#s7head',50.25);
+gsap.set('#s7vis',{x:-100,autoAlpha:0});
+tl.to('#s7vis',{x:0,autoAlpha:1,duration:.8,ease:'power3.out'},50.4);
+upIn('.s7l',51.0,{stagger:.8});
+// items jump into box. box opening center ~ (450,480) inside vis
+$$('.s7item').forEach((el,i)=>{
+  const r={x:parseFloat(el.style.left)+el.width.baseVal.value/2,y:parseFloat(el.style.top)+el.height.baseVal.value/2};
+  const tx=450-r.x+(i-2)*22, ty=600-r.y; const t0=51.6+i*.55;
+  tl.to(el,{y:-150,duration:.32,ease:'power2.out'},t0);
+  tl.to(el,{x:tx,rotation:(i%2?1:-1)*200,scale:.7,duration:.7,ease:'none'},t0);
+  tl.to(el,{y:ty,duration:.38,ease:'power2.in'},t0+.32);
+  tl.to('#s7box',{scaleY:.93,scaleX:1.04,transformOrigin:'50% 100%',duration:.1,yoyo:true,repeat:1},t0+.68);
+});
+tl.to('#s7flapL',{rotation:90,duration:.4,ease:'power3.in'},54.6);
+tl.to('#s7flapR',{rotation:-90,duration:.4,ease:'power3.in'},54.75);
+gsap.set('#s7tape',{scaleY:0});
+tl.to('#s7tape',{scaleY:1,duration:.35,ease:'power2.out'},55.15);
+tl.to('#s7box',{y:-30,duration:.25,yoyo:true,repeat:1,ease:'power2.out'},55.4);
+popIn('#s7check',55.6);
+gsap.set('.s7chip',{y:60,autoAlpha:0,rotation:-4});
+tl.to('.s7chip',{y:0,autoAlpha:1,rotation:0,duration:.7,ease:'back.out(1.7)',stagger:.3},56.0);
+upIn('.s7why',57.2,{y:20});
+tl.to('.s7chip',{scale:1.06,duration:.3,yoyo:true,repeat:1,stagger:.25,ease:'sine.inOut'},58.4);
+sceneOut('#s7',61.5);
+
+/* ================= SCENE 8 (62-72) ================= */
+show('#s8',62);
+gsap.set('#s8b',{autoAlpha:0});
+gsap.set('#s8bubble',{scale:0,transformOrigin:'20% 100%'});
+tl.to('#s8bubble',{scale:1,duration:.7,ease:'back.out(1.8)'},62.1);
+tl.to('.s8dot',{y:-30,duration:.3,ease:'sine.out',yoyo:true,repeat:7,stagger:.12},62.6);
+lineIn('.s8t',62.4,.25);
+hide('#s8a',66.3,.4);
+tl.to('#s8b',{autoAlpha:1,duration:.01},66.7);
+gsap.set('#s8heart',{scale:0});
+tl.to('#s8heart',{scale:1,duration:.8,ease:'elastic.out(1,.45)'},66.8);
+tl.to('#s8heart',{scale:1.15,duration:.3,yoyo:true,repeat:5,ease:'sine.inOut'},67.8);
+lineIn('.s8u',67.0,.25);
+upIn('#s8brand',67.8);
+const spl=$('#s8splats');
+[[160,160,90,'#00A651'],[1700,180,70,'#00AEEF'],[260,800,60,'#00AEEF'],[1640,780,100,'#00A651'],[520,120,40,'#00AEEF'],[1380,90,46,'#00A651'],[120,500,40,'#00A651'],[1800,500,50,'#00AEEF']].forEach(([x,y,s,c],i)=>{
+  const d=document.createElement('div');d.className='abs';Object.assign(d.style,{left:x+'px',top:y+'px',width:s+'px',height:s+'px',borderRadius:'50%',background:c,opacity:.85});
+  spl.appendChild(d);gsap.set(d,{scale:0});tl.to(d,{scale:1,duration:.6,ease:'back.out(3)'},67.0+i*.12);
+  tl.to(d,{y:-20,duration:1.2,yoyo:true,repeat:1,ease:'sine.inOut'},68+i*.1);
+});
+tl.to('#s8',{autoAlpha:0,duration:.6},71.4);
+tl.set({}, {}, DUR);
+
+window.seek=t=>{tl.seek(t,false)};
+window.ready=document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));
+if(!/capture/.test(location.search)){ready.then(()=>tl.play())}
+</script>
+</body>
+</html>
