@@ -1,2 +1,4 @@
 renders/*
 !renders/*_share.mp4
+v2/renders/*
+!v2/renders/*_share.mp4

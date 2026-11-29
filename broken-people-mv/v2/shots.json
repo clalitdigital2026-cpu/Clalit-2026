@@ -1,0 +1,581 @@
+[
+ {
+  "id": "intro",
+  "start": 0.0,
+  "end": 6.0,
+  "refs": [],
+  "art": null,
+  "motion": null,
+  "trans": "cut",
+  "src": "code:pencil"
+ },
+ {
+  "id": "b01",
+  "start": 6.0,
+  "end": 12.2,
+  "refs": [],
+  "art": null,
+  "motion": "Very slow crane descent into the canyon of leaning concrete towers; the towers creak inward a little more, like a hand slowly closing; far below the two rivers of tiny black and white figures keep flowing in opposite directions without touching; ink drips from the building edges.",
+  "trans": "cut",
+  "src": "art:v2/art/v2a_city.jpg",
+  "twos": false,
+  "gen_dur": 6
+ },
+ {
+  "id": "b02",
+  "start": 12.2,
+  "end": 15.2,
+  "refs": [
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme close-up of a forehead seen slightly from below: black ink rises up from under the skin like a bruise and forms a crude numeral 1; the eyes below stare without blinking. Brutal contrast: pure black and paper white, hard-edged, almost no grey at all.",
+  "motion": "Black ink slowly seeps up from beneath the skin and darkens into a crude numeral 1; the eyes stay fixed, unblinking; the camera creeps closer.",
+  "trans": "cut",
+  "gen_dur": 3
+ },
+ {
+  "id": "b03",
+  "start": 15.2,
+  "end": 18.2,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Straight top-down view onto the square at noon: tiny people walk in two separated lines; their long hard shadows on the paving are not human shapes but huge black numerals 1 and 0. Brutal contrast: pure black and paper white, hard-edged, almost no grey at all.",
+  "motion": "Top-down: the people walk in two separated lines; their shadows, shaped like the numerals 1 and 0, slide across the paving with them; locked camera.",
+  "trans": "cut",
+  "gen_dur": 3,
+  "clip_speed": 0.5
+ },
+ {
+  "id": "b04",
+  "start": 18.2,
+  "end": 21.3,
+  "refs": [
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Low tilted angle on the pavement: two passers-by walk past each other without looking; between their feet a crack splits the ground into a pure black half and a pure white half. Brutal contrast: pure black and paper white, hard-edged, almost no grey at all.",
+  "motion": "The two people walk past each other without turning their heads; the crack between them widens a little; dutch angle, slow lateral camera.",
+  "trans": "cut",
+  "gen_dur": 3
+ },
+ {
+  "id": "b05",
+  "start": 21.3,
+  "end": 24.6,
+  "refs": [
+   "refs/char-blindfold.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Over-the-shoulder from behind the young man from the character reference (thin, short messy dark hair, plain grey t-shirt, worn jeans, sneakers, a dirty cloth blindfold over his eyes, no markings on his skin) at the mouth of a dark alley, shouting toward a bright crowded square; his shout leaves his mouth as faint chalk-white lines that crumble and fall to the ground as dust before reaching anyone. Brutal contrast: pure black and paper white, hard-edged, almost no grey at all.",
+  "motion": "He shouts with all his strength toward the square; the chalk-white lines of his voice crumble and fall as dust a few steps from him; nobody in the square turns; handheld camera behind his shoulder.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b06",
+  "start": 24.6,
+  "end": 27.7,
+  "refs": [],
+  "art": null,
+  "motion": "Long fingers of dripping ink creep along the walls toward him and the alley walls stretch slowly upward; he presses his hand against the wall and tries to cry out but no sound comes; very slow push in.",
+  "trans": "cut",
+  "src": "art:v2/art/v2b_alley.jpg",
+  "gen_dur": 3
+ },
+ {
+  "id": "b07",
+  "start": 27.7,
+  "end": 30.3,
+  "refs": [
+   "refs/char-blindfold.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Close-up of the single outstretched hand of the young man from the character reference (thin, short messy dark hair, plain grey t-shirt, worn jeans, sneakers, a dirty cloth blindfold over his eyes, no markings on his skin) reaching from total black ink darkness toward a thin strip of light; only the hand and wrist are visible. Brutal contrast: pure black and paper white, hard-edged, almost no grey at all.",
+  "motion": "The trembling hand reaches toward the light, fingers spreading; slowly the black ink rises over the wrist and swallows the hand; locked camera.",
+  "trans": "cut",
+  "gen_dur": 3
+ },
+ {
+  "id": "b08",
+  "start": 30.3,
+  "end": 33.3,
+  "refs": [
+   "refs/char-greyman.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Macro close-up in near darkness: a single raindrop hangs above the open black-inked palm of the man from the character reference (light trench coat over dark sweater, short dark hair greying at the temples, black numeral 1 on his forehead, right palm stained black); only the palm and the drop catch a sliver of light. Hard black and white, with the first soft grey washes appearing only where stated.",
+  "motion": "In total silence the single raindrop falls in slow motion and lands on the black palm; where it lands, the black ink softens into the first small circle of grey; macro, locked camera.",
+  "trans": "black",
+  "twos": false,
+  "gen_dur": 3
+ },
+ {
+  "id": "b09",
+  "start": 33.3,
+  "end": 40.3,
+  "refs": [],
+  "art": null,
+  "motion": null,
+  "trans": "white",
+  "src": "sample:v2/samples/s1_freeze.mp4",
+  "freeze_mask": [
+   0.36,
+   0.6
+  ],
+  "trans_dur": 0.25
+ },
+ {
+  "id": "b10",
+  "start": 40.3,
+  "end": 44.3,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme macro inside frozen time: a corridor of motionless raindrops hanging in the air; inside each drop a different tiny upside-down face of a frozen person is reflected. Hard black and white, with the first soft grey washes appearing only where stated.",
+  "motion": "CODE",
+  "trans": "cut",
+  "twos": false,
+  "code_cam": "push_slow"
+ },
+ {
+  "id": "b11",
+  "start": 44.3,
+  "end": 48.3,
+  "refs": [
+   "refs/char-blindfold.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. In the frozen dark alley, the young man from the character reference (thin, short messy dark hair, plain grey t-shirt, worn jeans, sneakers, a dirty cloth blindfold over his eyes, no markings on his skin) stands among motionless ink shadow-hands that were grabbing him, now frozen in mid-air; he lifts his head as if sensing the silence. Hard black and white, with the first soft grey washes appearing only where stated.",
+  "motion": "Everything is frozen except him: he slowly turns his head, listens, then carefully slips out between the frozen ink hands and steps toward the light; camera drifts backward in front of him.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b12",
+  "start": 48.3,
+  "end": 53.3,
+  "refs": [
+   "refs/char-greyman.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. the man from the character reference (light trench coat over dark sweater, short dark hair greying at the temples, black numeral 1 on his forehead, right palm stained black) presses his black palm flat on a bare white concrete wall and drags it sideways; the black handprint turns into a soft grey watercolor wash that spreads across the wall. Hard black and white, with the first soft grey washes appearing only where stated. The grey wash is the only soft tone.",
+  "motion": "He drags his black palm across the white wall; the ink blooms into a soft grey wash that spreads and lifts off the wall like a flock of grey birds flying away; slow push in.",
+  "trans": "cut",
+  "gen_dur": 5
+ },
+ {
+  "id": "b13",
+  "start": 53.3,
+  "end": 56.3,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme high wide shot of the whole square at the instant frozen time breaks: millions of suspended drops fall at once, the square erupts in white spray and diagonal rain. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "All the hanging raindrops fall at once; the square explodes in white spray; heavy diagonal rain sweeps across; fast crane down.",
+  "trans": "white",
+  "twos": false,
+  "trans_dur": 0.15,
+  "gen_dur": 3
+ },
+ {
+  "id": "b14",
+  "start": 56.3,
+  "end": 63.3,
+  "refs": [],
+  "art": null,
+  "motion": null,
+  "trans": "cut",
+  "src": "sample:v2/samples/s2_rain.mp4",
+  "clip_speed": 0.95
+ },
+ {
+  "id": "b15",
+  "start": 63.3,
+  "end": 66.8,
+  "refs": [
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme close-up of the elderly man's wet forehead (the one with YES inked on it): the letters Y, E, S detach from his skin as tiny ink fish that swim down his cheek in the rain. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "The inked letters loosen and become tiny ink fish that swim slowly down his wet cheek and away; he closes his eyes; slow push in.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b16",
+  "start": 66.8,
+  "end": 70.3,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme low angle up the face of a brutalist apartment tower in the rain: its black windows weep long streams of ink down the facade like mascara tears. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "Rain pours; the ink streams from the windows down the facade, the hard black edges of the building softening into grey; slow tilt up.",
+  "trans": "cut",
+  "twos": false,
+  "gen_dur": 4
+ },
+ {
+  "id": "b17",
+  "start": 70.3,
+  "end": 73.8,
+  "refs": [
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Two people face to face in the rain, the bald man and the woman with the bob haircut; between their mouths hangs a tangled black ink scribble of their shouting. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "The tangled ink scribble between them unravels in the rain into a single grey thread that sinks to the ground; they fall silent and look at each other; slow orbit.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b18",
+  "start": 73.8,
+  "end": 77.3,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Ground level on wet cobblestones: a black ink river and a white ink river meet in a puddle and spiral together into grey. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "The black and white ink rivers swirl together into grey; the camera sinks down and dives straight into the puddle.",
+  "trans": "cut",
+  "twos": false,
+  "gen_dur": 4
+ },
+ {
+  "id": "b19",
+  "start": 77.3,
+  "end": 81.3,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Underwater-mirror world inside the puddle: the square seen upside down as a reflection; the reflected people are whole and soft grey, standing close together, unlike the divided people above. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "Slow rotation inside the mirrored world; ripples pass through it; the reflected grey people turn toward one another.",
+  "trans": "dissolve",
+  "trans_dur": 0.6,
+  "twos": false,
+  "gen_dur": 4
+ },
+ {
+  "id": "b20",
+  "start": 81.3,
+  "end": 85.3,
+  "refs": [
+   "refs/char-blindfold.jpg",
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Tracking shot from behind at shoulder height: the young man from the character reference (thin, short messy dark hair, plain grey t-shirt, worn jeans, sneakers, a dirty cloth blindfold over his eyes, no markings on his skin) walks into the rain-soaked crowd for the first time; people step aside, some turn their heads toward him. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "He walks slowly through the crowd in the rain; people step aside and turn their heads; the camera follows close behind his shoulder.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b21",
+  "start": 85.3,
+  "end": 89.3,
+  "refs": [
+   "refs/char-blindfold.jpg",
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Straight top-down view: the young man from the character reference (thin, short messy dark hair, plain grey t-shirt, worn jeans, sneakers, a dirty cloth blindfold over his eyes, no markings on his skin) stands still in the middle of the square in the rain with his face raised; the crowd has formed a loose silent circle around him. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "Top-down: he lifts his face to the rain; the circle of people slowly draws a little closer; the camera rises slowly.",
+  "trans": "cut",
+  "twos": false,
+  "gen_dur": 4
+ },
+ {
+  "id": "b22",
+  "start": 89.3,
+  "end": 93.6,
+  "refs": [
+   "refs/char-blindfold.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme close-up from behind of the wet knot of the cloth blindfold on the back of the head of the young man from the character reference (thin, short messy dark hair, plain grey t-shirt, worn jeans, sneakers, a dirty cloth blindfold over his eyes, no markings on his skin), rainwater running through his messy dark hair. Black and white invaded by flowing grey washes, ink bleeding into water.",
+  "motion": "Rainwater soaks the knot and it slowly loosens, the cloth ends slipping apart; a drop runs down his neck; locked macro camera.",
+  "trans": "cut",
+  "gen_dur": 5
+ },
+ {
+  "id": "b23",
+  "start": 93.6,
+  "end": 103.6,
+  "refs": [],
+  "art": null,
+  "motion": null,
+  "trans": "black",
+  "src": "sample:v2/samples/s3_blindfold.mp4",
+  "ramp": [
+   [
+    0,
+    0
+   ],
+   [
+    2.9,
+    0
+   ],
+   [
+    6.0,
+    1.0
+   ],
+   [
+    10.0,
+    5.0
+   ]
+  ]
+ },
+ {
+  "id": "b24",
+  "start": 103.6,
+  "end": 107.6,
+  "refs": [
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Point of view through newly opened eyes: a blurred world of rough charcoal smudges in which faces are only beginning to form, looking toward the camera. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The blurred charcoal smudges slowly sharpen into detailed soft grey faces of people looking at him with quiet curiosity; very slow push in.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b25",
+  "start": 107.6,
+  "end": 111.6,
+  "refs": [
+   "refs/prop-guitar.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme close-up of fingers pressing the strings of a worn acoustic guitar; around the vibrating strings the air ripples in visible soft grey rings. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The fingers change a chord slowly; the strings vibrate and send soft grey ripples through the air; macro, slow lateral move.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b26",
+  "start": 111.6,
+  "end": 115.6,
+  "refs": [
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Slow lateral dolly shot past faces in the crowd in soft rain: an elderly man lowering his fist, a woman pulling back her wet hood, a young woman whose cheek still shows a faded NO, all listening. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The camera glides sideways past the faces; the old man slowly lowers his fist, the woman pulls back her hood, they listen.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b27",
+  "start": 115.6,
+  "end": 119.6,
+  "refs": [
+   "refs/prop-guitar.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. A musician in silhouette sits on a low step under an old concrete awning in the rain, playing an acoustic guitar; seen from a low angle across the wet pavement. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "He plays gently; rain drips from the awning edge in strings of light; the camera arcs slowly around him.",
+  "trans": "cut",
+  "gen_dur": 4,
+  "clip_speed": 0.6
+ },
+ {
+  "id": "b28",
+  "start": 119.6,
+  "end": 124.6,
+  "refs": [
+   "refs/char-blindfold.jpg",
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Over-the-shoulder shot from behind a listener's wet shoulder in the foreground, out of focus: across from him the young man from the character reference, now without blindfold: the wet cloth hangs loose around his neck, his tired human eyes open, seen in three-quarter profile, speaks softly; his words drift from his lips as delicate pencil lines and fall like soft grey ash onto the listeners' shoulders. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "He speaks softly; delicate pencil lines float from his lips and settle like grey ash on the listeners' shoulders; they lean in; steady camera.",
+  "trans": "cut",
+  "gen_dur": 5
+ },
+ {
+  "id": "b29",
+  "start": 124.6,
+  "end": 129.0,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme wide view of the brutalist city from above: a soft grey watercolor stain spreads across the hard black and white facades like a slow fog, block after block. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The grey wash spreads slowly from building to building, softening every hard black and white facade; slow aerial drift.",
+  "trans": "cut",
+  "twos": false,
+  "gen_dur": 5
+ },
+ {
+  "id": "b30",
+  "start": 129.0,
+  "end": 133.0,
+  "refs": [
+   "refs/prop-guitar.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Close-up of the wet wooden body of the acoustic guitar near the sound hole, reflected street lights in the varnish, a tiny skull-moth sticker near the bridge; a drop of water forming at the top of the frame. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The drop falls onto the wood and splashes; the reflections in the wet varnish ripple; macro, locked.",
+  "trans": "cut",
+  "twos": false,
+  "gen_dur": 4
+ },
+ {
+  "id": "b31",
+  "start": 133.0,
+  "end": 137.0,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Close-up of a small puddle between cobblestones receiving a falling drop; concentric ripples spreading. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The drop lands and soft concentric ripples spread across the puddle, overlapping; locked.",
+  "trans": "dissolve",
+  "trans_dur": 0.5,
+  "twos": false,
+  "gen_dur": 4
+ },
+ {
+  "id": "b32",
+  "start": 137.0,
+  "end": 141.0,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Top-down view of the square: the two separated lines of people have begun to braid together into one slow grey current. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The two lines of people slowly weave together into one current; top-down camera rotates very slowly.",
+  "trans": "cut",
+  "twos": false,
+  "gen_dur": 4
+ },
+ {
+  "id": "b33",
+  "start": 141.0,
+  "end": 145.0,
+  "refs": [
+   "refs/char-crowd.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Tender close-up: a small child's thumb gently rubbing away the inked 0 on her mother's forearm (the woman with the bob haircut) in the rain. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The child's thumb gently rubs the 0 and it fades into a soft grey smudge; the mother's hand turns to hold the child's; slow push in.",
+  "trans": "cut",
+  "gen_dur": 4,
+  "clip_speed": 0.45
+ },
+ {
+  "id": "b34",
+  "start": 145.0,
+  "end": 149.0,
+  "refs": [
+   "refs/prop-moth.jpg",
+   "refs/char-blindfold.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Close shot: the young man from the character reference, now without blindfold: the wet cloth hangs loose around his neck, his tired human eyes open lays his palm on a faded graffiti of a death's-head hawkmoth with a skull on its thorax painted on a cracked wall, rain washing over it. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "Rainwater runs over the moth graffiti; he rests his palm on it and lowers his head; slow push in.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b35",
+  "start": 149.0,
+  "end": 153.0,
+  "refs": [
+   "refs/prop-guitar.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Close-up of the picking hand strumming the acoustic guitar over the sound hole, strings blurred with vibration, rain beyond. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The hand strums with growing intensity, the strings blurring; macro, slight handheld.",
+  "trans": "cut",
+  "gen_dur": 4
+ },
+ {
+  "id": "b36",
+  "start": 153.0,
+  "end": 157.5,
+  "refs": [
+   "refs/char-blindfold.jpg",
+   "refs/char-greyman.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Low wide angle across wet cobblestones: the young man from the character reference, now without blindfold: the wet cloth hangs loose around his neck, his tired human eyes open and the man from the character reference (light trench coat over dark sweater, short dark hair greying at the temples, black numeral 1 on his forehead, right palm stained black) stand facing each other in the middle of the square in profile, small against the grey buildings. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The two men look at each other; the older man gives a slight nod; slow lateral camera.",
+  "trans": "cut",
+  "gen_dur": 5
+ },
+ {
+  "id": "b37",
+  "start": 157.5,
+  "end": 162.0,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Extreme upward view from the middle of the square: the tall concrete towers that leaned inward like a closing fist now slowly lean back and open, revealing a wide silver sky. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "The towers slowly lean back and open outward like a hand unclenching; silver light floods down; slow rotation.",
+  "trans": "cut",
+  "twos": false,
+  "gen_dur": 5
+ },
+ {
+  "id": "b38",
+  "start": 162.0,
+  "end": 166.5,
+  "refs": [
+   "refs/prop-guitar.jpg",
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. The guitarist under the concrete awning lets the last chord ring and looks up at the sky; the rain is thinning. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "He lets the chord ring and slowly lifts his head toward the sky; the rain thins to a few drops; very slow push in.",
+  "trans": "cut",
+  "gen_dur": 5
+ },
+ {
+  "id": "b39",
+  "start": 166.5,
+  "end": 171.0,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. High wide view of the same canyon square as the opening, now in soft silver greys and mist: people no longer flow in two rivers but stand in small groups, some talking, some listening, some alone. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "Very slow crane descent through drifting silver mist toward the people in small groups.",
+  "trans": "lines",
+  "trans_dur": 1.2,
+  "twos": false,
+  "gen_dur": 5
+ },
+ {
+  "id": "b40",
+  "start": 171.0,
+  "end": 174.0,
+  "refs": [
+   "v2/art/v2b_alley.jpg"
+  ],
+  "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Top-down onto wet cobblestones: washed-away black and white ink stains blended into one soft grey pattern; impossible to tell which stain came from which side. A rich range of soft charcoal greys and silver light; blacks and whites now rare and gentle.",
+  "motion": "CODE",
+  "trans": "dissolve",
+  "trans_dur": 0.8,
+  "twos": false,
+  "code_cam": "rise"
+ },
+ {
+  "id": "b41",
+  "start": 174.0,
+  "end": 176.3,
+  "refs": [],
+  "art": null,
+  "motion": null,
+  "trans": "cut",
+  "twos": false,
+  "src": "reuse:b31",
+  "noart": true
+ },
+ {
+  "id": "logo",
+  "start": 175.6,
+  "end": 177.88,
+  "refs": [],
+  "art": null,
+  "motion": null,
+  "trans": "cut",
+  "src": "code:logo"
+ }
+]
