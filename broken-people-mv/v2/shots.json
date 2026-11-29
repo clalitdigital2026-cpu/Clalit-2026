@@ -119,11 +119,11 @@
   "end": 40.3,
   "refs": [],
   "art": null,
-  "motion": "CODE",
+  "motion": null,
   "trans": "white",
-  "src": "art:v2/art/v2c_freeze.jpg",
+  "src": "sample:v2/samples/s1_freeze.mp4",
   "trans_dur": 0.25,
-  "code_cam": "push_slow"
+  "twos": true
  },
  {
   "id": "b10",
