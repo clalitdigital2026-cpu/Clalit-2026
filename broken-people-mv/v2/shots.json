@@ -71,7 +71,9 @@
   "art": "Raw mixed-media drawing for an underground animated art film and a 1990s grunge album sleeve: heavy charcoal smudged by fingers, scratchy graphite, india-ink blots, dry-brush strokes, eraser marks cutting light out of the charcoal, visible unfinished pencil construction lines, torn and stained rough paper, photocopy grit. Monochrome black, white and charcoal greys only. Match the raw charcoal-and-ink technique of the reference drawing of the alley exactly; do not copy its composition. People are ordinary, human, vulnerable and restrained: tired faces, natural proportions, quiet expressions; nothing monstrous, no horror, no zombie look. No panel border, no text except where stated. Over-the-shoulder from behind the young man from the character reference (thin, short messy dark hair, plain grey t-shirt, worn jeans, sneakers, a dirty cloth blindfold over his eyes, no markings on his skin) at the mouth of a dark alley, shouting toward a bright crowded square; his shout leaves his mouth as faint chalk-white lines that crumble and fall to the ground as dust before reaching anyone. Brutal contrast: pure black and paper white, hard-edged, almost no grey at all.",
   "motion": "He shouts with all his strength toward the square; the chalk-white lines of his voice crumble and fall as dust a few steps from him; nobody in the square turns; handheld camera behind his shoulder.",
   "trans": "cut",
-  "gen_dur": 4
+  "gen_dur": 4,
+  "clip_speed": 0.38,
+  "twos": false
  },
  {
   "id": "b06",
@@ -117,14 +119,11 @@
   "end": 40.3,
   "refs": [],
   "art": null,
-  "motion": null,
+  "motion": "CODE",
   "trans": "white",
-  "src": "sample:v2/samples/s1_freeze.mp4",
-  "freeze_mask": [
-   0.36,
-   0.6
-  ],
-  "trans_dur": 0.25
+  "src": "art:v2/art/v2c_freeze.jpg",
+  "trans_dur": 0.25,
+  "code_cam": "push_slow"
  },
  {
   "id": "b10",

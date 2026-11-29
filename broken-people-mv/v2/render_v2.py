@@ -70,6 +70,23 @@ def still(p):
         _stills[p] = cv2.resize(im, (OW, OH), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     return _stills[p]
 
+_freeze = {}
+def freeze_data(fr):
+    """Clean plate = per-pixel median over the take (the walking man disappears from it);
+    track = column of strongest motion per frame (the man), smoothed."""
+    key = id(fr)
+    if key not in _freeze:
+        sub = np.stack(fr[::max(1, len(fr) // 24)]).astype(np.float32) / 255
+        plate = np.median(sub, axis=0)
+        xs = []
+        for k in range(len(fr)):
+            d = np.abs(fr[k].astype(np.float32) - plate * 255)
+            col = cv2.GaussianBlur(d.mean(0, keepdims=True), (0, 0), 0.03 * OW)[0]
+            xs.append(float(np.argmax(col)))
+        xs = np.array(xs); xs = np.convolve(np.pad(xs, 6, mode="edge"), np.ones(13) / 13, mode="valid")
+        _freeze[key] = (plate, xs)
+    return _freeze[key]
+
 def warp(img, z, dx=0.0, dy=0.0, rot=0.0):
     M = cv2.getRotationMatrix2D((OW / 2, OH / 2), rot, z); M[0, 2] += dx * OW; M[1, 2] += dy * OH
     return cv2.warpAffine(img, M, (OW, OH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
@@ -98,12 +115,13 @@ def shot_image(s, t, fi):
     pos = max(0.0, pos)
     k = min(len(fr) - 1, int(pos)); k2 = min(len(fr) - 1, k + 1); w = pos - int(pos)
     img = (fr[k].astype(np.float32) * (1 - w) + fr[k2].astype(np.float32) * w) / 255.0
-    if "freeze_mask" in s:  # only the walking man moves; the world is a single frozen frame
-        x0, x1 = s["freeze_mask"]
-        m = np.zeros((OH, OW), np.float32); m[:, int(x0 * OW):int(x1 * OW)] = 1
-        m = cv2.GaussianBlur(m, (0, 0), 0.03 * OW)
-        bg = fr[0].astype(np.float32) / 255
-        img = img * m + bg * (1 - m)
+    if "freeze_mask" in s:  # only the walking man moves; the world is one frozen clean plate
+        plate, track = freeze_data(fr)
+        cx = float(np.interp(pos, np.arange(len(track)), track))
+        half = 0.085 * OW
+        m = np.zeros((OH, OW), np.float32); m[:, max(0, int(cx - half)):min(OW, int(cx + half))] = 1
+        m = cv2.GaussianBlur(m, (0, 0), 0.02 * OW)
+        img = img * m + plate * (1 - m)
     if s["id"] == "b24":  # point of view: the world comes into focus, but stays charcoal and never fully clean
         sig = (5.5 + (1 - ease(min(1, u / 0.8))) * 9) * SC
         soft = cv2.GaussianBlur(img, (0, 0), sig)
