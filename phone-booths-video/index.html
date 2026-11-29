@@ -261,7 +261,12 @@ body{font-family:RubikL,Rubik,sans-serif;color:var(--n);direction:rtl}
         <div class="line"><span class="s8u" style="font-size:130px;font-weight:900">תודה על שיתוף הפעולה!</span></div>
         <div class="line" style="margin-top:24px"><span class="s8u" style="font-size:54px;font-weight:400;color:var(--gray)">ומתנצלים מראש על אי-הנוחות הזמנית</span></div>
       </div>
-      <div id="s8brand" class="abs" style="left:0;right:0;top:720px;display:flex;flex-direction:column;align-items:center;gap:22px">
+      <div id="s8sig" class="abs" style="left:0;right:0;top:615px;display:flex;justify-content:center;align-items:center;gap:22px;font-size:50px">
+        <span style="font-weight:900;color:var(--n)">ליאור אליאב</span>
+        <span style="width:4px;height:50px;background:var(--g);border-radius:2px"></span>
+        <span style="font-weight:500;color:var(--gray)">מנהל תפעול</span>
+      </div>
+      <div id="s8brand" class="abs" style="left:0;right:0;top:760px;display:flex;flex-direction:column;align-items:center;gap:22px">
         <img src="assets/logo.png" style="height:120px">
         <div style="font-size:40px;font-weight:700;color:var(--n)">חטיבת מערכות מידע ודיגיטל</div>
       </div>
@@ -569,7 +574,8 @@ gsap.set('#s8heart',{scale:0});
 tl.to('#s8heart',{scale:1,duration:.8,ease:'elastic.out(1,.45)'},66.8);
 tl.to('#s8heart',{scale:1.15,duration:.3,yoyo:true,repeat:5,ease:'sine.inOut'},67.8);
 lineIn('.s8u',67.0,.25);
-upIn('#s8brand',67.8);
+upIn('#s8sig',67.7,{y:30});
+upIn('#s8brand',68.1);
 const spl=$('#s8splats');
 [[160,160,90,'#00A651'],[1700,180,70,'#00AEEF'],[260,800,60,'#00AEEF'],[1640,780,100,'#00A651'],[520,120,40,'#00AEEF'],[1380,90,46,'#00A651'],[120,500,40,'#00A651'],[1800,500,50,'#00AEEF']].forEach(([x,y,s,c],i)=>{
   const d=document.createElement('div');d.className='abs';Object.assign(d.style,{left:x+'px',top:y+'px',width:s+'px',height:s+'px',borderRadius:'50%',background:c,opacity:.85});
