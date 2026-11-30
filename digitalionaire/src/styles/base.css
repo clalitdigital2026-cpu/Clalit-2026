@@ -2,6 +2,8 @@
    trivia plates. Dark-first single look (the studio is always dark); admin gets a calm light/dark UI. */
 :root {
   color-scheme: dark;
+  --vw: 1vw;
+  --vh: 1vh;
   --navy-950: #020A1C;
   --navy-900: #04122B;
   --navy-800: #071C40;
@@ -69,7 +71,7 @@ img { max-width: 100%; }
 .btn--primary { background: linear-gradient(180deg, #2BC0FF, #1490D0); color: #fff; box-shadow: 0 8px 24px rgba(27, 166, 224, .35), inset 0 1px 0 rgba(255,255,255,.35); }
 .btn--danger { background: linear-gradient(180deg, #FF5A6E, #D7263D); color: #fff; box-shadow: 0 8px 24px rgba(227, 50, 74, .35); }
 .btn--ghost { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); }
-.btn--glass { background: rgba(10, 40, 80, .55); border: 1px solid rgba(111, 224, 255, .35); color: var(--ink); min-height: 64px; padding: 0 28px; font-size: clamp(16px, 1.2vw, 22px); backdrop-filter: blur(8px); border-radius: 16px; }
+.btn--glass { background: rgba(10, 40, 80, .55); border: 1px solid rgba(111, 224, 255, .35); color: var(--ink); min-height: 64px; padding: 0 28px; font-size: clamp(16px, calc(1.2 * var(--vw)), 22px); backdrop-filter: blur(8px); border-radius: 16px; }
 .btn--glass:hover { background: rgba(20, 70, 130, .65); box-shadow: 0 0 24px rgba(111, 224, 255, .25); }
 .btn--small { min-height: 36px; padding: 0 14px; font-size: 15px; }
 .link-btn { color: var(--ink-dim); font-size: 18px; padding: 10px 6px; }
@@ -78,14 +80,14 @@ img { max-width: 100%; }
 /* the big glowing CTA */
 .cta {
   position: relative; display: inline-grid; place-items: center; isolation: isolate;
-  min-width: min(560px, 86vw); min-height: clamp(76px, 9vh, 112px); padding: 0 56px;
-  font-family: var(--font-display); font-weight: 900; font-size: clamp(26px, 2.6vw, 50px); color: #04122B;
+  min-width: min(560px, calc(86 * var(--vw))); min-height: clamp(76px, calc(9 * var(--vh)), 112px); padding: 0 56px;
+  font-family: var(--font-display); font-weight: 900; font-size: clamp(26px, calc(2.6 * var(--vw)), 50px); color: #04122B;
   clip-path: polygon(40px 0, calc(100% - 40px) 0, 100% 50%, calc(100% - 40px) 100%, 40px 100%, 0 50%);
   background: linear-gradient(180deg, #7DFFC4 0%, #22E08A 45%, #00A14B 100%);
   transition: transform .2s var(--ease-out), filter .2s;
   animation: cta-breathe 2.4s ease-in-out infinite;
 }
-.cta--md { min-width: min(420px, 86vw); min-height: 76px; font-size: clamp(22px, 1.9vw, 34px); }
+.cta--md { min-width: min(420px, calc(86 * var(--vw))); min-height: 76px; font-size: clamp(22px, calc(1.9 * var(--vw)), 34px); }
 .cta--gold { background: linear-gradient(180deg, #FFF1B8 0%, #FFC94A 45%, #D18C0C 100%); }
 .cta:hover { filter: brightness(1.08); }
 .cta:active { transform: scale(.97); }
@@ -97,12 +99,12 @@ img { max-width: 100%; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- pills & badges ---------- */
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 999px; font-weight: 700; font-size: clamp(13px, .95vw, 18px); border: 1px solid; backdrop-filter: blur(6px); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 999px; font-weight: 700; font-size: clamp(13px, calc(.95 * var(--vw)), 18px); border: 1px solid; backdrop-filter: blur(6px); }
 .pill--cyan { color: var(--cyan-hi); border-color: rgba(111,224,255,.45); background: rgba(27,166,224,.12); }
 .pill--green { color: var(--green-hi); border-color: rgba(61,255,162,.45); background: rgba(0,161,75,.16); }
 .pill--gold { color: var(--gold); border-color: rgba(255,201,74,.55); background: rgba(255,176,32,.14); }
 .pill--red { color: var(--red-hi); border-color: rgba(255,107,125,.5); background: rgba(227,50,74,.14); }
-.cat-badge { --cat: var(--cyan); display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 14px; border-radius: 999px; font-weight: 700; font-size: clamp(13px, .95vw, 18px);
+.cat-badge { --cat: var(--cyan); display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 14px; border-radius: 999px; font-weight: 700; font-size: clamp(13px, calc(.95 * var(--vw)), 18px);
   color: #fff; background: color-mix(in srgb, var(--cat) 22%, rgba(4,18,43,.7)); border: 1px solid color-mix(in srgb, var(--cat) 70%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--cat) 35%, transparent); }
 .cat-badge svg { color: var(--cat); filter: drop-shadow(0 0 6px var(--cat)); }
 .cat-badge img { width: 22px; height: 22px; object-fit: contain; border-radius: 4px; }
@@ -116,7 +118,7 @@ img { max-width: 100%; }
 .corner-btn:hover { color: #fff; border-color: rgba(111,224,255,.5); }
 .corner-btn--exit { position: fixed; z-index: 50; bottom: max(12px, env(safe-area-inset-bottom)); right: max(12px, env(safe-area-inset-right)); }
 
-.toast { position: fixed; z-index: 70; top: 18px; left: 50%; transform: translateX(-50%); max-width: min(680px, 92vw); padding: 14px 22px; border-radius: 14px; background: rgba(7, 28, 64, .92); border: 1px solid rgba(111,224,255,.4); box-shadow: 0 10px 40px rgba(0,0,0,.4); font-weight: 600; animation: toast-in .4s var(--ease-out); display: flex; gap: 14px; align-items: center; }
+.toast { position: fixed; z-index: 70; top: 18px; left: 50%; transform: translateX(-50%); max-width: min(680px, calc(92 * var(--vw))); padding: 14px 22px; border-radius: 14px; background: rgba(7, 28, 64, .92); border: 1px solid rgba(111,224,255,.4); box-shadow: 0 10px 40px rgba(0,0,0,.4); font-weight: 600; animation: toast-in .4s var(--ease-out); display: flex; gap: 14px; align-items: center; }
 .toast--error { border-color: rgba(255,107,125,.6); background: rgba(60, 10, 25, .92); }
 .toast button { text-decoration: underline; color: var(--ink-dim); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, -14px); } }
@@ -133,3 +135,17 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- fixed 16:9 projection stage ----------
+   On landscape screens the game & leaderboard are laid out at exactly 1920x1080 and scaled to fit,
+   so nothing ever scrolls on a projector. Portrait phones get the fluid layout (.fluid). */
+.fit-stage {
+  --vw: 19.2px; --vh: 10.8px;
+  position: fixed; z-index: 2; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  transform-origin: center center;
+  overflow: hidden;
+}
+.fit-stage .screen, .fit-stage .board { overflow: hidden; }
+.fluid { position: fixed; inset: 0; z-index: 2; }

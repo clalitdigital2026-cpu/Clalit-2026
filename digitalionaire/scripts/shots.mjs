@@ -10,7 +10,29 @@ const page = await browser.newPage({ viewport: { width: W, height: H }, deviceSc
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
-const shot = async (name) => { await page.screenshot({ path: `${out}/${W}x${H}-${name}.png` }); console.log('shot', name); };
+const overflowReport = [];
+// Detects scrolling or any visible text/control that sticks out of the stage (or the window in fluid mode).
+const checkFit = async (name) => {
+  const r = await page.evaluate(() => {
+    const stage = document.querySelector('.fit-stage') || document.documentElement;
+    const box = stage.getBoundingClientRect();
+    const out = [];
+    document.querySelectorAll('.screen, .board').forEach((el) => {
+      if (el.scrollHeight > el.clientHeight + 2) out.push(`scroll ${el.className.split(' ')[0]} ${el.scrollHeight}>${el.clientHeight}`);
+    });
+    stage.querySelectorAll('button, h1, .stat, .fact, .answer, .qpanel, .board-row, .podium__spot, .end__card, .win__name, .cta, .idle-note, .end-actions, .million-digits').forEach((el) => {
+      const b = el.getBoundingClientRect();
+      if (!b.width || !b.height) return;
+      const tol = 2;
+      if (b.bottom > box.bottom + tol || b.top < box.top - tol || b.right > box.right + tol || b.left < box.left - tol)
+        out.push(`out ${el.className.toString().split(' ')[0] || el.tagName} [${Math.round(b.top)}..${Math.round(b.bottom)} / ${Math.round(box.top)}..${Math.round(box.bottom)}]`);
+    });
+    if (document.documentElement.scrollHeight > innerHeight + 2) out.push('document scrolls');
+    return out;
+  });
+  if (r.length) overflowReport.push(`${name}: ${[...new Set(r)].join(' | ')}`);
+};
+const shot = async (name) => { await checkFit(name); await page.screenshot({ path: `${out}/${W}x${H}-${name}.png` }); console.log('shot', name); };
 
 // correct answer lookup straight from the local store (demo backend only)
 const correctFor = async (index) => page.evaluate((i) => {
@@ -70,4 +92,5 @@ await page.goto(BASE + '#leaderboard');
 await sleep(3500);
 await shot('40-leaderboard');
 console.log('errors:', JSON.stringify(errors, null, 1));
+console.log('OVERFLOW:', overflowReport.length ? '\n  ' + overflowReport.join('\n  ') : 'none');
 await browser.close();

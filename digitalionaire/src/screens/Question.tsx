@@ -6,6 +6,7 @@ import { stageFx, GOLD, GREEN, RED } from '../components/stageFx';
 import { celebrate } from '../components/Celebration';
 import { CategoryBadge, ClalitLogo, CountUp, Hex, Pill, PrizeLadder, ProgressSegments, TimerRing } from '../components/ui';
 import { UiIcon } from '../components/Icons';
+import { useStaged } from '../components/FitStage';
 import type { AnswerResult, PublicGame } from '../engine/types';
 import { formatPoints } from '../engine/core';
 
@@ -254,6 +255,7 @@ export function QuestionScreen({ game, index, score, results, submit, onAnswered
 }
 
 function useWide() {
+  const staged = useStaged();
   const q = '(min-width: 1280px) and (min-height: 700px)';
   const [w, setW] = useState(() => matchMedia(q).matches);
   useEffect(() => {
@@ -262,7 +264,7 @@ function useWide() {
     m.addEventListener('change', f);
     return () => m.removeEventListener('change', f);
   }, []);
-  return w;
+  return staged || w;
 }
 
 export type { CSSProperties };

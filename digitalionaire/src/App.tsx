@@ -4,6 +4,7 @@ import { DataProvider, useData } from './state';
 import { Stage } from './components/Stage';
 import { CelebrationLayer } from './components/Celebration';
 import { Game } from './screens/Game';
+import { FitStage } from './components/FitStage';
 import { UiIcon } from './components/Icons';
 import { soundManager } from './sound/SoundManager';
 import { stageFx } from './components/stageFx';
@@ -50,8 +51,8 @@ export function App() {
       {backend && (
         <DataProvider backend={backend}>
           <Suspense fallback={<Boot />}>
-            {route === 'game' && <Game />}
-            {route === 'leaderboard' && <Leaderboard />}
+            {route === 'game' && <FitStage><Game /></FitStage>}
+            {route === 'leaderboard' && <FitStage><Leaderboard /></FitStage>}
             {route === 'admin' && <Admin />}
           </Suspense>
           {route !== 'admin' && <GlobalControls route={route} />}
