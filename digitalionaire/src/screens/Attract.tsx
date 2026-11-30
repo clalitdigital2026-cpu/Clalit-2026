@@ -53,6 +53,14 @@ export function AttractScreen({ onStart }: { onStart: () => void }) {
       <header className="attract__top">
         <ClalitLogo height={40} />
         <div className="attract__presents">מחלקת הדיגיטל · חטיבת מערכות מידע ודיגיטל</div>
+        <a
+          className="board-link"
+          href="#leaderboard"
+          onClick={() => soundManager.play('click')}
+        >
+          <UiIcon name="trophy" size={22} />
+          <span>לוח המובילים</span>
+        </a>
       </header>
 
       <div className="attract__center">
