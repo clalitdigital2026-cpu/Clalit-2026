@@ -22,6 +22,7 @@ export function FitStage({ children }: { children: ReactNode }) {
     addEventListener('resize', f);
     addEventListener('orientationchange', f);
     document.addEventListener('fullscreenchange', f);
+    document.addEventListener('webkitfullscreenchange', f);
     return () => { removeEventListener('resize', f); removeEventListener('orientationchange', f); document.removeEventListener('fullscreenchange', f); };
   }, []);
   return (

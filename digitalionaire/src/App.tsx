@@ -8,6 +8,8 @@ import { FitStage } from './components/FitStage';
 import { UiIcon } from './components/Icons';
 import { soundManager } from './sound/SoundManager';
 import { stageFx } from './components/stageFx';
+import { ConfirmDialog } from './components/Dialog';
+import { fullscreenSupported, isFullscreen, isIOS, isInIframe, isStandalone, onFullscreenChange, toggleFullscreen } from './fullscreen';
 
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard').then((m) => ({ default: m.Leaderboard })));
 const Admin = lazy(() => import('./admin/Admin').then((m) => ({ default: m.Admin })));
@@ -72,22 +74,18 @@ function BootError({ message }: { message: string }) {
 
 function GlobalControls({ route }: { route: Route }) {
   const [muted, setMuted] = useState(route === 'leaderboard' ? true : soundManager.isMuted());
-  const [full, setFull] = useState(!!document.fullscreenElement);
+  const [full, setFull] = useState(isFullscreen);
+  const [help, setHelp] = useState(false);
+  const standalone = isStandalone();
   useEffect(() => {
     if (route === 'leaderboard') soundManager.setMuted(true);
     else soundManager.setMuted(false);
     setMuted(soundManager.isMuted());
   }, [route]);
-  useEffect(() => {
-    const f = () => setFull(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', f);
-    return () => document.removeEventListener('fullscreenchange', f);
-  }, []);
+  useEffect(() => onFullscreenChange(() => setFull(isFullscreen())), []);
   const toggleFull = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions);
-    } catch { /* not allowed here */ }
+    const ok = fullscreenSupported() && (await toggleFullscreen());
+    if (!ok) setHelp(true);
   };
   const toggleMute = () => {
     soundManager.unlock();
@@ -96,14 +94,31 @@ function GlobalControls({ route }: { route: Route }) {
     setMuted(m);
   };
   return (
-    <div className="global-controls">
-      <button className="corner-btn" onClick={toggleFull} aria-label={full ? 'יציאה ממסך מלא' : 'מסך מלא'}>
-        <UiIcon name={full ? 'exit' : 'full'} size={16} /> {full ? 'יציאה ממסך מלא' : 'מסך מלא'}
-      </button>
-      <button className="corner-btn" onClick={toggleMute} aria-label={muted ? 'הפעלת סאונד' : 'השתקה'}>
-        <UiIcon name={muted ? 'mute' : 'volume'} size={16} />
-      </button>
-    </div>
+    <>
+      <div className="global-controls">
+        {!standalone && (
+          <button className="corner-btn" onClick={toggleFull} aria-label={full ? 'יציאה ממסך מלא' : 'מסך מלא'}>
+            <UiIcon name={full ? 'exit' : 'full'} size={16} /> {full ? 'יציאה ממסך מלא' : 'מסך מלא'}
+          </button>
+        )}
+        <button className="corner-btn" onClick={toggleMute} aria-label={muted ? 'הפעלת סאונד' : 'השתקה'}>
+          <UiIcon name={muted ? 'mute' : 'volume'} size={16} />
+        </button>
+      </div>
+      <ConfirmDialog
+        open={help}
+        title="איך פותחים במסך מלא"
+        body={isIOS()
+          ? <>באייפון הדפדפן לא מאפשר מסך מלא לאתרים. הפתרון: לחצו על כפתור <b>השיתוף</b> (ריבוע עם חץ למעלה) ← <b>הוספה למסך הבית</b>, ופתחו את המשחק מהאייקון החדש. הוא ייפתח במסך מלא, בלי שורת הכתובת.</>
+          : isInIframe()
+            ? <>בתצוגה הזו הדפדפן חוסם מסך מלא. פתחו את הקישור הישיר <b dir="ltr">digitalionaire-clalit.web.app</b> ולחצו שוב על "מסך מלא".</>
+            : <>הדפדפן לא אישר מסך מלא. אפשר ללחוץ על <b dir="ltr">F11</b> (במחשב Windows) או על <b dir="ltr">Ctrl+Cmd+F</b> (במק).</>}
+        confirm="הבנתי"
+        cancel="סגירה"
+        onConfirm={() => setHelp(false)}
+        onCancel={() => setHelp(false)}
+      />
+    </>
   );
 }
 
