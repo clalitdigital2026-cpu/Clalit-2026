@@ -149,3 +149,10 @@ img { max-width: 100%; }
 }
 .fit-stage .screen, .fit-stage .board { overflow: hidden; }
 .fluid { position: fixed; inset: 0; z-index: 2; }
+
+/* small landscape screens (phone held sideways): keep the corner controls from covering the stage */
+@media (orientation: landscape) and (max-height: 520px) {
+  .global-controls { bottom: 4px; left: max(4px, env(safe-area-inset-left)); gap: 4px; }
+  .global-controls .corner-btn { padding: 3px 6px; font-size: 10px; opacity: .75; }
+  .global-controls .corner-btn svg { width: 12px; height: 12px; }
+}
