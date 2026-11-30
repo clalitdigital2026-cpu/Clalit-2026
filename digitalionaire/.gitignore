@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-artifact
+.env.local
+.env.firebase.local
+functions/lib
+functions/node_modules
+.firebase
+*.log
+test-results
+artifact/
+functions/src/shared/

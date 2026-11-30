@@ -1,0 +1,10 @@
+{
+  "indexes": [
+    { "collectionGroup": "leaderboard", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "isDemo", "order": "ASCENDING" }, { "fieldPath": "score", "order": "ASCENDING" } ] },
+    { "collectionGroup": "leaderboard", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "isDemo", "order": "ASCENDING" }, { "fieldPath": "score", "order": "ASCENDING" }, { "fieldPath": "timeMs", "order": "ASCENDING" } ] },
+    { "collectionGroup": "leaderboard", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "score", "order": "ASCENDING" }, { "fieldPath": "timeMs", "order": "ASCENDING" } ] },
+    { "collectionGroup": "leaderboard", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "isDemo", "order": "ASCENDING" }, { "fieldPath": "score", "order": "DESCENDING" }, { "fieldPath": "timeMs", "order": "ASCENDING" } ] },
+    { "collectionGroup": "leaderboard", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "score", "order": "DESCENDING" }, { "fieldPath": "timeMs", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

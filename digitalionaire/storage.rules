@@ -1,0 +1,10 @@
+rules_version = '2';
+// Images are stored as compact data URLs inside documents; Storage is reserved for future large assets (admins only).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+  }
+}
