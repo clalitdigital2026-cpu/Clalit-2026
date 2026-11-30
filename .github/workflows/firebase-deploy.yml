@@ -89,6 +89,12 @@ jobs:
           if [ "$FUNCTIONS" = "true" ]; then ONLY="hosting,firestore,functions"; else ONLY="hosting,firestore:rules"; fi
           npx --yes firebase-tools@13.29.1 deploy --only "$ONLY" --project "$PROJECT" --non-interactive --force
 
+      - name: Apply content imports (each file once)
+        if: steps.cfg.outputs.ok == 'true' && steps.cfg.outputs.functions != 'true'
+        env:
+          GCLOUD_PROJECT: ${{ steps.cfg.outputs.project }}
+        run: node scripts/apply-imports.cjs
+
       - name: Grant admins
         if: steps.cfg.outputs.ok == 'true' && vars.ADMIN_EMAILS != ''
         env:

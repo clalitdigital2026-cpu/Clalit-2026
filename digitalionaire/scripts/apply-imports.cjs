@@ -1,0 +1,44 @@
+// Applies content files from content/imports/*.json to Firestore (free Spark layout: bank/* documents).
+// Each file runs ONCE: a marker document imports/{id} is written after it succeeds, so later admin edits
+// are never overwritten by re-deploys. Credentials: Application Default Credentials (set by the CI auth step).
+// File format: { id, categories?: Category[], deleteQuestionsInCategories?: string[], questions?: Question[] }
+const fs = require('fs');
+const path = require('path');
+const { initializeApp, applicationDefault } = require('../functions/node_modules/firebase-admin/lib/app');
+const { getFirestore } = require('../functions/node_modules/firebase-admin/lib/firestore');
+
+const DIR = path.join(__dirname, '..', 'content', 'imports');
+const project = process.env.GCLOUD_PROJECT;
+if (!project) { console.error('GCLOUD_PROJECT is not set'); process.exit(1); }
+initializeApp({ credential: applicationDefault(), projectId: project });
+const db = getFirestore();
+
+(async () => {
+  const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).sort() : [];
+  if (!files.length) return console.log('no imports');
+  for (const f of files) {
+    const imp = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+    if (!imp.id) throw new Error(`${f}: missing id`);
+    const marker = db.doc(`imports/${imp.id}`);
+    if ((await marker.get()).exists) { console.log(`skip ${imp.id} (already applied)`); continue; }
+    const now = Date.now();
+    await db.runTransaction(async (tx) => {
+      const qRef = db.doc('bank/questions'), cRef = db.doc('bank/categories');
+      const [qSnap, cSnap] = await Promise.all([tx.get(qRef), tx.get(cRef)]);
+      const qItems = { ...(qSnap.data()?.items ?? {}) };
+      const cItems = { ...(cSnap.data()?.items ?? {}) };
+      let removed = 0;
+      for (const catId of imp.deleteQuestionsInCategories ?? []) {
+        for (const [id, q] of Object.entries(qItems)) if (q.categoryId === catId) { delete qItems[id]; removed++; }
+      }
+      for (const c of imp.categories ?? []) cItems[c.id] = { ...(cItems[c.id] ?? {}), ...c, isDemo: false };
+      for (const q of imp.questions ?? []) qItems[q.id] = { ...q, createdAt: now, updatedAt: now };
+      const size = Buffer.byteLength(JSON.stringify(qItems));
+      if (size > 950000) throw new Error(`question bank would be ${size} bytes (limit ~1MB)`);
+      tx.set(qRef, { items: qItems });
+      tx.set(cRef, { items: cItems });
+      tx.set(marker, { appliedAt: now, file: f, removed, added: (imp.questions ?? []).length, categories: (imp.categories ?? []).map((c) => c.id) });
+      console.log(`apply ${imp.id}: removed ${removed} questions, added ${(imp.questions ?? []).length}, categories ${(imp.categories ?? []).length}`);
+    });
+  }
+})().catch((e) => { console.error('IMPORT FAILED:', e.message); process.exit(1); });
