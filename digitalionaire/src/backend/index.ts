@@ -12,8 +12,14 @@ export function getBackend(): Promise<Backend> {
   instance = (async () => {
     let b: Backend;
     if (__BACKEND__ === 'firebase') {
-      const { FirebaseBackend } = await import('./firebase');
-      b = new FirebaseBackend();
+      // Default: free Spark plan (no Cloud Functions). VITE_FIREBASE_FUNCTIONS=true → Blaze plan with server-side logic.
+      if (import.meta.env.VITE_FIREBASE_FUNCTIONS === 'true') {
+        const { FirebaseFunctionsBackend } = await import('./firebaseFunctions');
+        b = new FirebaseFunctionsBackend();
+      } else {
+        const { FirebaseFreeBackend } = await import('./firebaseFree');
+        b = new FirebaseFreeBackend();
+      }
     } else if (__BACKEND__ === 'artifact') {
       const { createArtifactBackend } = await import('./artifact');
       b = (await createArtifactBackend()) ?? new LocalBackend();

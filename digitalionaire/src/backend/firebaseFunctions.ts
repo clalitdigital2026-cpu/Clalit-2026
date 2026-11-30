@@ -25,7 +25,7 @@ const config = {
   appId: env.VITE_FIREBASE_APP_ID,
 };
 
-export class FirebaseBackend implements Backend {
+export class FirebaseFunctionsBackend implements Backend {
   kind = 'firebase' as const;
   label = 'Firebase – ' + (config.projectId ?? '');
   serverAuthoritative = true;

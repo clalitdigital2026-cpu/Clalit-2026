@@ -10,3 +10,5 @@ functions/node_modules
 test-results
 artifact/
 functions/src/shared/
+dist-emu
+*-debug.log

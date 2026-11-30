@@ -5,6 +5,7 @@ import { DEFAULT_LADDER, DIFFICULTIES, DIFFICULTY_LABEL } from '../engine/types'
 import { checkAvailability, playableQuestions } from '../engine/core';
 import { Field, Toggle } from './common';
 import { gameHref } from './Admin';
+import type { LocalAiConfig } from '../backend/types';
 
 export function SettingsPanel({ questions }: { questions: Question[] }) {
   const { backend, settings, categories } = useData();
@@ -127,6 +128,8 @@ export function SettingsPanel({ questions }: { questions: Question[] }) {
         </div>
       </section>
 
+      {backend.aiConfig && <AiCard />}
+
       <section className="a-card">
         <h3>לוח המובילים</h3>
         <div className="a-form__row">
@@ -140,5 +143,43 @@ export function SettingsPanel({ questions }: { questions: Question[] }) {
         </div>
       </section>
     </div>
+  );
+}
+
+/** AI key for the free Firebase plan: saved only in this browser, never in the database or the code. */
+function AiCard() {
+  const { backend } = useData();
+  const cfg = backend.aiConfig!;
+  const [c, setC] = useState<LocalAiConfig>(() => cfg.get() ?? { provider: 'gemini', apiKey: '', model: 'gemini-2.5-flash' });
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const test = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      cfg.set(c);
+      const r = await backend.generateWrongAnswers({ question: 'באיזו טכנולוגיה נבנה אתר המידע החדש של כללית?', correct: 'Umbraco', difficulty: 'easy', style: 'funny', count: 3, avoid: [] });
+      setMsg('החיבור עובד ✓ דוגמה: ' + r.join(' · '));
+    } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <section className="a-card">
+      <h3>חיבור AI ליצירת תשובות מצחיקות</h3>
+      <p className="a-hint">בתוכנית החינמית אין שרת שיכול לשמור מפתח בסוד, ולכן המפתח נשמר <b>רק בדפדפן של המחשב הזה</b>. הוא לא נשמר במסד הנתונים ולא בקוד, ולא מגיע לעמדות המשחק. מפתח Gemini חינמי: aistudio.google.com ← Get API key.</p>
+      <div className="a-form__row">
+        <Field label="ספק">
+          <select id="ai-provider" className="a-input a-input--sm" value={c.provider} onChange={(e) => { const p = e.target.value as LocalAiConfig['provider']; setC({ ...c, provider: p, model: p === 'gemini' ? 'gemini-2.5-flash' : 'claude-sonnet-5-5' }); }}>
+            <option value="gemini">Google Gemini (יש מסלול חינמי)</option>
+            <option value="anthropic">Anthropic Claude (בתשלום לפי שימוש)</option>
+          </select>
+        </Field>
+        <Field label="מודל"><input id="ai-model" className="a-input a-input--sm" value={c.model} onChange={(e) => setC({ ...c, model: e.target.value })} /></Field>
+        <Field label="מפתח API"><input id="ai-key" type="password" autoComplete="off" className="a-input" value={c.apiKey} onChange={(e) => setC({ ...c, apiKey: e.target.value.trim() })} /></Field>
+      </div>
+      <div className="a-row">
+        <button className="a-btn a-btn--primary" disabled={!c.apiKey || busy} onClick={test}>{busy ? 'בודק…' : 'שמירה ובדיקה'}</button>
+        <button className="a-btn" onClick={() => { cfg.set(null); setC({ ...c, apiKey: '' }); setMsg('המפתח נמחק מהדפדפן הזה'); }}>מחיקת המפתח</button>
+      </div>
+      {msg && <div className="a-alert">{msg}</div>}
+    </section>
   );
 }

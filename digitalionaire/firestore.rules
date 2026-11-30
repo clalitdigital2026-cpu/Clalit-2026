@@ -1,29 +1,50 @@
 rules_version = '2';
-// Players never authenticate. They only READ public data; every game write goes through Cloud Functions
-// (Admin SDK bypasses these rules). Admins = users with a document in /admins/{uid}.
+// Free (Spark) mode: no Cloud Functions, so players write their own game documents and their best
+// result to the leaderboard. These rules keep players away from everything else and limit what they
+// can write. (A determined, tech-savvy player could still fake a score — accepted for a fun game.)
+// Admins = users that have a document in /admins/{uid}.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
       return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // public, read-only for everyone
-    match /settings/{id}     { allow read: if true; allow write: if isAdmin(); }
-    match /categories/{id}   { allow read: if true; allow write: if isAdmin(); }
-    match /departments/{id}  { allow read: if true; allow write: if isAdmin(); }
-    match /leaderboard/{id}  { allow read: if true; allow write: if isAdmin(); }
+    // settings + question bank / categories / departments: everyone reads, admins write
+    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /bank/{id}     { allow read: if true; allow write: if isAdmin(); }
 
-    // questions hold the correct answers -> admins only (players get questions from the startGame function)
-    match /questions/{id}    { allow read, write: if isAdmin(); }
+    // leaderboard (one document, a map of best results). A player may change exactly one entry and nothing else.
+    match /board/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow update: if id == 'main'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items'])
+        && request.resource.data.items.diff(resource.data.items).affectedKeys().size() == 1
+        && request.resource.data.items.diff(resource.data.items).removedKeys().size() == 0;
+    }
 
-    // game data: written by Cloud Functions only; admins can read, delete and reset
-    match /gameSessions/{id} { allow read, delete: if isAdmin(); allow create, update: if false; }
-    match /gameResults/{id}  { allow read, delete: if isAdmin(); allow create, update: if false; }
-    match /participants/{id} { allow read, delete: if isAdmin(); allow create, update: if false; }
+    // one document per game: created when the game starts, updated once when it ends
+    match /gameSessions/{gameId} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.id == gameId
+        && request.resource.data.status == 'active'
+        && request.resource.data.answers.size() == 0
+        && request.resource.data.score == 0
+        && request.resource.data.playerName is string
+        && request.resource.data.playerName.size() <= 60
+        && request.resource.data.steps.size() <= 30;
+      allow update: if resource.data.status == 'active'
+        && request.resource.data.status == 'finished'
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.playerKey == resource.data.playerKey
+        && request.resource.data.steps == resource.data.steps
+        && request.resource.data.score is number
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 100000000;
+    }
 
-    // admin list: an admin can read their own doc; admins are added from the console / script
-    match /admins/{uid}      { allow read: if request.auth != null && request.auth.uid == uid; allow write: if false; }
+    match /admins/{uid} { allow read: if request.auth != null && request.auth.uid == uid; allow write: if false; }
 
-    match /{document=**}     { allow read, write: if false; }
+    match /{document=**} { allow read, write: if false; }
   }
 }

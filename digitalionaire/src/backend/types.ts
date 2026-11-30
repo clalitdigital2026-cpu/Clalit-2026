@@ -21,6 +21,13 @@ export interface AiRequest {
   avoid: string[];
 }
 
+/** AI settings kept only in this admin's browser (free Firebase mode has no server to hold a secret). */
+export interface LocalAiConfig {
+  provider: 'gemini' | 'anthropic';
+  apiKey: string;
+  model: string;
+}
+
 export interface ConnectionState {
   online: boolean;
   /** human readable note shown in a toast when the connection is shaky */
@@ -72,4 +79,6 @@ export interface Backend {
 
   aiStatus(): Promise<{ available: boolean; note: string }>;
   generateWrongAnswers(req: AiRequest): Promise<string[]>;
+  /** present only when the AI key is configured per admin device (free Firebase mode) */
+  aiConfig?: { get(): LocalAiConfig | null; set(c: LocalAiConfig | null): void };
 }

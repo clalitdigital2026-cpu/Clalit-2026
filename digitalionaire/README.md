@@ -16,11 +16,12 @@ React + TypeScript + Vite, אנימציות ב-Framer Motion וב-Canvas, סאו
 | סביבה | פקודת build | נתונים | התחברות מנהל | AI |
 |---|---|---|---|---|
 | **מקומית** (ברירת מחדל) | `npm run dev` / `npm run build` | localStorage, מסונכרן בין לשוניות של אותו דפדפן | קוד `VITE_LOCAL_ADMIN_CODE` (ברירת מחדל `1234`). **זה לא אבטחה, רק הדגמה** | לא זמין |
-| **Firebase** (לכנס) | `npm run build:firebase` | Firestore בזמן אמת, לוגיקת משחק ב-Cloud Functions | Firebase Auth (אימייל וסיסמה) + מסמך ב-`admins` | Cloud Function עם מפתח API סודי |
+| **Firebase חינמי** (לכנס) | `npm run build:firebase` | Firestore בזמן אמת, לוגיקה בדפדפן | Firebase Auth (אימייל וסיסמה) + מסמך ב-`admins` | מפתח Gemini חינמי, נשמר רק במחשב המנהל |
+| **Firebase Blaze** (אופציונלי) | אותו build עם `VITE_FIREBASE_FUNCTIONS=true` | Firestore, לוגיקה ב-Cloud Functions | כנ"ל | Cloud Function עם מפתח סודי |
 | **Artifact** (claude.ai) | `npm run build:artifact && node scripts/artifact-pack.mjs` | מסד הנתונים המשותף של claude.ai, בזמן אמת בין מכשירים | בעלי הדף ועורכים ב-claude.ai | Claude, דרך claude.ai |
 
 > **חשוב:** בגרסה המקומית ובגרסת ה-Artifact לוגיקת המשחק רצה בדפדפן, ולכן התשובות הנכונות נגישות למי שפותח כלי פיתוח.
-> בגרסת Firebase התשובה הנכונה נשלחת לדפדפן רק אחרי הבחירה, והניקוד מחושב בשרת. לכנס עצמו מומלץ להשתמש בגרסת Firebase.
+> בגרסת Firebase Blaze התשובה הנכונה נשלחת לדפדפן רק אחרי הבחירה, והניקוד מחושב בשרת.
 
 ## התקנה והרצה מקומית
 
@@ -34,39 +35,54 @@ WRONG_AT=4 node scripts/shots.mjs out  # אותו מעבר, עם טעות בשא
 
 בהרצה הראשונה נטענים נתוני ההדגמה אוטומטית.
 
-## חיבור ל-Firebase
+## פריסה ל-Firebase בחינם (תוכנית Spark, ברירת המחדל)
 
-1. יוצרים פרויקט ב-[Firebase Console](https://console.firebase.google.com). **Cloud Functions דורש תוכנית Blaze (תשלום לפי שימוש).** בהיקף של כנס עם כ-700 משתתפים העלות צפויה להיות זניחה, אבל זו התחייבות בתשלום. צריך לאשר אותה לפני הפריסה.
-2. מפעילים: **Firestore** (אזור `europe-west1` או קרוב), **Authentication** עם ספק Email/Password, ו-**Hosting**.
-3. יוצרים Web App בפרויקט, מעתיקים את `.env.firebase.example` ל-`.env.firebase` וממלאים את הערכים.
-4. מעתיקים את `.firebaserc.example` ל-`.firebaserc` ומזינים את מזהה הפרויקט.
-5. מתקינים את ה-CLI ומתחברים: `npm i -g firebase-tools && firebase login`.
+בתוכנית החינמית אין Cloud Functions, ולכן לוגיקת המשחק רצה בדפדפן, וכללי האבטחה (`firestore.rules`) מגבילים מה שחקן יכול לכתוב:
+- שחקן יכול ליצור משחק משלו ולעדכן רשומה אחת בלוח המובילים, ותו לא.
+- הוא לא יכול לשנות שאלות, הגדרות או רשומות של אחרים, ולא יכול לקרוא משחקים של אחרים.
 
-### הגדרת מנהל
-1. ב-Firebase Console, תחת Authentication, יוצרים משתמש עם אימייל וסיסמה.
-2. מריצים:
-   ```bash
-   cd functions && npm install && cd ..
-   gcloud auth application-default login
-   GCLOUD_PROJECT=<project-id> node scripts/add-admin.cjs admin@example.com "שם המנהל"
-   ```
-   (אפשר גם ליצור ידנית ב-Firestore מסמך `admins/<uid>` עם השדה `name`.)
+מגבלה מודעת: משתתף שמבין בפיתוח יכול לראות את התשובות בכלי הפיתוח ולזייף ניקוד. זה מקובל לפעילות כיפית.
 
-### חיבור לספק AI
-המפתח נשמר כ-Secret של Cloud Functions ואף פעם לא מגיע לדפדפן:
+**חיסכון במכסה החינמית:** כל השאלות, הקטגוריות, המחלקות ולוח המובילים יושבים במסמך אחד לכל סוג. משחק שלם עולה בערך 3 קריאות ו-3 כתיבות, ומסכי המשחק בודקים את לוח המובילים פעם ב-45 שניות במקום להאזין לו כל הזמן. 700 משתתפים עם 2–3 משחקים כל אחד נשארים הרבה מתחת למכסה היומית (50,000 קריאות ו-20,000 כתיבות). ההתקדמות באמצע משחק נשמרת בדפדפן, כך שאחרי רענון המשחק ממשיך מאותה נקודה.
+
+**AI בחינם:** בהגדרות המשחק, בכרטיס "חיבור AI", מזינים מפתח Google Gemini חינמי מ-[aistudio.google.com](https://aistudio.google.com). המפתח נשמר רק בדפדפן של מחשב המנהל: לא במסד הנתונים, לא בקוד, ולא בעמדות המשחק.
+
+### שלבים
+1. ב-[Firebase Console](https://console.firebase.google.com): יוצרים פרויקט (בלי Blaze ובלי כרטיס אשראי). מפעילים **Firestore** (Production mode), **Authentication** עם Email/Password, ו-**Hosting** (Get started).
+2. ב-Authentication: יוצרים משתמש מנהל עם אימייל וסיסמה.
+3. בהגדרות הפרויקט, תחת Your apps: יוצרים Web App ומעתיקים את הערכים ל-`digitalionaire/.env.firebase` (לפי `.env.firebase.example`). הערכים האלה לא סודיים.
+4. בהגדרות הפרויקט, תחת Service accounts, לוחצים **Generate new private key**. ב-[IAM](https://console.cloud.google.com/iam-admin/iam) מוסיפים לחשבון `firebase-adminsdk-…` את התפקיד **Firebase Admin**.
+5. ב-GitHub, תחת Settings ← Secrets and variables ← Actions:
+   - Secret בשם `FIREBASE_SERVICE_ACCOUNT` עם כל תוכן קובץ ה-JSON.
+   - Variable בשם `ADMIN_EMAILS` עם האימייל של המנהל.
+   - אחר כך מוחקים את קובץ ה-JSON מהמחשב.
+6. כל push לענף מריץ את `.github/workflows/firebase-deploy.yml`: בדיקות, build, ופריסה של Hosting וכללי האבטחה, כולל הגדרת המנהלים.
+7. נכנסים ל-`https://<project>.web.app/admin`, ובלשונית "סביבה ונתוני הדגמה" לוחצים **טעינת נתוני הדגמה**.
+
+פריסה ידנית מהמחשב (במקום GitHub):
 ```bash
-firebase functions:secrets:set AI_API_KEY          # מפתח Anthropic או OpenAI
-# אופציונלי (ברירות מחדל: anthropic / claude-sonnet-5-5):
-# בקובץ functions/.env:  AI_PROVIDER=openai   AI_MODEL=gpt-4o-mini
-```
-רק מנהלים מחוברים יכולים להפעיל את `generateWrongAnswers`. ההצעות לא נשמרות עד שהמנהל מאשר אותן.
-
-### פריסה
-```bash
+npm i -g firebase-tools && firebase login
 npm run build:firebase
-firebase deploy        # hosting + firestore rules/indexes + functions
+firebase deploy --only hosting,firestore:rules --project <project-id>
 ```
-אחרי הפריסה נכנסים ל-`/admin`, לוחצים בלשונית "סביבה ונתוני הדגמה" על **טעינת נתוני הדגמה**, ובודקים שהמשחק עובד.
+ואת המנהל מוסיפים ידנית: ב-Firestore יוצרים אוסף `admins`, מסמך שהמזהה שלו הוא ה-UID של המשתמש (מופיע ב-Authentication), עם השדה `name`.
+
+### בדיקה מקומית מול אמולטור (בלי חשבון בכלל)
+```bash
+npx firebase-tools emulators:start --only firestore,auth --project demo-digitalionaire
+VITE_FIREBASE_API_KEY=fake VITE_FIREBASE_PROJECT_ID=demo-digitalionaire VITE_FIREBASE_APP_ID=1:1:web:1 \
+  VITE_FIREBASE_EMULATOR=true npx vite build --mode firebase --outDir dist-emu && npx vite preview --outDir dist-emu
+```
+
+## גרסת Blaze עם Cloud Functions (אופציונלי, בתשלום)
+
+כל הלוגיקה עוברת לשרת: התשובה הנכונה נשלחת לדפדפן רק אחרי הבחירה, הניקוד מחושב בשרת, ומפתח ה-AI נשמר כסוד בשרת.
+1. משדרגים את הפרויקט ל-Blaze.
+2. ב-`.env.firebase` מגדירים `VITE_FIREBASE_FUNCTIONS=true`.
+3. לחשבון השירות מוסיפים גם את התפקידים: Cloud Functions Admin, Cloud Run Admin, Service Account User, Secret Manager Admin, Artifact Registry Administrator, Cloud Build Editor, Service Usage Admin.
+4. ב-GitHub מוסיפים Secret בשם `AI_API_KEY` (מפתח Anthropic, או OpenAI עם `AI_PROVIDER=openai` בקובץ `functions/.env`).
+
+הפריסה האוטומטית מזהה את המצב ופורסת גם את Functions, עם הכללים מ-`firestore.functions.rules`.
 
 ## מבנה הנתונים (Firestore)
 

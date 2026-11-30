@@ -1,7 +1,7 @@
 # Deploys "מי רוצה להיות דיגיטליונר?" to Firebase (Hosting + Firestore rules/indexes + Cloud Functions).
 # Runs on every push to the game branch that touches digitalionaire/, or manually (Actions tab → Run workflow).
 # Required repository secret:   FIREBASE_SERVICE_ACCOUNT  (service-account JSON key)
-# Optional repository secret:   AI_API_KEY                (Anthropic / OpenAI key for the "funny answers" button)
+# Optional repository secret:   AI_API_KEY                (only in Blaze mode with Cloud Functions; in the free mode the AI key is entered in the admin screen)
 # Optional repository variable: ADMIN_EMAILS              (comma-separated; users must already exist in Firebase Auth)
 # Non-secret web config lives in digitalionaire/.env.firebase (committed).
 name: Deploy Digitalionaire to Firebase
@@ -36,6 +36,7 @@ jobs:
           PROJECT=$(grep '^VITE_FIREBASE_PROJECT_ID=' .env.firebase | cut -d= -f2- | tr -d '"[:space:]')
           [ -n "$PROJECT" ] || { echo "::error::VITE_FIREBASE_PROJECT_ID is empty in .env.firebase"; exit 1; }
           echo "project=$PROJECT" >> "$GITHUB_OUTPUT"
+          if grep -q '^VITE_FIREBASE_FUNCTIONS=true' .env.firebase; then echo "functions=true" >> "$GITHUB_OUTPUT"; else echo "functions=false" >> "$GITHUB_OUTPUT"; fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
@@ -52,6 +53,8 @@ jobs:
         run: |
           npm ci
           npm --prefix functions ci
+          # free mode uses the free-plan rules; Blaze mode uses the Cloud Functions rules
+          if [ "${{ steps.cfg.outputs.functions }}" = "true" ]; then cp firestore.functions.rules firestore.rules; fi
 
       - name: Tests & type check
         if: steps.cfg.outputs.ok == 'true'
@@ -68,8 +71,8 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      - name: Set AI secret
-        if: steps.cfg.outputs.ok == 'true'
+      - name: Set AI secret (Blaze mode only)
+        if: steps.cfg.outputs.ok == 'true' && steps.cfg.outputs.functions == 'true'
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           PROJECT: ${{ steps.cfg.outputs.project }}
@@ -81,7 +84,10 @@ jobs:
         if: steps.cfg.outputs.ok == 'true'
         env:
           PROJECT: ${{ steps.cfg.outputs.project }}
-        run: npx --yes firebase-tools@13.29.1 deploy --project "$PROJECT" --non-interactive --force
+          FUNCTIONS: ${{ steps.cfg.outputs.functions }}
+        run: |
+          if [ "$FUNCTIONS" = "true" ]; then ONLY="hosting,firestore,functions"; else ONLY="hosting,firestore:rules"; fi
+          npx --yes firebase-tools@13.29.1 deploy --only "$ONLY" --project "$PROJECT" --non-interactive --force
 
       - name: Grant admins
         if: steps.cfg.outputs.ok == 'true' && vars.ADMIN_EMAILS != ''
