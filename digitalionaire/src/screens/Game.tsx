@@ -140,9 +140,10 @@ export function Game() {
         <motion.div
           key={key}
           className="screen"
-          initial={{ opacity: 0, scale: 1.04, filter: 'blur(10px)' }}
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, scale: 0.97, filter: 'blur(8px)' }}
+          // no filter/blur here: Safari renders a blurred screen full of clip-path + drop-shadow plates as torn strips
+          initial={{ opacity: 0, scale: 1.03 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.98 }}
           transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
         >
           {phase.name === 'attract' && <AttractScreen onStart={() => setPhase({ name: 'register' })} />}
