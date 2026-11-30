@@ -1,0 +1,103 @@
+# Deploys "מי רוצה להיות דיגיטליונר?" to Firebase (Hosting + Firestore rules/indexes + Cloud Functions).
+# Runs on every push to the game branch that touches digitalionaire/, or manually (Actions tab → Run workflow).
+# Required repository secret:   FIREBASE_SERVICE_ACCOUNT  (service-account JSON key)
+# Optional repository secret:   AI_API_KEY                (Anthropic / OpenAI key for the "funny answers" button)
+# Optional repository variable: ADMIN_EMAILS              (comma-separated; users must already exist in Firebase Auth)
+# Non-secret web config lives in digitalionaire/.env.firebase (committed).
+name: Deploy Digitalionaire to Firebase
+
+on:
+  push:
+    branches: [claude/busy-hopper-2ynv8i]
+    paths: ['digitalionaire/**', '.github/workflows/firebase-deploy.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: digitalionaire
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check configuration
+        id: cfg
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ ! -f .env.firebase ]; then echo "::warning::digitalionaire/.env.firebase is missing – skipping deploy"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$SA" ]; then echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT is missing – skipping deploy"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          PROJECT=$(grep '^VITE_FIREBASE_PROJECT_ID=' .env.firebase | cut -d= -f2- | tr -d '"[:space:]')
+          [ -n "$PROJECT" ] || { echo "::error::VITE_FIREBASE_PROJECT_ID is empty in .env.firebase"; exit 1; }
+          echo "project=$PROJECT" >> "$GITHUB_OUTPUT"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            digitalionaire/package-lock.json
+            digitalionaire/functions/package-lock.json
+
+      - name: Install
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          npm ci
+          npm --prefix functions ci
+
+      - name: Tests & type check
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          npm test
+          npx tsc --noEmit
+
+      - name: Build web app
+        if: steps.cfg.outputs.ok == 'true'
+        run: npm run build:firebase
+
+      - uses: google-github-actions/auth@v2
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Set AI secret
+        if: steps.cfg.outputs.ok == 'true'
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          PROJECT: ${{ steps.cfg.outputs.project }}
+        run: |
+          VALUE="${AI_API_KEY:-none}"
+          printf '%s' "$VALUE" | npx --yes firebase-tools@13.29.1 functions:secrets:set AI_API_KEY --data-file=- --project "$PROJECT" --non-interactive --force
+
+      - name: Deploy
+        if: steps.cfg.outputs.ok == 'true'
+        env:
+          PROJECT: ${{ steps.cfg.outputs.project }}
+        run: npx --yes firebase-tools@13.29.1 deploy --project "$PROJECT" --non-interactive --force
+
+      - name: Grant admins
+        if: steps.cfg.outputs.ok == 'true' && vars.ADMIN_EMAILS != ''
+        env:
+          GCLOUD_PROJECT: ${{ steps.cfg.outputs.project }}
+          ADMIN_EMAILS: ${{ vars.ADMIN_EMAILS }}
+        run: node scripts/add-admin.cjs "$ADMIN_EMAILS"
+
+      - name: Summary
+        if: steps.cfg.outputs.ok == 'true'
+        env:
+          PROJECT: ${{ steps.cfg.outputs.project }}
+        run: |
+          {
+            echo "### נפרס בהצלחה 🎉"
+            echo "- המשחק: https://$PROJECT.web.app"
+            echo "- לוח המובילים: https://$PROJECT.web.app/leaderboard"
+            echo "- מערכת הניהול: https://$PROJECT.web.app/admin"
+          } >> "$GITHUB_STEP_SUMMARY"

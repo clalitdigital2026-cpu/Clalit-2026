@@ -64,7 +64,7 @@ firebase functions:secrets:set AI_API_KEY          # מפתח Anthropic או Ope
 ### פריסה
 ```bash
 npm run build:firebase
-firebase deploy        # hosting + firestore rules/indexes + functions + storage rules
+firebase deploy        # hosting + firestore rules/indexes + functions
 ```
 אחרי הפריסה נכנסים ל-`/admin`, לוחצים בלשונית "סביבה ונתוני הדגמה" על **טעינת נתוני הדגמה**, ובודקים שהמשחק עובד.
 

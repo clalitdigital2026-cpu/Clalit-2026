@@ -196,7 +196,7 @@ export const generateWrongAnswers = onCall({ ...call, secrets: [AI_API_KEY], tim
   };
   const prompt = buildAiPrompt(p);
   const key = AI_API_KEY.value();
-  if (!key) throw new HttpsError('failed-precondition', 'לא הוגדר מפתח AI (firebase functions:secrets:set AI_API_KEY)');
+  if (!key || key === 'none') throw new HttpsError('failed-precondition', 'לא הוגדר מפתח AI. מוסיפים את הסוד AI_API_KEY ב-GitHub ומריצים שוב את הפריסה.');
   let text = '';
   if (AI_PROVIDER.value() === 'openai') {
     const r = await fetch('https://api.openai.com/v1/chat/completions', {
