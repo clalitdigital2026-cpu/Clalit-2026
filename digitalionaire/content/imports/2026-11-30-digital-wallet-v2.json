@@ -1,0 +1,612 @@
+{
+ "id": "2026-11-30-digital-wallet-v2",
+ "description": "Every digital wallet question mentions \"ארנק דיגיטלי\" in its wording (answers unchanged)",
+ "questions": [
+  {
+   "id": "wallet-01",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "מה מאפשר השירות החדש של כללית בארנק הדיגיטלי?",
+   "correct": "להכניס את כרטיס כללית לארנק הדיגיטלי בטלפון",
+   "wrong": [
+    "לשלם השתתפות עצמית ישירות מהארנק",
+    "לשמור צילומי מסך של תורים מ-2009",
+    "להחזיק מטבעות לחניון של המרפאה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false,
+   "explanation": "השירות מאפשר להוסיף את כרטיס כללית לארנק הדיגיטלי ולקבל שירות במרפאה עם הטלפון."
+  },
+  {
+   "id": "wallet-02",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "באילו טלפונים אפשר להוסיף את כרטיס כללית לארנק הדיגיטלי?",
+   "correct": "אייפון ואנדרואיד",
+   "wrong": [
+    "רק במכשירי אנדרואיד",
+    "רק בטלפון עם מקשים ואנטנה",
+    "בכל טוסטר שמחובר ל-WiFi"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-03",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "מה צריך כדי לקבל שירות במרפאה עם הארנק הדיגיטלי?",
+   "correct": "סמארטפון שתומך ב-NFC",
+   "wrong": [
+    "סמארטפון עם חיבור 5G",
+    "מכשיר פקס נייד",
+    "אישור בכתב מהשכנים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false,
+   "explanation": "NFC היא טכנולוגיית תקשורת אלחוטית שמאפשרת לטלפון \"לדבר\" עם הסורק."
+  },
+  {
+   "id": "wallet-04",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "איזו אפליקציה פותחים כדי להוסיף את כרטיס כללית לארנק הדיגיטלי?",
+   "correct": "אפליקציית כללית",
+   "wrong": [
+    "אפליקציית הבנק",
+    "אפליקציית מזג האוויר",
+    "אפליקציית המתכונים של סבתא"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-05",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "למי מתאים במיוחד כרטיס כללית בארנק הדיגיטלי, לפי כללית?",
+   "correct": "למשפחות עם ילדים",
+   "wrong": [
+    "לגמלאים בלבד",
+    "לחתולים עם מנוי שנתי",
+    "למי שאוהב לחפש כרטיסים בכיסים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false,
+   "explanation": "השירות מקל על ניהול הכרטיסים של הילדים."
+  },
+  {
+   "id": "wallet-06",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "את הכרטיסים של מי אפשר להוסיף לארנק הדיגיטלי?",
+   "correct": "את שלכם ושל בני המשפחה",
+   "wrong": [
+    "רק את הכרטיס האישי שלכם",
+    "של כל מי שעומד אחריכם בתור",
+    "של כל חברי הקבוצה המשפחתית בוואטסאפ"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-07",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "מה אחד היתרונות של כרטיס כללית בארנק הדיגיטלי?",
+   "correct": "לא צריך לסחוב את הכרטיסים הפיזיים",
+   "wrong": [
+    "הנחה קבועה בבית המרקחת",
+    "הטלפון קובע לבד תורים לרופא",
+    "הכרטיס מתנקה מאבק אוטומטית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-08",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "איך מזדהים מול הסורק בקבלה עם הארנק הדיגיטלי?",
+   "correct": "מקרבים את הטלפון לסורק",
+   "wrong": [
+    "מצלמים את הסורק במצלמת הטלפון",
+    "שרים לסורק את שם המשפחה",
+    "מנופפים לפקידה מרחוק"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-09",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "כרטיס כללית בארנק הדיגיטלי: מה קורה לסיכון לאבד את הכרטיס או שייגנב?",
+   "correct": "הוא קטן",
+   "wrong": [
+    "הוא נשאר בדיוק אותו דבר",
+    "הכרטיס מקבל ביטוח נגד שכחה",
+    "הכרטיס מתחיל לרדוף אחריכם"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-10",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "איפה במרפאה נמצאים הסורקים שקוראים את הארנק הדיגיטלי?",
+   "correct": "בדלפקי הקבלה",
+   "wrong": [
+    "בחדרי הרופאים",
+    "בתוך העציץ שבכניסה",
+    "בחניון, קומה מינוס 3"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-11",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "באיזו טכנולוגיה הטלפון צריך לתמוך כדי להשתמש בארנק הדיגיטלי במרפאה?",
+   "correct": "NFC",
+   "wrong": [
+    "Bluetooth",
+    "VHS",
+    "אינטרנט בחיוג"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-12",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "למה הארנק הדיגיטלי של כללית נוח במיוחד להורים?",
+   "correct": "כי קל יותר לנהל את הכרטיסים של הילדים",
+   "wrong": [
+    "כי הילדים מקבלים תמיד תור ראשון",
+    "כי הכרטיס מכין לילדים ארוחת עשר",
+    "כי הטלפון עונה במקומם לשאלות של הרופא"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-13",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "איך מתארת כללית את השירות במרפאה עם הארנק הדיגיטלי?",
+   "correct": "מהיר ונוח יותר",
+   "wrong": [
+    "ארוך יותר אבל בטוח יותר",
+    "דורש למלא 3 טפסים בכתב יד",
+    "עובד רק בירח מלא"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-14",
+   "categoryId": "sys4",
+   "difficulty": "easy",
+   "text": "מה מוסיפים לארנק הדיגיטלי בשירות הזה?",
+   "correct": "את כרטיס כללית",
+   "wrong": [
+    "הפניות ומרשמים מהרופא",
+    "את רשימת הקניות לסופר",
+    "את הסיסמה של ה-WiFi במרפאה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-15",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "איפה באפליקציה נמצאת האפשרות להוסיף את הכרטיס לארנק הדיגיטלי?",
+   "correct": "בתפריט הצד",
+   "wrong": [
+    "בהגדרות הפרופיל",
+    "מתחת לאייקון של הסוללה",
+    "מאחורי הכפתור שאף אחד לא לוחץ עליו"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-16",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "מתי אפשר להוסיף בני משפחה נוספים לארנק הדיגיטלי?",
+   "correct": "בכל זמן",
+   "wrong": [
+    "רק בפעם הראשונה שמוסיפים כרטיס",
+    "רק בימי שלישי בין 15:00 ל-16:00",
+    "אחרי שכולם מאשרים בקבוצה המשפחתית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-17",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "מה הצעד הראשון כשמגיעים לקבלה עם הארנק הדיגיטלי?",
+   "correct": "פותחים את הארנק הדיגיטלי או מקרבים את הטלפון לסורק",
+   "wrong": [
+    "מתקשרים למוקד ומבקשים קוד",
+    "מכבים ומדליקים את הטלפון",
+    "מבקשים מהפקידה את הסיסמה ל-WiFi"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-18",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "אחרי שבוחרים בארנק הדיגיטלי את הכרטיס הרלוונטי – מה עושים?",
+   "correct": "מקרבים שוב את הטלפון לסורק כדי להזדהות",
+   "wrong": [
+    "מקלידים מספר תעודת זהות בסורק",
+    "שולחים סלפי לפקידה",
+    "מנערים את הטלפון חזק"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-19",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "למה צריך לבחור בארנק הדיגיטלי \"את הכרטיס הרלוונטי\" מול הסורק?",
+   "correct": "כי בארנק יכולים להיות כרטיסים של כמה בני משפחה",
+   "wrong": [
+    "כי לכל מרפאה יש כרטיס אחר",
+    "כי הכרטיסים מתחלפים כל בוקר",
+    "כדי שגם לכרטיס תהיה זכות בחירה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-20",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "כמה שלבים יש בהוספת הכרטיס לארנק הדיגיטלי, לפי ההסבר של כללית?",
+   "correct": "3",
+   "wrong": [
+    "5",
+    "47, ועוד טופס אחד",
+    "שלב אחד: להתפלל שזה יעבוד"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false,
+   "explanation": "פותחים את אפליקציית כללית, בוחרים בתפריט הצד \"הוספת כרטיס לארנק כללית\", ומוסיפים את הכרטיסים."
+  },
+  {
+   "id": "wallet-21",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "הגעתם למרפאה בלי כרטיס פיזי ובלי ארנק דיגיטלי. מה עושים?",
+   "correct": "מפעילים את השירות ללא כרטיס דרך האפליקציה",
+   "wrong": [
+    "חוזרים הביתה להביא את הכרטיס",
+    "משאירים את הנעליים כפיקדון",
+    "מציגים צילום של הכרטיס מאלבום החתונה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-22",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "מה מוסיפים לארנק הדיגיטלי בשלב השלישי של ההוספה?",
+   "correct": "את כרטיס כללית שלכם ושל בני המשפחה",
+   "wrong": [
+    "את פרטי כרטיס האשראי",
+    "את רשימת התרופות הקבועות",
+    "את התור למכולת"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-23",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "מה תפקידם של הסורקים בקבלה בשירות הארנק הדיגיטלי?",
+   "correct": "לזהות את כרטיס כללית מהטלפון",
+   "wrong": [
+    "לסרוק מרשמים מודפסים",
+    "לבדוק אם שתיתם מספיק מים היום",
+    "לצלם את מצב הרוח שלכם"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-24",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "מה הארנק הדיגיטלי של כללית חוסך למשפחות?",
+   "correct": "לסחוב את הכרטיסים הפיזיים של ההורים והילדים",
+   "wrong": [
+    "את התשלום על ביקור אצל הרופא",
+    "את הצורך לצחצח שיניים",
+    "את הוויכוח מי בוחר תוכנית בטלוויזיה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-25",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "מה עושים בשלב האחרון של ההזדהות עם הארנק הדיגיטלי בסורק?",
+   "correct": "זהו – סיימתם",
+   "wrong": [
+    "חותמים על טופס הסכמה",
+    "מוחאים כפיים לסורק",
+    "מצלמים סטורי עם הפקידה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-26",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "באיזה מכשיר משתמשים בארנק הדיגיטלי במרפאה?",
+   "correct": "סמארטפון",
+   "wrong": [
+    "שעון חכם בלבד",
+    "השלט של המזגן",
+    "מחשבון מבית הספר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-27",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "איך הכרטיסים של הילדים מגיעים לארנק הדיגיטלי בטלפון של ההורה?",
+   "correct": "ההורה מוסיף אותם לארנק דרך אפליקציית כללית",
+   "wrong": [
+    "הילדים שולחים אותם בבלוטות'",
+    "סורקים את הילדים בקבלה",
+    "שולחים לילדים הודעה: \"תביאו כרטיס\""
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-28",
+   "categoryId": "sys4",
+   "difficulty": "medium",
+   "text": "מה נכון לגבי שירות כרטיס כללית בארנק הדיגיטלי?",
+   "correct": "זה שירות חדש של כללית",
+   "wrong": [
+    "הוא קיים כבר 20 שנה",
+    "הוא פועל רק בשבתות",
+    "הוא נבנה על ידי יונת דואר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-29",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "איך נקראת בתפריט הצד באפליקציה האפשרות להוסיף את הכרטיס לארנק הדיגיטלי?",
+   "correct": "\"הוספת כרטיס לארנק כללית\"",
+   "wrong": [
+    "\"חיבור כרטיס לארנק Google\"",
+    "\"יאללה, תכניסו אותי\"",
+    "\"כפתור שעושה דברים\""
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-30",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "באילו מקומות, לפי כללית, יש סורקים שקוראים את הארנק הדיגיטלי?",
+   "correct": "בדלפקי הקבלה במרפאות ובבתי המרקחת",
+   "wrong": [
+    "רק בבתי החולים",
+    "בכל המעליות של כללית",
+    "בתוך כוס הקפה של הבוקר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-31",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "בשירות הארנק הדיגיטלי – מה עלול עדיין לדרוש כרטיס פיזי בשלב הראשון?",
+   "correct": "חלק מהשירותים, למשל ביקור אצל רופא",
+   "wrong": [
+    "כל רכישה בבית המרקחת",
+    "לחיצת יד עם השומר בכניסה",
+    "כניסה לחניון האופניים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false,
+   "explanation": "כללית מציינת שבשלב הראשון ייתכן שחלק מהשירותים עדיין ידרשו כרטיס פיזי."
+  },
+  {
+   "id": "wallet-32",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "כמה שלבים יש בהזדהות עם הארנק הדיגיטלי בקבלה, כולל \"זהו, סיימתם\"?",
+   "correct": "4",
+   "wrong": [
+    "2",
+    "12, ואז עוד אחד",
+    "אינסוף"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false,
+   "explanation": "פותחים את הארנק או מקרבים לסורק, בוחרים כרטיס, מקרבים שוב להזדהות – וזהו."
+  },
+  {
+   "id": "wallet-33",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "מה שם השירות למי שמגיע למרפאה בלי כרטיס פיזי ובלי ארנק דיגיטלי?",
+   "correct": "\"שירות ללא כרטיס\"",
+   "wrong": [
+    "\"כרטיס חירום זמני\"",
+    "\"שכחתי, סליחה\"",
+    "\"הכרטיס בבית, הלב פה\""
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-34",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "מה אומרת כללית על הארנק הדיגיטלי \"בשלב הראשון\"?",
+   "correct": "שייתכן שחלק מהשירותים עדיין ידרשו כרטיס פיזי",
+   "wrong": [
+    "שהשירות זמין רק במרפאות בירושלים",
+    "שהשירות עובד רק עם כרטיס זהב",
+    "שבשלב הראשון הכרטיס עוד מתאמן"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-35",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "הארנק הדיגיטלי עובד עם NFC. מה המשמעות של ראשי התיבות?",
+   "correct": "Near Field Communication",
+   "wrong": [
+    "Network File Connection",
+    "No Forgotten Cards",
+    "Nice Friendly Clinic"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-36",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "מתי עודכן לאחרונה עמוד המידע של כללית על הארנק הדיגיטלי?",
+   "correct": "26.02.2026",
+   "wrong": [
+    "01.01.2025",
+    "אתמול בלילה, בפיג׳מה",
+    "עוד לא, הוא עדיין בטעינה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-37",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "איך הטלפון עם הארנק הדיגיטלי \"מדבר\" עם הסורק בקבלה?",
+   "correct": "בתקשורת אלחוטית קצרת טווח (NFC)",
+   "wrong": [
+    "בחיבור כבל USB לסורק",
+    "בשיחת וידאו עם הסורק",
+    "בהודעה קולית בוואטסאפ"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-38",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "איזה צעד מופיע פעמיים בהזדהות עם הארנק הדיגיטלי בקבלה?",
+   "correct": "קירוב הטלפון לסורק",
+   "wrong": [
+    "בחירת הכרטיס הרלוונטי",
+    "לחיצה על \"שכחתי סיסמה\"",
+    "אמירת \"רגע, רגע, זה נטען\""
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-39",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "גם בעידן הארנק הדיגיטלי – מה נכון לגבי הכרטיס המגנטי של כללית?",
+   "correct": "עדיין אפשר להזמין כרטיס מגנטי חדש",
+   "wrong": [
+    "כרטיסים מגנטיים בוטלו – יש רק דיגיטליים",
+    "צריך להדביק את הישן בסלוטייפ",
+    "החתול צריך להחזיר אותו קודם"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wallet-40",
+   "categoryId": "sys4",
+   "difficulty": "hard",
+   "text": "מה אפשר לעשות דרך האפליקציה אם אין כרטיס פיזי ואין ארנק דיגיטלי?",
+   "correct": "להפעיל שירות ללא כרטיס",
+   "wrong": [
+    "לבקש מהסורק לנחש מי אתם",
+    "להנפיק כרטיס פלסטיק במדפסת הביתית",
+    "להעביר את הכרטיס של השכן"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  }
+ ]
+}
