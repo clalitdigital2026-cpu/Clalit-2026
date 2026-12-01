@@ -1,0 +1,400 @@
+<title>Summit Aftermovie Storyboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an edit-suite document. A proportional 120 s timeline strip on top, then one "slate" per scene with a fixed spec grid. Single dark look by choice (cinema / grading room). */
+:root{
+  --ink:#0b0b0c;        /* page */
+  --panel:#151517;      /* slates */
+  --rule:#2a2a2e;
+  --paper:#f4f4f2;      /* primary text */
+  --mute:#9a9aa1;       /* secondary text */
+  --red:#ED1C24;        /* Israel Hayom signature red */
+  --amber:#f2b33d;      /* "needed" state only */
+  --green:#46c37b;      /* "have it" state only */
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);font-stretch:75%;text-transform:uppercase;letter-spacing:.01em;line-height:.95;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px);font-weight:850}
+h3{font-size:22px;font-weight:800}
+p{margin:0;max-width:68ch}
+a{color:var(--paper);text-decoration-color:var(--red);text-underline-offset:3px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+section{display:flex;flex-direction:column;gap:20px}
+.sechead{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--red);padding-top:16px}
+
+/* hero */
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 48px);display:flex;flex-direction:column;gap:20px}
+.mast{display:inline-flex;align-items:stretch;font-family:var(--display);font-stretch:80%;font-weight:900;font-size:18px;text-transform:uppercase;width:max-content}
+.mast span{padding:4px 10px}.mast .w{background:var(--paper);color:#111}.mast .r{background:var(--red);color:#fff}
+.hero h1{font-size:clamp(44px,8.5vw,104px);font-weight:900}
+.hero h1 em{font-style:normal;color:var(--red)}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:12px;padding:4px 10px;border:1px solid var(--rule);border-radius:2px;color:var(--mute)}
+.chip.hold{border-color:var(--amber);color:var(--amber)}
+
+/* alerts */
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.alert{background:var(--panel);padding:16px 18px;border-left:3px solid var(--amber);display:flex;flex-direction:column;gap:6px;min-width:0}
+.alert b{font-family:var(--display);font-stretch:80%;text-transform:uppercase;font-size:17px;letter-spacing:.02em}
+
+/* inventory */
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.asset{background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.asset .ph{aspect-ratio:16/10;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;max-width:100%}
+.asset .ph img{width:100%;height:100%;object-fit:contain}
+.asset .meta{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.asset .id{display:flex;justify-content:space-between;gap:8px}
+.asset .id .mono{font-size:12px;color:var(--mute)}
+.asset .id .code{color:var(--red);font-weight:500}
+.asset h3{font-size:19px}
+.asset p{font-size:14px;color:#cfcfd3}
+.asset .flag{font-size:13px;color:var(--amber)}
+
+/* matrix */
+.tablebox{overflow-x:auto;border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:500;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+.st{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.st.no{color:var(--amber)}.st.part{color:var(--paper)}.st.yes{color:var(--green)}
+.st::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;background:currentColor}
+.st.part::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%);outline:1px solid currentColor}
+
+/* timeline */
+.tl{display:flex;height:64px;width:100%;gap:2px}
+.tl a{flex:var(--d) 1 0;min-width:0;background:var(--panel);border-top:3px solid var(--c,var(--red));padding:6px 8px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tl a:hover,.tl a:focus-visible{background:#1f1f23;outline:none}
+.tl .n{font-family:var(--display);font-stretch:75%;font-weight:850;font-size:20px;line-height:1}
+.tl .t{font-family:var(--mono);font-size:10px;color:var(--mute);white-space:nowrap}
+.curve{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mute);gap:8px;flex-wrap:wrap}
+.curve b{color:var(--paper);font-weight:500}
+
+/* scene slates */
+.scene{background:var(--panel);display:grid;grid-template-columns:200px 1fr;min-width:0}
+.scene .side{border-right:1px solid var(--rule);padding:20px;display:flex;flex-direction:column;gap:10px}
+.scene .num{font-family:var(--display);font-stretch:62%;font-weight:900;font-size:84px;line-height:.8;color:var(--red)}
+.scene .tc{font-family:var(--mono);font-size:13px}
+.scene .fr{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.scene .mood{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.scene .main{padding:20px 24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.scene .main > p{color:#d6d6da}
+.words{display:flex;flex-wrap:wrap;gap:6px 14px}
+.words span{font-family:var(--display);font-stretch:70%;font-weight:900;font-size:clamp(20px,2.6vw,28px);text-transform:uppercase;line-height:1}
+.words span.r{color:var(--red)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.spec div{background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.spec dt{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.spec dd{margin:0;font-size:14px}
+.have{color:var(--green)}.need{color:var(--amber)}
+.care{border-left:3px solid var(--paper);padding:10px 14px;font-size:14px;background:#0f0f11}
+
+/* asks */
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;counter-reset:ask}
+.ask{background:var(--panel);padding:16px 18px;display:flex;gap:14px;min-width:0}
+.ask::before{counter-increment:ask;content:counter(ask);font-family:var(--display);font-stretch:70%;font-weight:900;font-size:32px;line-height:1;color:var(--red);min-width:28px}
+.ask div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ask b{font-weight:600}
+.ask span{font-size:14px;color:#cfcfd3}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.specs div{border-top:1px solid var(--rule);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.specs b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:500}
+
+@media (max-width:700px){
+  .scene{grid-template-columns:1fr}
+  .scene .side{border-right:0;border-bottom:1px solid var(--rule);flex-direction:row;align-items:flex-end;flex-wrap:wrap;gap:6px 16px}
+  .scene .num{font-size:56px}
+  .tl{height:52px}.tl .t{display:none}
+}
+@media (prefers-reduced-motion:no-preference){ .tl a{transition:background .15s} }
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="mast" aria-label="Israel Hayom"><span class="w">Israel</span><span class="r">Hayom</span></div>
+  <div class="eyebrow">Summit 2026 · New York · 11 November 2026 · InterContinental Times Square</div>
+  <h1>The New York Summit<br><em>Aftermovie</em></h1>
+  <p>Pre-production package: what we have, what is missing, and a shot-by-shot storyboard for a 2:00 cinematic recap. Nothing has been rendered or generated yet. This is for approval.</p>
+  <div class="status">
+    <span class="chip hold">Status: awaiting approval</span>
+    <span class="chip">Storyboard v1</span>
+    <span class="chip">16:9 · 25 fps · 3,000 frames</span>
+    <span class="chip">Jerusalem conference excluded</span>
+  </div>
+</header>
+
+<section>
+  <div class="sechead"><span class="eyebrow">Before anything else</span><h2>Source check</h2></div>
+  <div class="alerts">
+    <div class="alert"><b>Official coverage page not reachable</b><p>The live blog at israelhayom.com could not be loaded from the production environment (the host is blocked). No speaker titles, quotes or session details were taken from it. Everything below comes from the brief and the six supplied images.</p></div>
+    <div class="alert"><b>No video or audio supplied</b><p>Only six still images were provided, the largest 1600 px wide. None of the nine speakers named in the brief appears in any supplied photograph.</p></div>
+    <div class="alert"><b>Repo media file not usable</b><p><span class="mono">media/In_These_Strings_lyrics.mp4</span> is a Git LFS pointer (134 bytes); the video itself is not in the repository. It is also an unrelated music video, so it is not planned for this film.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">6 supplied stills</span><h2>Asset inventory</h2><p>Ranked by usefulness. Anything I could not confirm is marked.</p></div>
+  <div class="inv">
+    <article class="asset">
+      <div class="ph"><img src="assets/a2_next_gen_panel.jpg" alt="Panel on stage under a screen reading The Next Generation of Jewish Leadership"></div>
+      <div class="meta">
+        <div class="id"><span class="mono code">A2</span><span class="mono">1600 × 1066 · best asset</span></div>
+        <h3>Next Generation of Jewish Leadership panel</h3>
+        <p>On-screen credits: Gidi Mark, Global CEO, Taglit Birthright Israel · Jacqueline Korren, Director of the Birthright Israel Storytellers Program · Leah Aguirre, Birthright Excel Cohort of Summer 2026 · Moderator Adi Nirman, Content Creator &amp; English Desk Reporter, Israel Hayom.</p>
+        <p>Good depth layers for parallax: screen, four seated speakers, table flags.</p>
+        <p class="flag">Confirm this is from New York (the US-flag backdrop suggests so).</p>
+      </div>
+    </article>
+    <article class="asset">
+      <div class="ph"><img src="assets/a1_times_square_mic.jpg" alt="Hand holding an Israel Hayom microphone in Times Square"></div>
+      <div class="meta">
+        <div class="id"><span class="mono code">A1</span><span class="mono">387 × 516 · portrait</span></div>
+        <h3>Israel Hayom mic in Times Square</h3>
+        <p>Strongest "New York" image. Mic flag shows the black and red wordmark. Opening shot candidate.</p>
+        <p class="flag">Portrait and small: needs a vertical-in-16:9 treatment. Confirm it was shot on the summit trip.</p>
+      </div>
+    </article>
+    <article class="asset">
+      <div class="ph"><img src="assets/a4_table_flags.jpg" alt="US flag, Israel Hayom Summit flag and Israeli flag on a dinner table"></div>
+      <div class="meta">
+        <div class="id"><span class="mono code">A4</span><span class="mono">588 × 393</span></div>
+        <h3>Table flags: US · Summit · Israel</h3>
+        <p>The whole film's thesis in one object. Used as a recurring motif and transition plate.</p>
+      </div>
+    </article>
+    <article class="asset">
+      <div class="ph"><img src="assets/a3_podium_speaker.jpg" alt="Speaker at a podium in front of the Israel Hayom screen"></div>
+      <div class="meta">
+        <div class="id"><span class="mono code">A3</span><span class="mono">588 × 393</span></div>
+        <h3>Podium address</h3>
+        <p>Speaker at the Israel Hayom podium, "This is where we stand".</p>
+        <p class="flag">Speaker not identified, so no name caption until you confirm. The big screen behind reads "This is <u>were</u> we stand" (typo); I will crop it out and keep the podium's correct line.</p>
+      </div>
+    </article>
+    <article class="asset">
+      <div class="ph"><img src="assets/a5_summit_logo.png" alt="Israel Hayom Summit New York logo" style="background:#fff"></div>
+      <div class="meta">
+        <div class="id"><span class="mono code">A5</span><span class="mono">588 × 414 · PNG on white</span></div>
+        <h3>Summit New York logo</h3>
+        <p>The summit sub-brand lockup (blue and red, script "New York"). It is not the Israel Hayom masthead.</p>
+        <p class="flag">Too small and not transparent for a 4K end card. Need vector files (SVG / AI / EPS) for both logos.</p>
+      </div>
+    </article>
+    <article class="asset">
+      <div class="ph"><img src="assets/a6_promo_lineup.jpg" alt="Pre-event Hebrew promotional graphic with seven portraits"></div>
+      <div class="meta">
+        <div class="id"><span class="mono code">A6</span><span class="mono">399 × 501 · Hebrew promo</span></div>
+        <h3>Pre-event line-up announcement</h3>
+        <p>Lists Mike Waltz, Hillary Clinton, Dr. Miriam Adelson, Guy Gilboa-Dalal, Evyatar David, Emily Austin, Harmeet Dhillon.</p>
+        <p class="flag">Reference only. An announcement does not prove who appeared, and the portraits are promotional cut-outs, not event photos.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">Brief vs. material</span><h2>Coverage gaps</h2><p>Each person the brief asks to feature, and what we have of them from the event itself.</p></div>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Scene</th><th>Person / subject</th><th>Event material</th><th>Needed</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">3</td><td>Prof. Miriam Adelson · Israel–US alliance</td><td><span class="st no">None</span> <span style="color:var(--mute);font-size:13px">(promo cut-out only)</span></td><td>Stage video, 2–3 stills, transcript</td></tr>
+        <tr><td class="mono">3</td><td>David (Dadi) Barnea · Iran, regional security</td><td><span class="st no">None</span></td><td>Stage video, exact title as billed, transcript</td></tr>
+        <tr><td class="mono">3</td><td>Jason Greenblatt · Iran, Hezbollah</td><td><span class="st no">None</span></td><td>Stage video or stills, title</td></tr>
+        <tr><td class="mono">3</td><td>Morgan Ortagus · Iran, Hezbollah</td><td><span class="st no">None</span></td><td>Stage video or stills, title</td></tr>
+        <tr><td class="mono">4</td><td>Boaz Levy, Chairman, IAI · Arrow, space, drones, AI</td><td><span class="st no">None</span></td><td>Stage video; any IAI-cleared public imagery</td></tr>
+        <tr><td class="mono">4</td><td>Ofra Strauss · economy, investment, AI</td><td><span class="st no">None</span></td><td>Stage video or stills</td></tr>
+        <tr><td class="mono">5</td><td>Omri Rosenblit</td><td><span class="st no">None</span></td><td>Stage video (close-ups), consent for use</td></tr>
+        <tr><td class="mono">5</td><td>Adi Buzaglo</td><td><span class="st no">None</span></td><td>Stage video, audience reactions, family consent</td></tr>
+        <tr><td class="mono">6</td><td>Rabbi Yehuda Kaploun · antisemitism, identity</td><td><span class="st no">None</span></td><td>Stage video or stills</td></tr>
+        <tr><td class="mono">6</td><td>Birthright · next generation</td><td><span class="st yes">A2</span></td><td>Video of the panel would help</td></tr>
+        <tr><td class="mono">6</td><td>Masa</td><td><span class="st no">None</span></td><td>Any event material</td></tr>
+        <tr><td class="mono">1–2</td><td>Venue, arrivals, audience, applause, press</td><td><span class="st part">A1, A4</span></td><td>Hotel exterior, empty stage, lights-up, wide room, crowd, applause audio</td></tr>
+        <tr><td class="mono">8</td><td>Logos</td><td><span class="st part">A5 raster</span></td><td>Vector Israel Hayom masthead + summit lockup</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="color:var(--mute)">Without event video, Scenes 3–5 can only be typography and abstract graphics. Scene 5 in particular depends on real footage of Omri Rosenblit and Adi Buzaglo; I will not stand in for them with generated imagery.</p>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">2:00 · 8 scenes · 125 BPM score (1 beat = 12 frames)</span><h2>Storyboard</h2></div>
+  <nav class="tl" aria-label="Timeline">
+    <a href="#s1" style="--d:12"><span class="n">1</span><span class="t">0:00</span></a>
+    <a href="#s2" style="--d:15"><span class="n">2</span><span class="t">0:12</span></a>
+    <a href="#s3" style="--d:20"><span class="n">3</span><span class="t">0:27</span></a>
+    <a href="#s4" style="--d:15"><span class="n">4</span><span class="t">0:47</span></a>
+    <a href="#s5" style="--d:21;--c:var(--paper)"><span class="n">5</span><span class="t">1:02</span></a>
+    <a href="#s6" style="--d:15"><span class="n">6</span><span class="t">1:23</span></a>
+    <a href="#s7" style="--d:14"><span class="n">7</span><span class="t">1:38</span></a>
+    <a href="#s8" style="--d:8;--c:var(--paper)"><span class="n">8</span><span class="t">1:52</span></a>
+  </nav>
+  <div class="curve"><span><b>Anticipation</b> → Global scale → Leadership → Security → <b>Human emotion</b> → Innovation* → <b>Inspiration</b></span><span>*Innovation moves before the human story so the film drops from its fastest point into silence.</span></div>
+
+  <article class="scene" id="s1">
+    <div class="side"><div class="num">1</div><div class="tc">0:00 – 0:12</div><div class="fr">f 0–299 · 12 s</div><div class="mood">The opening</div></div>
+    <div class="main">
+      <h3>Darkness, one red line, New York</h3>
+      <p>Black. A single red hairline draws across frame on the first sub hit and becomes a horizon. Off it rises a code-built Manhattan: extruded black blocks, window lights switching on in rows. The camera cranes down into Times Square and lands on A1: the Israel Hayom mic, separated from its background, the street drifting behind it in depth. Four-frame flashes of the venue, then the title lands.</p>
+      <div class="words"><span>New York.</span><span>Israel.</span><span>The world.</span><span class="r">The conversation.</span></div>
+      <dl class="spec">
+        <div><dt>Sources</dt><dd><span class="have">A1, A4.</span> <span class="need">Needed: hotel exterior, empty stage, lights coming up, arrivals.</span></dd></div>
+        <div><dt>Motion design</dt><dd>3D skyline (Three.js), window-light particles, red line as a recurring device. Title built from red bars echoing the masthead's red block; letters revealed through masks.</dd></div>
+        <div><dt>Camera</dt><dd>Slow crane down, then a 4% push into A1 with 2.5D parallax (mic / street split into layers).</dd></div>
+        <div><dt>Title</dt><dd>ISRAEL HAYOM SUMMIT 2026, then the official lockup (vector needed).</dd></div>
+        <div><dt>Transition out</dt><dd>City window lights blur into stage lights.</dd></div>
+        <div><dt>Sound / rhythm</dt><dd>Sub drone and reversed swell. Words hit on beats 1–4 of bar 2. Six frames of silence, then the title impact. Cuts go 48 → 12 → 6 frames.</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="scene" id="s2">
+    <div class="side"><div class="num">2</div><div class="tc">0:12 – 0:27</div><div class="fr">f 300–674 · 15 s</div><div class="mood">Global stage</div></div>
+    <div class="main">
+      <h3>From Israel to Times Square</h3>
+      <p>A dark 3D globe, land in graphite and coastlines in white. Israel glows red. A luminous arc launches west across the Atlantic and the camera rides it to New York, diving into the point of light, which match-cuts to the venue. Photos float in a depth gallery, linked by red connector lines that draw on the beat.</p>
+      <div class="words"><span>One city.</span><span>Two countries.</span><span class="r">A global conversation.</span></div>
+      <dl class="spec">
+        <div><dt>Sources</dt><dd><span class="have">A2, A4, A3 (uncaptioned).</span> <span class="need">Needed: wide room, networking, audience, press cameras, applause.</span></dd></div>
+        <div><dt>Motion design</dt><dd>Three.js globe on Natural Earth data (public domain). Arc with a light trail; 3D photo gallery with red link lines.</dd></div>
+        <div><dt>Camera</dt><dd>Orbit, then a long push along the arc, then lateral dolly through the gallery.</dd></div>
+        <div><dt>Transition out</dt><dd>A red line sweeps the frame and becomes the Mediterranean coastline for Scene 3.</dd></div>
+        <div><dt>Sound / rhythm</dt><dd>Pulse enters at 125 BPM. Whoosh on the arc launch. Cuts every 24 frames, typography on the downbeats.</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="scene" id="s3">
+    <div class="side"><div class="num">3</div><div class="tc">0:27 – 0:47</div><div class="fr">f 675–1174 · 20 s</div><div class="mood">The big questions</div></div>
+    <div class="main">
+      <h3>Alliance, Iran, the region</h3>
+      <p>Three beats. <b>Adelson</b> (~6 s): Jerusalem and New York as two map plates that slide together into one frame, under the alliance theme from the brief. <b>Barnea</b> (~7 s): an editorial Middle East map; Israel and Iran picked out in red, the rest dimmed. <b>Greenblatt and Ortagus</b> (~7 s): fast cuts between them over Lebanon and the northern border highlighted. Lower thirds carry names and titles exactly as the official program bills them.</p>
+      <div class="words"><span>Alliance.</span><span class="r">Security.</span><span>Leadership.</span><span>The future.</span></div>
+      <dl class="spec">
+        <div><dt>Sources</dt><dd><span class="need">Needed: footage or stills of all four speakers; program titles; transcript for any quote.</span></dd></div>
+        <div><dt>Motion design</dt><dd>Real geography only: country outlines, capitals, borders. No arrows, strike lines or "operations". No figures unless verified.</dd></div>
+        <div><dt>Camera</dt><dd>Top-down map that tilts to 35° perspective; speaker shots push in slowly.</dd></div>
+        <div><dt>Quotes</dt><dd>Only verbatim lines from the event recording. If none are supplied, the scene runs on typography only.</dd></div>
+        <div><dt>Transition</dt><dd>Close-up of a speaker; the camera dives past them into the map.</dd></div>
+        <div><dt>Sound / rhythm</dt><dd>Low strings and ticking hats. A boom on each country highlight. Cuts every 12–24 frames.</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="scene" id="s4">
+    <div class="side"><div class="num">4</div><div class="tc">0:47 – 1:02</div><div class="fr">f 1175–1549 · 15 s</div><div class="mood">The next frontier</div></div>
+    <div class="main">
+      <h3>Orbit, networks, industry</h3>
+      <p><b>Boaz Levy</b> (~8 s): Earth's limb from orbit; satellite tracks drawn as thin white ellipses; two abstract trajectories meet in a point of light. Topic tags from his session follow the camera: MISSILE DEFENSE · SPACE · DRONES · AI. <b>Ofra Strauss</b> (~7 s): the orbital lines flatten into a global trade network; nodes condense into an abstract production line and an AI mesh.</p>
+      <div class="words"><span>Innovation.</span><span>Technology.</span><span class="r">The next frontier.</span></div>
+      <dl class="spec">
+        <div><dt>Sources</dt><dd><span class="need">Needed: footage of both speakers. Optional: public IAI imagery cleared for use.</span></dd></div>
+        <div><dt>Motion design</dt><dd>All defense visuals stay abstract and carry a small "Illustration" tag. No depiction of Arrow hardware or real intercepts unless official footage is supplied.</dd></div>
+        <div><dt>Camera</dt><dd>Fastest movement in the film: orbital sweeps, fly-throughs of the network.</dd></div>
+        <div><dt>Transition out</dt><dd>Everything collapses into one point of light, then cut to black.</dd></div>
+        <div><dt>Sound / rhythm</dt><dd>Synth arpeggios and risers to a peak at 1:01:12, then hard silence.</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="scene" id="s5">
+    <div class="side"><div class="num" style="color:var(--paper)">5</div><div class="tc">1:02 – 1:23</div><div class="fr">f 1550–2074 · 21 s</div><div class="mood">The human story</div></div>
+    <div class="main">
+      <h3>Courage, loss, resilience, hope</h3>
+      <p>The film stops. One second of black, then solo piano. No maps, no particles, no red lines. <b>Omri Rosenblit</b> (~8 s): one or two long close-ups from his appearance with a 2% push-in. <b>Adi Buzaglo</b> (~8 s): her appearance and the audience listening, with even slower movement. Then 5 s of type on black.</p>
+      <div class="words"><span>Courage.</span><span>Loss.</span><span>Resilience.</span><span>Hope.</span></div>
+      <div class="words"><span>Behind every headline,</span><span class="r">there is a human story.</span></div>
+      <dl class="spec">
+        <div><dt>Sources</dt><dd><span class="need">Needed: event video of both. This scene cannot be made honestly without it.</span></dd></div>
+        <div><dt>Motion design</dt><dd>Name lower third only; each word fades in alone, small, for 2 s.</dd></div>
+        <div><dt>Camera</dt><dd>Near-static. Shots of 3 s or longer.</dd></div>
+        <div><dt>Sound</dt><dd>Piano, then cello. Room tone from the event. No impacts.</dd></div>
+      </dl>
+      <p class="care">Sensitivity: no images of Major Shahar Buzaglo or their son unless Adi Buzaglo supplies and approves them. No reconstruction, no invented details, and no quotes beyond what was said on stage. Recommend written consent from both before release.</p>
+    </div>
+  </article>
+
+  <article class="scene" id="s6">
+    <div class="side"><div class="num">6</div><div class="tc">1:23 – 1:38</div><div class="fr">f 2075–2449 · 15 s</div><div class="mood">Identity &amp; connection</div></div>
+    <div class="main">
+      <h3>One people, many voices</h3>
+      <p>The red line returns out of the black and draws a route from New York to Israel. It lands on A2, opened up in 2.5D: the screen drifts back, the four panelists hold mid-ground, the table flags sit in the foreground. Then Rabbi Kaploun and the antisemitism discussion, and New York street material.</p>
+      <div class="words"><span>One people.</span><span>Many voices.</span><span class="r">One shared future.</span></div>
+      <dl class="spec">
+        <div><dt>Sources</dt><dd><span class="have">A2, A1, A4.</span> <span class="need">Needed: Kaploun, Masa, more New York B-roll.</span></dd></div>
+        <div><dt>Motion design</dt><dd>Route line, parallax on A2, panel credits as on the stage screen.</dd></div>
+        <div><dt>Language option</dt><dd>Hebrew echo line under the English (RTL), if wanted.</dd></div>
+        <div><dt>Sound / rhythm</dt><dd>Music rebuilds: strings, then the pulse. Cuts every 24 frames.</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="scene" id="s7">
+    <div class="side"><div class="num">7</div><div class="tc">1:38 – 1:52</div><div class="fr">f 2450–2799 · 14 s</div><div class="mood">Final momentum</div></div>
+    <div class="main">
+      <h3>Everything, on the beat</h3>
+      <p>Climax montage: speakers, audience, applause, handshakes, stage lights, the globe arc, map plates, orbits. Each element returns for one beat. The last word is extruded 3D type that flies through the camera.</p>
+      <div class="words"><span>Leadership.</span><span>Vision.</span><span>Innovation.</span><span>Connection.</span><span class="r">The future.</span></div>
+      <dl class="spec">
+        <div><dt>Sources</dt><dd>Best moments from all the above.</dd></div>
+        <div><dt>Rhythm</dt><dd>12-frame cuts, doubling to 6 in the last two bars.</dd></div>
+        <div><dt>Sound</dt><dd>Full orchestral-electronic peak, with real applause from the event audio layered in.</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="scene" id="s8">
+    <div class="side"><div class="num" style="color:var(--paper)">8</div><div class="tc">1:52 – 2:00</div><div class="fr">f 2800–2999 · 8 s</div><div class="mood">Final statement</div></div>
+    <div class="main">
+      <h3>The conversation continues</h3>
+      <p>One wide shot of the full room, drifting slowly (fallback: a pull-out from A2). Fade to black. The official Israel Hayom logo, then the end line. Last hit and ring-out; black from 1:59:12.</p>
+      <div class="words"><span class="r">The conversation continues.</span></div>
+      <p class="mono" style="color:var(--mute);font-size:13px">ISRAEL HAYOM SUMMIT 2026 · NEW YORK · 11.11.2026</p>
+      <dl class="spec">
+        <div><dt>Sources</dt><dd><span class="need">Needed: widest room shot; vector logos.</span></dd></div>
+        <div><dt>Sound</dt><dd>Music thins to one sustained chord; final low impact on the logo.</dd></div>
+      </dl>
+    </div>
+  </article>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">Production plan</span><h2>How it will be made</h2></div>
+  <div class="specs">
+    <div><b>Engine</b><p>Remotion (React) with Three.js for the globe, skyline, maps and 3D type; frame-accurate on the 25 fps grid; encoded with FFmpeg.</p></div>
+    <div><b>Editable text</b><p>Every title, name and caption lives in one text file, so wording changes do not touch the animation.</p></div>
+    <div><b>Resolution</b><p>Graphics render cleanly at 3840 × 2160. The supplied photos top out at 1600 px, so they will look soft at 4K. With original photographer files and event video, 4K; otherwise I recommend a 1080p master.</p></div>
+    <div><b>Music</b><p>An original instrumental score built to the cue sheet above (125 BPM, piano break at 1:02). Options: a composer you commission, a licensed track you supply, or a generated original from the ElevenLabs connection on your credits.</p></div>
+    <div><b>Generated imagery</b><p>None of real people, the venue or the event. AI or code-built material is limited to abstract graphics, maps and environments.</p></div>
+    <div><b>Brand</b><p>#ED1C24, #111111 and white, plus greys. No gold. Logos placed only from official files, never redrawn.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><span class="eyebrow">To move into production</span><h2>What I need from you</h2></div>
+  <div class="asks">
+    <div class="ask"><div><b>Approve or edit this storyboard</b><span>Scene order, timing, words on screen.</span></div></div>
+    <div class="ask"><div><b>Event video</b><span>Stage feeds or B-roll, especially the nine speakers in the gap table. Raw files, any format.</span></div></div>
+    <div class="ask"><div><b>Original event photos</b><span>Full-resolution files from the event photographers.</span></div></div>
+    <div class="ask"><div><b>Program and transcripts</b><span>Exact names and titles as billed, plus any quotes you want on screen.</span></div></div>
+    <div class="ask"><div><b>Vector logos</b><span>Israel Hayom masthead and the Summit New York lockup, transparent.</span></div></div>
+    <div class="ask"><div><b>Confirm A1, A2, A3</b><span>That they are from New York on 11 Nov, and who is at the podium in A3.</span></div></div>
+    <div class="ask"><div><b>Music route</b><span>Commissioned, supplied license, or generated original.</span></div></div>
+    <div class="ask"><div><b>Consent for Scene 5</b><span>From Omri Rosenblit and Adi Buzaglo.</span></div></div>
+    <div class="ask"><div><b>The coverage page</b><span>Paste the live-blog text, or allow israelhayom.com in this environment.</span></div></div>
+  </div>
+  <p style="color:var(--mute)">Next step, available now: a full-length animatic with all graphics, typography and timing finished and labeled slates where footage is pending. It needs no footage or generation credits, and the real material drops into the same timeline later.</p>
+</section>
+
+</div>
