@@ -1,0 +1,42 @@
+{
+  "_readme": "Every word on screen lives here. Only facts from the brief and supplied materials. Items with verify:true must be checked against the official program before release.",
+  "event": {
+    "name1": "ISRAEL HAYOM",
+    "name2": "SUMMIT 2026",
+    "city": "NEW YORK",
+    "date": "11.11.2026",
+    "venue": "InterContinental Times Square",
+    "intro": "Leaders, decision-makers and experts on Israel and its future.",
+    "agendaLabel": "ON THE AGENDA"
+  },
+  "chapters": [
+    { "n": "01", "title": "Israel & America" },
+    { "n": "02", "title": "Security & the region" },
+    { "n": "03", "title": "Technology & the future of defense" },
+    { "n": "04", "title": "The human stories" },
+    { "n": "05", "title": "Business, identity & the next generation" }
+  ],
+  "people": {
+    "adelson": { "name": "Prof. Miriam Adelson", "role": "", "verify": true },
+    "barnea": { "name": "David (Dedi) Barnea", "role": "Former Director, Mossad", "verify": true },
+    "greenblatt": { "name": "Jason Greenblatt", "role": "", "verify": true },
+    "ortagus": { "name": "Morgan Ortagus", "role": "", "verify": true },
+    "levy": { "name": "Boaz Levy", "role": "Chairman, Israel Aerospace Industries", "verify": false },
+    "rosenblit": { "name": "Omri Rosenblit", "role": "", "verify": true },
+    "bouzaglo": { "name": "Adi Bouzaglo", "role": "", "verify": true },
+    "strauss": { "name": "Ofra Strauss", "role": "", "verify": true },
+    "kaploun": { "name": "Rabbi Yehuda Kaploun", "role": "", "verify": true }
+  },
+  "tech": {
+    "headline": "THE FUTURE OF DEFENSE",
+    "kicker": "What Boaz Levy discussed",
+    "tiles": [
+      { "id": "arrow", "title": "ARROW", "line": "Missile defense" },
+      { "id": "space", "title": "SPACE", "line": "Capabilities in orbit" },
+      { "id": "uav", "title": "UAVs", "line": "Unmanned aircraft" },
+      { "id": "ai", "title": "AI", "line": "Artificial intelligence" }
+    ],
+    "footer": "…and the future of warfare",
+    "note": "Schematic illustrations"
+  }
+}
