@@ -78,7 +78,7 @@ const RegionMap: React.FC = () => {
         {/* Hormuz blockade marker */}
         <line x1={h[0] - 26} y1={h[1] - 34} x2={h[0] - 26 + 52 * blk} y2={h[1] - 34 + 68 * blk} stroke={C.red} strokeWidth={9} strokeDasharray="12 7" />
       </svg>
-      <Mono size={15} color={C.ink} style={{ position: "absolute", left: proj(JLM)![0] - 30, top: proj(JLM)![1] + 60, opacity: il }}>
+      <Mono size={15} color={C.ink} style={{ position: "absolute", left: proj(JLM)![0] - 112, top: proj(JLM)![1] - 10, opacity: il }}>
         Israel
       </Mono>
       <Callout at={78} x={proj(TEHRAN)![0] - 120} y={50} ax={proj(TEHRAN)![0]} ay={proj(TEHRAN)![1]} title={S.iran.title} line={S.iran.line} red />
