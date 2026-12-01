@@ -14,6 +14,9 @@ import { Human } from "./scenes/Human";
 import { Business } from "./scenes/Business";
 import { Ending } from "./scenes/Ending";
 
+/** Soundtrack: news-style track; the synthesized temp track stays as film_music.wav. */
+export const MUSIC_FILE = "news_theme.mp3";
+
 const COMP: Record<string, React.FC> = { opening: Opening, alliance: Alliance, security: Security, tech: Tech, human: Human, business: Business, ending: Ending };
 // Into and out of the human-stories chapter the film fades instead of pushing.
 const SOFT = new Set(["human", "business"]);
@@ -41,7 +44,8 @@ export const Film: React.FC<{ withMusic: boolean }> = ({ withMusic }) => (
           ];
         })}
       </TransitionSeries>
-      {withMusic ? <Audio src={staticFile("film_music.wav")} /> : null}
+      {withMusic ? <Audio src={staticFile(MUSIC_FILE)} volume={0.85} /> : null}
+      {withMusic && MUSIC_FILE !== "film_music.wav" ? <Audio src={staticFile("film_sfx.wav")} volume={0.7} /> : null}
     </AbsoluteFill>
   </FontGate>
 );

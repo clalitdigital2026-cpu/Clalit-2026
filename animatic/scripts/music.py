@@ -147,6 +147,9 @@ for b in range(nbars):
 # apply sidechain pump to everything except kick by ducking the whole bus lightly
 mixL = L * (0.75 + 0.25 * sidechain)
 mixR = R * (0.75 + 0.25 * sidechain)
+if cfg.get("sfx_only"):
+    mixL[:] = 0
+    mixR[:] = 0
 
 # ---- subtle SFX ----
 def click():
@@ -185,8 +188,11 @@ mix = np.stack([mixL[:N], mixR[:N]], 1)
 mix[: int(0.05 * SR)] *= np.linspace(0, 1, int(0.05 * SR))[:, None]
 fo = int(1.2 * SR)
 mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 2
-mix = np.tanh(mix * 1.4) / np.tanh(1.4)
-mix /= np.max(np.abs(mix)) / 0.89
+if cfg.get("sfx_only"):
+    mix = np.clip(mix * cfg.get("sfx_gain", 1.0), -1, 1)
+else:
+    mix = np.tanh(mix * 1.4) / np.tanh(1.4)
+    mix /= np.max(np.abs(mix)) / 0.89
 with wave.open(sys.argv[2], "wb") as w:
     w.setnchannels(2)
     w.setsampwidth(2)
