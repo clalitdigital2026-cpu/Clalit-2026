@@ -1,11 +1,11 @@
 import React from "react";
-import { AbsoluteFill, Audio, staticFile } from "remotion";
+import { AbsoluteFill, Audio, interpolate, staticFile } from "remotion";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { slide } from "@remotion/transitions/slide";
 import { fade } from "@remotion/transitions/fade";
 import { FontGate } from "./Fonts";
 import { inOut } from "./lib/anim";
-import { SCENES, PUSH } from "./timeline";
+import { SCENES, PUSH, starts } from "./timeline";
 import { Opening } from "./scenes/Opening";
 import { Alliance } from "./scenes/Alliance";
 import { Security } from "./scenes/Security";
@@ -15,11 +15,18 @@ import { Business } from "./scenes/Business";
 import { Ending } from "./scenes/Ending";
 
 /** Soundtrack: news-style track; the synthesized temp track stays as film_music.wav. */
-export const MUSIC_FILE = "news_theme.mp3";
+export const MUSIC_FILE: string = "news_theme.mp3";
 
 const COMP: Record<string, React.FC> = { opening: Opening, alliance: Alliance, security: Security, tech: Tech, human: Human, business: Business, ending: Ending };
 // Into and out of the human-stories chapter the film fades instead of pushing.
 const SOFT = new Set(["human", "business"]);
+
+/** Music sits under the graphics and drops further during the human-stories chapter. */
+const musicVolume = (f: number) => {
+  const a = starts.human;
+  const b = starts.business;
+  return interpolate(f, [a - 10, a + 20, b - 20, b + 10], [0.62, 0.36, 0.36, 0.62], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+};
 
 export const Film: React.FC<{ withMusic: boolean }> = ({ withMusic }) => (
   <FontGate>
@@ -44,7 +51,7 @@ export const Film: React.FC<{ withMusic: boolean }> = ({ withMusic }) => (
           ];
         })}
       </TransitionSeries>
-      {withMusic ? <Audio src={staticFile(MUSIC_FILE)} volume={0.85} /> : null}
+      {withMusic ? <Audio src={staticFile(MUSIC_FILE)} volume={musicVolume} /> : null}
       {withMusic && MUSIC_FILE !== "film_music.wav" ? <Audio src={staticFile("film_sfx.wav")} volume={0.7} /> : null}
     </AbsoluteFill>
   </FontGate>
