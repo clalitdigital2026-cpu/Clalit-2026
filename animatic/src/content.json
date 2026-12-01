@@ -1,42 +1,263 @@
 {
-  "_readme": "Every word on screen lives here. Only facts from the brief and supplied materials. Items with verify:true must be checked against the official program before release.",
+  "_readme": "Every word on screen lives here. Sources: official summit page story.israelhayom.co.il/nysummit2026 (names, titles, agenda) and Israel Hayom post-event coverage of 11.11.2026 (what was said). Items marked check:true are worth a final editorial check.",
   "event": {
     "name1": "ISRAEL HAYOM",
     "name2": "SUMMIT 2026",
     "city": "NEW YORK",
     "date": "11.11.2026",
     "venue": "InterContinental Times Square",
-    "intro": "Leaders, decision-makers and experts on Israel and its future.",
+    "theme": "The Alliance Tested",
+    "intro": "Leaders, decision-makers and influential voices from Israel, the US and around the world.",
     "agendaLabel": "ON THE AGENDA"
   },
   "chapters": [
-    { "n": "01", "title": "Israel & America" },
-    { "n": "02", "title": "Security & the region" },
-    { "n": "03", "title": "Technology & the future of defense" },
-    { "n": "04", "title": "The human stories" },
-    { "n": "05", "title": "Business, identity & the next generation" }
+    {
+      "n": "01",
+      "title": "Israel & America",
+      "recap": "An alliance built to outlast any government"
+    },
+    {
+      "n": "02",
+      "title": "Security & the region",
+      "recap": "Iran, Hezbollah and a changing Middle East"
+    },
+    {
+      "n": "03",
+      "title": "Technology & the future of defense",
+      "recap": "Arrow, space, UAVs and AI"
+    },
+    {
+      "n": "04",
+      "title": "The human stories",
+      "recap": "Behind every headline, a human story"
+    },
+    {
+      "n": "05",
+      "title": "Business, identity & the next generation",
+      "recap": "Israeli business, Jewish identity, young Jews"
+    }
   ],
   "people": {
-    "adelson": { "name": "Prof. Miriam Adelson", "role": "", "verify": true },
-    "barnea": { "name": "David (Dedi) Barnea", "role": "Former Director, Mossad", "verify": true },
-    "greenblatt": { "name": "Jason Greenblatt", "role": "", "verify": true },
-    "ortagus": { "name": "Morgan Ortagus", "role": "", "verify": true },
-    "levy": { "name": "Boaz Levy", "role": "Chairman, Israel Aerospace Industries", "verify": false },
-    "rosenblit": { "name": "Omri Rosenblit", "role": "", "verify": true },
-    "bouzaglo": { "name": "Adi Bouzaglo", "role": "", "verify": true },
-    "strauss": { "name": "Ofra Strauss", "role": "", "verify": true },
-    "kaploun": { "name": "Rabbi Yehuda Kaploun", "role": "", "verify": true }
+    "adelson": {
+      "name": "Prof. Miriam Adelson",
+      "role": "Physician, Philanthropist, Publisher, Israel Hayom",
+      "photo": "people/adelson.jpg"
+    },
+    "barnea": {
+      "name": "David (Dedi) Barnea",
+      "role": "Former Director of the Mossad",
+      "photo": ""
+    },
+    "greenblatt": {
+      "name": "Jason Greenblatt",
+      "role": "Former White House Middle East Envoy",
+      "photo": "people/greenblatt.jpg"
+    },
+    "ortagus": {
+      "name": "Morgan Ortagus",
+      "role": "Former Deputy Special Envoy of the President of the United States",
+      "photo": "people/ortagus.jpg"
+    },
+    "levy": {
+      "name": "Boaz Levy",
+      "role": "Chairman, Israel Aerospace Industries",
+      "photo": ""
+    },
+    "rozenblit": {
+      "name": "Omri Rozenblit",
+      "role": "IDF special forces Lt.",
+      "photo": "people/rozenblit.jpg"
+    },
+    "buzaglo": {
+      "name": "Adi Buzaglo",
+      "role": "",
+      "photo": "people/buzaglo.jpg"
+    },
+    "strauss": {
+      "name": "Ofra Strauss",
+      "role": "Chairperson of Strauss Group",
+      "photo": "people/strauss.jpg"
+    },
+    "kaploun": {
+      "name": "Amb. Rabbi Yehuda Kaploun",
+      "role": "US Special Envoy to Monitor and Combat Antisemitism",
+      "photo": "people/kaploun.jpg"
+    },
+    "mark": {
+      "name": "Gidi Mark",
+      "role": "Global CEO, Taglit Birthright Israel",
+      "photo": "people/mark.jpg"
+    },
+    "holtz": {
+      "name": "Meir Holtz",
+      "role": "CEO, Masa Israel Journey",
+      "photo": "people/holtz.jpg"
+    }
+  },
+  "alliance": {
+    "headline": "ISRAEL & THE US: A STRATEGIC ALLIANCE",
+    "line": "The core idea: the relationship must stay strong beyond any single leader or change of government.",
+    "us": "UNITED STATES",
+    "il": "ISRAEL",
+    "passing": [
+      "LEADER",
+      "GOVERNMENT",
+      "ELECTION",
+      "LEADER",
+      "GOVERNMENT"
+    ],
+    "tag": "Summit theme: The Alliance Tested"
+  },
+  "security": {
+    "headline": "IRAN AT THE CENTER OF THE SECURITY DEBATE",
+    "iran": {
+      "title": "IRAN",
+      "line": "Trying to rebuild its nuclear program, Barnea warned"
+    },
+    "hormuz": {
+      "title": "STRAIT OF HORMUZ",
+      "line": "Barnea's alternative to another war: a full blockade, plus sanctions",
+      "check": true
+    },
+    "lebanon": {
+      "title": "LEBANON",
+      "line": "Hezbollah"
+    },
+    "panelTitle": "Panel: Will the war with Iran lead to a new Middle East?",
+    "matrixHead": "Who spoke about what",
+    "topics": [
+      "IRAN",
+      "NUCLEAR PROGRAM",
+      "HEZBOLLAH",
+      "REGIONAL SECURITY"
+    ],
+    "rows": [
+      {
+        "who": "barnea",
+        "on": [
+          1,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "who": "greenblatt",
+        "on": [
+          1,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "who": "ortagus",
+        "on": [
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    ]
   },
   "tech": {
     "headline": "THE FUTURE OF DEFENSE",
     "kicker": "What Boaz Levy discussed",
     "tiles": [
-      { "id": "arrow", "title": "ARROW", "line": "Missile defense" },
-      { "id": "space", "title": "SPACE", "line": "Capabilities in orbit" },
-      { "id": "uav", "title": "UAVs", "line": "Unmanned aircraft" },
-      { "id": "ai", "title": "AI", "line": "Artificial intelligence" }
+      {
+        "id": "arrow",
+        "title": "ARROW",
+        "line": "Missile defense"
+      },
+      {
+        "id": "space",
+        "title": "SPACE",
+        "line": "Capabilities in orbit"
+      },
+      {
+        "id": "uav",
+        "title": "UAVs",
+        "line": "Unmanned aircraft"
+      },
+      {
+        "id": "ai",
+        "title": "AI",
+        "line": "Artificial intelligence"
+      }
     ],
+    "stat": {
+      "value": 92,
+      "suffix": "%",
+      "line": "of Iranian missiles intercepted",
+      "source": "Boaz Levy's figure, stated at the summit",
+      "check": true
+    },
     "footer": "…and the future of warfare",
     "note": "Schematic illustrations"
+  },
+  "human": {
+    "rozenblit": {
+      "kicker": "TED-style talk",
+      "steps": [
+        "Critically wounded in Khan Younis, Gaza",
+        "Lost his leg",
+        "Rehabilitation",
+        "Today: executive assistant to the CEO, Minrav"
+      ],
+      "line": "Spoke about rehabilitation and helping wounded people return to the workforce."
+    },
+    "buzaglo": {
+      "line1": "Her husband, Major Shahar Netanel Buzaglo, was killed in Gaza.",
+      "line2": "Their son was born five months after his death."
+    },
+    "closing1": "Behind every headline,",
+    "closing2": "there is a human story."
+  },
+  "business": {
+    "headline": "ISRAELI COMPANIES IN THE GLOBAL ARENA",
+    "quote": "Employees are asked by their families, ‘Why do you work for an Israeli company?’",
+    "topics": [
+      {
+        "icon": "globe",
+        "title": "Challenges abroad",
+        "line": "Israeli companies operating internationally"
+      },
+      {
+        "icon": "invest",
+        "title": "Investment",
+        "line": "Investing in Israel"
+      },
+      {
+        "icon": "ai",
+        "title": "AI",
+        "line": "Its impact on industry and food production"
+      }
+    ]
+  },
+  "identity": {
+    "headline": "ANTISEMITISM & JEWISH IDENTITY",
+    "line": "Argued the American Jewish community has not given the younger generation a strong enough Jewish identity.",
+    "check": true
+  },
+  "nextgen": {
+    "headline": "CONNECTING YOUNG JEWS TO ISRAEL",
+    "from": "Young Jews worldwide",
+    "paths": [
+      {
+        "who": "mark",
+        "org": "Birthright Israel"
+      },
+      {
+        "who": "holtz",
+        "org": "Masa Israel Journey"
+      }
+    ],
+    "to": "ISRAEL",
+    "photoCaption": "On stage · Birthright Israel panel"
+  },
+  "ending": {
+    "statement": "THE CONVERSATION CONTINUES.",
+    "dateline": "ISRAEL HAYOM SUMMIT 2026  |  NEW YORK"
   }
 }

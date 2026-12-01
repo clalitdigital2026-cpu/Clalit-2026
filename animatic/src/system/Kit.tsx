@@ -125,10 +125,10 @@ export const Speaker: React.FC<{
   name: string;
   role?: string;
   photo?: string;
-  verify?: boolean;
   size?: number;
   tint?: string;
-}> = ({ at, name, role, photo, verify, size = 220, tint = C.g1 }) => {
+  roleWidth?: number;
+}> = ({ at, name, role, photo, size = 220, tint = C.g1, roleWidth = 640 }) => {
   const f = useCurrentFrame();
   const ring = ease(f, at + 4, at + 24);
   const r = size / 2 - 6;
@@ -137,24 +137,19 @@ export const Speaker: React.FC<{
     <div style={{ display: "flex", alignItems: "center", gap: 30 }}>
       <Pop at={at}>
         <div style={{ position: "relative", width: size, height: size }}>
-          <div style={{ position: "absolute", inset: 12, borderRadius: "50%", overflow: "hidden", background: tint }}>
+          <div style={{ position: "absolute", inset: 12, borderRadius: "50%", overflow: "hidden", background: tint, display: "flex", alignItems: "center", justifyContent: "center" }}>
             {photo ? (
               <Img src={staticFile(photo)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
-              <svg viewBox="0 0 100 100" width="100%" height="100%">
-                <circle cx="50" cy="40" r="17" fill={C.g2} />
-                <path d="M18 92 C22 66 38 60 50 60 C62 60 78 66 82 92 Z" fill={C.g2} />
-              </svg>
+              <div style={{ ...T.mega, fontSize: size * 0.34, color: C.ink }}>
+                {name.replace(/^(Prof\.|Amb\.|Rabbi|Dr\.)\s+/g, "").split(/[\s(]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("")}
+              </div>
             )}
           </div>
           <svg width={size} height={size} style={{ position: "absolute", inset: 0, transform: "rotate(-90deg)" }}>
             <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={C.red} strokeWidth={6} strokeDasharray={circ} strokeDashoffset={circ * (1 - ring)} />
           </svg>
-          {!photo ? (
-            <div style={{ position: "absolute", left: "50%", bottom: -6, transform: "translateX(-50%)", ...T.label, fontSize: 11, background: C.ink, color: C.white, padding: "4px 8px", whiteSpace: "nowrap" }}>
-              Photo to come
-            </div>
-          ) : null}
+
         </div>
       </Pop>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -163,10 +158,7 @@ export const Speaker: React.FC<{
         </Rise>
         {role ? (
           <Rise at={at + 9}>
-            <div style={{ ...T.body, fontSize: size * 0.12, color: C.g4 }}>
-              {role}
-              {verify ? <span style={{ color: C.red }}> ·verify</span> : null}
-            </div>
+            <div style={{ ...T.body, fontSize: Math.max(20, size * 0.12), color: C.g4, maxWidth: roleWidth }}>{role}</div>
           </Rise>
         ) : null}
       </div>
@@ -185,7 +177,8 @@ export const PhotoCard: React.FC<{
   caption?: string;
   offset?: "br" | "tl" | "none";
   drift?: number;
-}> = ({ at, src, w, h, pos = "50% 50%", caption, offset = "br", drift = 0.06 }) => {
+  block?: string;
+}> = ({ at, src, w, h, pos = "50% 50%", caption, offset = "br", drift = 0.06, block: blockColor = C.red }) => {
   const f = useCurrentFrame();
   const p = ease(f, at, at + 18);
   const block = ease(f, at + 6, at + 22);
@@ -198,7 +191,7 @@ export const PhotoCard: React.FC<{
             position: "absolute",
             width: w,
             height: h,
-            background: C.red,
+            background: blockColor,
             left: offset === "br" ? 18 * block : -18 * block,
             top: offset === "br" ? 18 * block : -18 * block,
             opacity: block,
