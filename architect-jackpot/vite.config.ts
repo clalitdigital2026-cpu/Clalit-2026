@@ -11,5 +11,6 @@ export default defineConfig(({ mode }) => ({
     outDir: mode === 'single' ? 'dist-single' : 'dist',
     assetsInlineLimit: mode === 'single' ? 100_000_000 : 4096,
     chunkSizeWarningLimit: 4000,
+    ...(mode === 'single' ? { rollupOptions: { output: { format: 'iife' as const, inlineDynamicImports: true } } } : {}),
   },
 }));

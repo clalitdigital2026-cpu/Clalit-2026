@@ -28,7 +28,7 @@ npm run build          # בנייה רגילה ל-dist/ (לכל שרת סטטי)
 npm run build:single   # קובץ HTML יחיד ל-dist-single/index.html (עובד גם מ-file://)
 ```
 
-לאחר `build:single` העתיקו את `dist-single/index.html` אל `release/architect-jackpot.html`.
+`build:single` מעדכן אוטומטית את `release/architect-jackpot.html` (קובץ יחיד עם סקריפט רגיל, עובד גם מ-file://).
 
 ## מהלך המשחק
 

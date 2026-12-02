@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
-    "build:single": "tsc --noEmit && vite build --mode single",
+    "build:single": "tsc --noEmit && vite build --mode single && python3 scripts-postbuild.py dist-single/artifact.html",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit"
   },
