@@ -13,7 +13,7 @@ export function build(ctx) {
   scene.fog = new THREE.Fog(0xd6e8f3, 22, 70);
 
   // lights
-  scene.add(new THREE.HemisphereLight(0xeaf6ff, 0x8fa8b8, 0.55));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xa9bccb, 1.0));
   const sun = new THREE.DirectionalLight(0xfff1de, 2.4);
   sun.position.set(6, 14, 8); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 });
@@ -23,14 +23,14 @@ export function build(ctx) {
 
   // floor: glossy white with glowing green guide lines
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 80),
-    new THREE.MeshPhysicalMaterial({ color: 0xc9d6e0, roughness: 0.22, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.08 }));
+    new THREE.MeshPhysicalMaterial({ color: 0xb9d3df, roughness: 0.22, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.08 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const lineMat = new THREE.MeshStandardMaterial({ color: BRAND.green, emissive: BRAND.green, emissiveIntensity: 1.6 });
   for (const x of [-2.1, 2.1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.01, 70), lineMat); l.position.set(x, 0.006, -20); scene.add(l); }
 
   // rows of racks
   const rackMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.2, clearcoat: 0.6 });
-  const doorMat = new THREE.MeshPhysicalMaterial({ color: 0x1d2730, roughness: 0.15, metalness: 0.4, clearcoat: 1, transparent: true, opacity: 0.92 });
+  const doorMat = new THREE.MeshPhysicalMaterial({ color: 0x24506a, roughness: 0.15 });
   const rackGeo = new RoundedBoxGeometry(1.3, 3.2, 1.4, 3, 0.06);
   const doorGeo = new THREE.PlaneGeometry(1.08, 2.85);
   const ledGeo = new THREE.SphereGeometry(0.022, 6, 6);

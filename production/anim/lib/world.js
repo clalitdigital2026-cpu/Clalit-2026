@@ -7,6 +7,36 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BRAND } from './server.js';
+import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
+
+// --- Flat cartoon look: toon materials (2 tones) + bold black outlines ---
+let _grad;
+function gradientMap() {
+  if (_grad) return _grad;
+  const d = new Uint8Array([110, 110, 110, 255, 255, 255, 255, 255]);
+  _grad = new THREE.DataTexture(d, 2, 1, THREE.RGBAFormat); _grad.minFilter = _grad.magFilter = THREE.NearestFilter; _grad.needsUpdate = true;
+  return _grad;
+}
+export function toonify(root) {
+  const cache = new Map();
+  root.traverse(o => {
+    if (!o.isMesh || o.userData.keepMaterial) return;
+    const conv = m => {
+      if (!m || m.isMeshBasicMaterial || m.isMeshToonMaterial) return m;
+      if (cache.has(m)) return cache.get(m);
+      const t = new THREE.MeshToonMaterial({ color: m.color, map: m.map || null, gradientMap: gradientMap(),
+        emissive: m.emissive || new THREE.Color(0), emissiveMap: m.emissiveMap || null, emissiveIntensity: m.emissiveIntensity ?? 1,
+        transparent: m.transparent, opacity: m.opacity, side: m.side });
+      t.userData.outlineParameters = m.userData.outlineParameters || { thickness: 0.006, color: [0.05, 0.07, 0.09] };
+      if (m.userData.noOutline) t.userData.outlineParameters = { visible: false };
+      cache.set(m, t); return t;
+    };
+    o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
+  });
+}
+export function makeOutline(renderer) {
+  return new OutlineEffect(renderer, { defaultThickness: 0.006, defaultColor: [0.05, 0.07, 0.09], defaultAlpha: 1 });
+}
 
 export const W = 1920, H = 1080;
 

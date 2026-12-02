@@ -9,16 +9,26 @@ html,body{margin:0;background:#000;overflow:hidden}
 </script>
 </head><body>
 <script type="module">
-import { makeRenderer, makeComposer } from './lib/world.js';
+import { makeRenderer, makeComposer, toonify, makeOutline } from './lib/world.js';
 const params = new URLSearchParams(location.search);
 const name = params.get('scene');
 await document.fonts.load('800 40px "Montserrat"').catch(() => {});
 const mod = await import(`./scenes/${name}.js`);
 const { renderer, envTex } = makeRenderer();
 const S = mod.build({ envTex, renderer });
-const composer = makeComposer(renderer, S.scene, S.camera, S.bloom ?? 0.35);
+const toon = (params.get('style') || 'toon') === 'toon';
+let draw;
+if (toon) {
+  renderer.toneMapping = 0; // flat colors, no filmic curve
+  S.scene.environment = null; toonify(S.scene);
+  const fx = makeOutline(renderer);
+  draw = () => fx.render(S.scene, S.camera);
+} else {
+  const composer = makeComposer(renderer, S.scene, S.camera, S.bloom ?? 0.35);
+  draw = () => composer.render();
+}
 window.duration = mod.duration;
-window.renderAt = (t) => { S.update(t); composer.render(); return true; };
+window.renderAt = (t) => { S.update(t); draw(); return true; };
 window.ready = true;
 </script>
 </body></html>

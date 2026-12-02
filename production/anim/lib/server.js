@@ -10,7 +10,7 @@ export const BRAND = {
 };
 
 const chassisMat = () => new THREE.MeshPhysicalMaterial({
-  color: 0xd4dbe2, metalness: 0.8, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.2,
+  color: 0xb4c3d1, metalness: 0.0, roughness: 0.6, clearcoat: 0.6, clearcoatRoughness: 0.2,
 });
 const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a3038, metalness: 0.5, roughness: 0.45 });
 const ventMat = new THREE.MeshStandardMaterial({ color: 0x3a4048, metalness: 0.6, roughness: 0.5 });
@@ -38,10 +38,10 @@ class Face {
     c.clearRect(0, 0, W, H);
     // screen background
     const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#16222e'); g.addColorStop(1, '#0b131b');
+    g.addColorStop(0, '#1d4a63'); g.addColorStop(1, '#163a50');
     c.fillStyle = g; roundRect(c, 0, 0, W, H, 40); c.fill();
     // glowing frame
-    c.strokeStyle = this.accent; c.lineWidth = 14; c.shadowColor = this.accent; c.shadowBlur = 24;
+    c.strokeStyle = this.accent; c.lineWidth = 16; c.shadowBlur = 0;
     roundRect(c, 14, 14, W - 28, H - 28, 34); c.stroke();
     c.shadowBlur = 0;
     if (s.mode === 'screen') { // shows text / progress instead of face
@@ -51,40 +51,39 @@ class Face {
       c.fillStyle = '#00c060'; roundRect(c, 88, 228, Math.max(34, (W - 176) * s.progress), 34, 17); c.fill();
       this.tex.needsUpdate = true; return;
     }
-    const eyeY = 160 + s.lookY * 10, eyeDX = 105;
+    const eyeY = 165 + s.lookY * 8, eyeDX = 98;
+    const ink = '#101418';
     for (const side of [-1, 1]) {
-      const ex = W / 2 + side * eyeDX + s.lookX * 6;
-      const r = 62 * s.eyeScale;
-      const open = Math.max(0.06, 1 - s.blink);
-      c.save(); c.translate(ex, eyeY); c.scale(1, open);
-      if (s.mode === 'happy') { // ^ ^ eyes
-        c.restore();
-        c.strokeStyle = '#ffffff'; c.lineWidth = 16; c.lineCap = 'round';
-        c.beginPath(); c.arc(ex, eyeY + 22, 44, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+      const ex = W / 2 + side * eyeDX + s.lookX * 5;
+      const r = 78 * s.eyeScale;
+      const open = Math.max(0.04, 1 - s.blink);
+      if (s.mode === 'happy') {
+        c.strokeStyle = '#ffffff'; c.lineWidth = 18; c.lineCap = 'round';
+        c.beginPath(); c.arc(ex, eyeY + 26, 48, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
         continue;
       }
-      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
-      const px = s.lookX * 22, py = s.lookY * 18;
-      c.fillStyle = '#1f9a5a'; c.beginPath(); c.arc(px, py, r * 0.52, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#0b1a12'; c.beginPath(); c.arc(px, py, r * 0.3, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(px - r * 0.18, py - r * 0.2, r * 0.13, 0, Math.PI * 2); c.fill();
+      c.save(); c.translate(ex, eyeY); c.scale(1, open);
+      c.fillStyle = '#ffffff'; c.strokeStyle = ink; c.lineWidth = 9;
+      c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = ink; c.beginPath(); c.arc(s.lookX * 34, s.lookY * 30, r * 0.2, 0, Math.PI * 2); c.fill();
       c.restore();
-      if (s.brow) { // worried / raised brows
-        c.strokeStyle = '#cfeee0'; c.lineWidth = 10; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(ex - 40, eyeY - 82 - s.brow * 8 * side); c.lineTo(ex + 40, eyeY - 82 + s.brow * 8 * side); c.stroke();
+      if (s.blink > 0.5) { // eyelid line
+        c.strokeStyle = ink; c.lineWidth = 9; c.beginPath(); c.moveTo(ex - r, eyeY); c.lineTo(ex + r, eyeY); c.stroke();
+      }
+      if (s.brow) {
+        c.strokeStyle = '#ffffff'; c.lineWidth = 12; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(ex - 44, eyeY - 98 - s.brow * 10 * side); c.lineTo(ex + 44, eyeY - 98 + s.brow * 10 * side); c.stroke();
       }
     }
-    // mouth
-    c.strokeStyle = this.accent; c.fillStyle = '#0a1016'; c.lineWidth = 12; c.lineCap = 'round';
-    c.shadowColor = this.accent; c.shadowBlur = 14;
-    const my = 290, mw = 70 + s.smile * 30;
+    // mouth: white cartoon line / open mouth
+    const my = 300, mw = 62 + s.smile * 30;
+    c.strokeStyle = '#ffffff'; c.lineWidth = 13; c.lineCap = 'round';
     if (s.mouthOpen > 0.05) {
-      c.beginPath(); c.ellipse(W / 2, my, mw * 0.7, 14 + s.mouthOpen * 34, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#5b1d24'; c.beginPath(); c.ellipse(W / 2, my, mw * 0.6, 12 + s.mouthOpen * 34, 0, 0, Math.PI * 2); c.fill(); c.stroke();
     } else {
-      c.beginPath(); c.moveTo(W / 2 - mw, my - s.smile * 6);
-      c.quadraticCurveTo(W / 2, my + s.smile * 46, W / 2 + mw, my - s.smile * 6); c.stroke();
+      c.beginPath(); c.moveTo(W / 2 - mw, my - s.smile * 8);
+      c.quadraticCurveTo(W / 2, my + s.smile * 50, W / 2 + mw, my - s.smile * 8); c.stroke();
     }
-    c.shadowBlur = 0;
     this.tex.needsUpdate = true;
   }
 }
