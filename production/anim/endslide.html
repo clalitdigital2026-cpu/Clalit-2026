@@ -1,0 +1,107 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "InterX"; src: url("fonts/Inter.ttf"); font-weight: 100 900; }
+html,body{margin:0;background:#ecf7fb;overflow:hidden}
+canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// End card: "Hello Landing Zone / Welcome to Israel" + original Clalit logo, animated in, then held.
+const W = 1920, H = 1080, cv = document.getElementById('c'), x = cv.getContext('2d');
+const C = { bg: '#ecf7fb', green: '#469b57', blue: '#3c8abb', wave: '#d2ede8', wave2: '#e0f3ef' };
+const logo = new Image(); logo.src = 'logo.png';
+const clamp = v => Math.max(0, Math.min(1, v)), seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const back = t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const spring = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-8 * t) * Math.cos(11 * t);
+
+// deterministic confetti
+let s = 12345; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+const COLS = ['#5cb870', '#5ab4dc', '#ffffff', '#469b57', '#3c8abb', '#8fd3a0'];
+const ambient = Array.from({ length: 46 }, () => ({ x: rnd() * W, y: rnd() * H, vy: 25 + rnd() * 45, vx: -10 + rnd() * 20,
+  r: rnd() * 6, vr: -1.5 + rnd() * 3, w: 10 + rnd() * 10, h: 5 + rnd() * 3, c: COLS[Math.floor(rnd() * COLS.length)], sway: rnd() * 6 }));
+const burst = Array.from({ length: 160 }, (_, i) => { const side = i % 2 ? 1 : -1, a = -Math.PI / 2 - side * (0.2 + rnd() * 0.45), sp = 1300 + rnd() * 900;
+  return { side, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: rnd() * 6, vr: -8 + rnd() * 16, w: 12 + rnd() * 12, h: 6 + rnd() * 4, c: COLS[Math.floor(rnd() * COLS.length)] }; });
+
+function dash(px, py, w, h, rot, col, alpha) {
+  x.save(); x.globalAlpha = alpha; x.translate(px, py); x.rotate(rot); x.fillStyle = col;
+  x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 2); x.fill(); x.restore();
+}
+
+function drawWave(t, yBase, amp, col, speed, phase) {
+  x.fillStyle = col; x.beginPath(); x.moveTo(0, H);
+  for (let px = 0; px <= W; px += 20) {
+    const y = yBase + Math.sin(px / W * Math.PI * 1.4 + t * speed + phase) * amp + Math.sin(px / W * Math.PI * 3.1 - t * speed * 0.7) * amp * 0.35;
+    x.lineTo(px, y);
+  }
+  x.lineTo(W, H); x.closePath(); x.fill();
+}
+
+function word(text, cx, cy, size, color, prog, weight = 800, spacing = -0.02) {
+  if (prog <= 0) return;
+  x.save(); x.translate(cx, cy);
+  const sc = spring(prog); x.scale(sc, sc); x.globalAlpha = clamp(prog * 3);
+  x.font = `${weight} ${size}px InterX`; x.letterSpacing = `${spacing * size}px`;
+  x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 0, 0); x.restore();
+}
+
+window.renderAt = (t) => {
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  const g = x.createRadialGradient(W / 2, H * 0.42, 50, W / 2, H * 0.42, 900);
+  g.addColorStop(0, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+
+  // waves rise in
+  const wv = easeOut(seg(t, 0, 1.4));
+  drawWave(t, H + 40 - wv * 170, 26, C.wave2, 0.9, 1.0);
+  drawWave(t, H + 40 - wv * 120, 30, C.wave, 0.6, 0);
+
+  // ambient confetti (fades in)
+  const amb = easeOut(seg(t, 0.2, 1.5));
+  for (const p of ambient) {
+    const y = ((p.y + p.vy * t) % (H + 40)) - 20, xx = p.x + p.vx * t + Math.sin(t * 1.3 + p.sway) * 14;
+    dash(((xx % W) + W) % W, y, p.w, p.h, p.r + p.vr * t, p.c, 0.75 * amb);
+  }
+
+  // headline: "Hello Landing Zone" word by word
+  const float = Math.sin(t * 1.6) * 4 * seg(t, 3, 4);
+  x.font = '800 150px InterX'; x.letterSpacing = `${-0.02 * 150}px`;
+  const ws = ['Hello', 'Landing', 'Zone'], wid = ws.map(w => x.measureText(w).width), gap = 40;
+  const total = wid.reduce((a, b) => a + b, 0) + gap * 2; let cx = W / 2 - total / 2;
+  ws.forEach((w, i) => { word(w, cx + wid[i] / 2, 380 + float, 150, C.green, seg(t, 0.35 + i * 0.22, 1.25 + i * 0.22)); cx += wid[i] + gap; });
+  // sub headline slides up
+  const sp = easeOut(seg(t, 1.25, 2.0));
+  if (sp > 0) { x.save(); x.globalAlpha = sp; x.font = '800 118px InterX'; x.letterSpacing = '-2px'; x.fillStyle = C.blue; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('Welcome to Israel', W / 2, 550 + (1 - sp) * 70 + float); x.restore(); }
+
+  // logo pops in, then a light shimmer sweeps across it
+  const lp = seg(t, 1.9, 2.7);
+  if (lp > 0 && logo.complete) {
+    const lw = 640, lh = lw * logo.height / logo.width, sc = back(lp);
+    x.save(); x.translate(W / 2, 760 + float); x.scale(sc, sc); x.globalAlpha = clamp(lp * 2.5);
+    x.drawImage(logo, -lw / 2, -lh / 2, lw, lh);
+    const sh = seg(t, 3.0, 4.0);
+    if (sh > 0 && sh < 1) { // shimmer clipped to logo pixels
+      x.globalCompositeOperation = 'source-atop';
+      const sx = -lw / 2 - 200 + sh * (lw + 400);
+      const gr = x.createLinearGradient(sx - 90, 0, sx + 90, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = gr; x.fillRect(-lw / 2, -lh / 2, lw, lh);
+    }
+    x.restore();
+  }
+
+  // celebratory confetti burst when the logo lands
+  const bt = t - 2.45;
+  if (bt > 0 && bt < 5) {
+    for (const p of burst) {
+      const k = (1 - Math.exp(-bt * 1.6)) / 1.6;
+      const px = (p.side < 0 ? -20 : W + 20) + p.vx * k, py = H + 20 + p.vy * k + 220 * bt * bt;
+      dash(px, py, p.w, p.h, p.r + p.vr * bt, p.c, clamp(1.8 - bt * 0.4));
+    }
+  }
+  return true;
+};
+Promise.all([document.fonts.load('800 100px InterX'), new Promise(r => logo.complete ? r() : (logo.onload = r))]).then(() => { window.duration = 10; window.ready = true; });
+</script>
+</body></html>
