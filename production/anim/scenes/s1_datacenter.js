@@ -1,7 +1,7 @@
 // Scene 1: futuristic European data center wakes up, servers prepare for the trip.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { makeServer, poseServer, BRAND } from '../lib/server.js';
+import { makeServer, poseServer, BRAND, PASTEL } from '../lib/server.js';
 import { textPanel, makeSuitcase, makeSunglasses, makeCable, rngFrom, seg, lerp, ease, makeCloud, skyDome } from '../lib/world.js';
 
 export const duration = 12;
@@ -9,8 +9,8 @@ export const duration = 12;
 export function build(ctx) {
   const scene = new THREE.Scene();
   scene.environment = ctx.envTex; scene.environmentIntensity = 0.35;
-  scene.background = new THREE.Color(0xd6e8f3);
-  scene.fog = new THREE.Fog(0xd6e8f3, 22, 70);
+  scene.background = new THREE.Color(0xe6f4fb);
+  scene.fog = new THREE.Fog(0xe6f4fb, 24, 70);
 
   // lights
   scene.add(new THREE.HemisphereLight(0xffffff, 0xa9bccb, 1.0));
@@ -23,19 +23,19 @@ export function build(ctx) {
 
   // floor: glossy white with glowing green guide lines
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 80),
-    new THREE.MeshPhysicalMaterial({ color: 0xb9d3df, roughness: 0.22, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.08 }));
+    new THREE.MeshPhysicalMaterial({ color: 0xd2f2e3, roughness: 0.22, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.08 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const lineMat = new THREE.MeshStandardMaterial({ color: BRAND.green, emissive: BRAND.green, emissiveIntensity: 1.6 });
   for (const x of [-2.1, 2.1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.01, 70), lineMat); l.position.set(x, 0.006, -20); scene.add(l); }
 
   // rows of racks
-  const rackMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.2, clearcoat: 0.6 });
-  const doorMat = new THREE.MeshPhysicalMaterial({ color: 0x24506a, roughness: 0.15 });
+  const rackMats = [PASTEL.sky, PASTEL.mint, PASTEL.lilac, PASTEL.peach, PASTEL.butter, PASTEL.pink].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }));
+  const doorMats = rackMats.map(m => new THREE.MeshStandardMaterial({ color: m.color.clone().multiplyScalar(0.82), roughness: 0.4 }));
   const rackGeo = new RoundedBoxGeometry(1.3, 3.2, 1.4, 3, 0.06);
   const doorGeo = new THREE.PlaneGeometry(1.08, 2.85);
   const ledGeo = new THREE.SphereGeometry(0.022, 6, 6);
-  const ledG = new THREE.MeshStandardMaterial({ color: BRAND.green, emissive: BRAND.green, emissiveIntensity: 3 });
-  const ledB = new THREE.MeshStandardMaterial({ color: BRAND.blue, emissive: BRAND.blue, emissiveIntensity: 3 });
+  const ledG = new THREE.MeshStandardMaterial({ color: 0x00c060, emissive: 0x00c060, emissiveIntensity: 1 });
+  const ledB = new THREE.MeshStandardMaterial({ color: 0x1aa6e0, emissive: 0x1aa6e0, emissiveIntensity: 1 });
   const nRacks = 14, perRack = 36;
   const ledsG = new THREE.InstancedMesh(ledGeo, ledG, nRacks * 2 * perRack);
   const ledsB = new THREE.InstancedMesh(ledGeo, ledB, nRacks * 2 * perRack);
@@ -43,8 +43,8 @@ export function build(ctx) {
   const ledInfo = [];
   for (const side of [-1, 1]) for (let i = 0; i < nRacks; i++) {
     const x = side * 3.4, z = 4 - i * 1.45;
-    const rack = new THREE.Mesh(rackGeo, rackMat); rack.position.set(x, 1.6, z); rack.castShadow = rack.receiveShadow = true; scene.add(rack);
-    const door = new THREE.Mesh(doorGeo, doorMat); door.position.set(x - side * 0.705, 1.6, z); door.rotation.y = -side * Math.PI / 2; scene.add(door);
+    const rack = new THREE.Mesh(rackGeo, rackMats[(i + (side > 0 ? 3 : 0)) % rackMats.length]); rack.position.set(x, 1.6, z); rack.castShadow = rack.receiveShadow = true; scene.add(rack);
+    const door = new THREE.Mesh(doorGeo, doorMats[(i + (side > 0 ? 3 : 0)) % doorMats.length]); door.position.set(x - side * 0.705, 1.6, z); door.rotation.y = -side * Math.PI / 2; scene.add(door);
     const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 3.0, 0.05), side < 0 ? ledB : ledG);
     strip.position.set(x - side * 0.71, 1.6, z + 0.62); scene.add(strip);
     for (let k = 0; k < perRack; k++) {
@@ -61,11 +61,11 @@ export function build(ctx) {
   // ceiling light strips (light blue)
   const ceilMat = new THREE.MeshStandardMaterial({ color: 0xcff0ff, emissive: 0x9fe0ff, emissiveIntensity: 1.4 });
   for (const x of [-3.4, 0, 3.4]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.05, 60), ceilMat); c.position.set(x, 5.2, -18); scene.add(c); }
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(60, 80), new THREE.MeshStandardMaterial({ color: 0xdde6ec, roughness: 0.9 }));
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(60, 80), new THREE.MeshStandardMaterial({ color: 0xfff6e8, roughness: 0.9 }));
   ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 5.3; scene.add(ceiling);
 
   // end wall with big window to a blue sky
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), new THREE.MeshStandardMaterial({ color: 0xe2eaf0, roughness: 0.8 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), new THREE.MeshStandardMaterial({ color: 0xffe4d2, roughness: 0.8 }));
   wall.position.set(0, 4, -18); scene.add(wall);
   const winCanvas = document.createElement('canvas'); winCanvas.width = 1024; winCanvas.height = 512;
   { const c = winCanvas.getContext('2d'); const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#3e93e6'); g.addColorStop(1, '#bfe6ff');
@@ -81,7 +81,7 @@ export function build(ctx) {
   // mission screen hanging over the aisle
   const screen = textPanel([
     { text: 'MISSION: LANDING ZONE', y: 0.38, size: 0.15, color: '#ffffff' },
-    { text: 'DESTINATION: ISRAEL', y: 0.66, size: 0.12, color: '#3fe08f' },
+    { text: 'DESTINATION: ISRAEL', y: 0.66, size: 0.12, color: '#b8ffd9' },
   ], { w: 4.2, h: 1.6, px: 1400 });
   screen.position.set(0, 3.7, -6); scene.add(screen);
   const screenFrame = new THREE.Mesh(new RoundedBoxGeometry(4.4, 1.8, 0.12, 3, 0.05), new THREE.MeshStandardMaterial({ color: 0xe8edf1, metalness: 0.6, roughness: 0.3 }));
@@ -89,9 +89,9 @@ export function build(ctx) {
   for (const x of [-1.6, 1.6]) { const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.6), mullMat); rod.position.set(x, 4.5, -6.07); scene.add(rod); }
 
   // three hero servers
-  const s1 = makeServer({ accent: '#2bb5ea', shoe: BRAND.green, name: 'Packer' });
-  const s2 = makeServer({ accent: '#3fe08f', shoe: BRAND.blue, name: 'Cool' });
-  const s3 = makeServer({ accent: '#2bb5ea', shoe: 0xffffff, name: 'Plug' });
+  const s1 = makeServer({ accent: '#2bb5ea', shoe: BRAND.green, body: PASTEL.mint, name: 'Packer' });
+  const s2 = makeServer({ accent: '#3fe08f', shoe: PASTEL.coral, body: PASTEL.sky, name: 'Cool' });
+  const s3 = makeServer({ accent: '#2bb5ea', shoe: 0x8fd3ff, body: PASTEL.peach, name: 'Plug' });
   s1.position.set(-1.25, 0, 0.4); s1.rotation.y = 0.35;
   s2.position.set(0.15, 0, -0.6); s2.rotation.y = 0.05;
   s3.position.set(1.45, 0, 0.3); s3.rotation.y = -0.45;
@@ -99,7 +99,7 @@ export function build(ctx) {
   scene.add(s1, s2, s3);
 
   // Packer's suitcase full of cables (open lid)
-  const suitcase = makeSuitcase(BRAND.green, 1.2); suitcase.position.set(-0.6, 0.23, 0.95); suitcase.rotation.y = 0.5; scene.add(suitcase);
+  const suitcase = makeSuitcase(PASTEL.pink, 1.2); suitcase.position.set(-0.6, 0.23, 0.95); suitcase.rotation.y = 0.5; scene.add(suitcase);
   for (let i = 0; i < 4; i++) {
     const cable = makeCable([BRAND.blue, BRAND.green, 0xffd34d, 0xffffff][i], [[-0.25, 0.2, 0], [-0.1, 0.32 + i * 0.03, 0.04], [0.1, 0.26, -0.03], [0.25, 0.34 - i * 0.02, 0.02]]);
     suitcase.add(cable);

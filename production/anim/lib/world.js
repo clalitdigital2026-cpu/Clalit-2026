@@ -27,7 +27,7 @@ export function toonify(root) {
       const t = new THREE.MeshToonMaterial({ color: m.color, map: m.map || null, gradientMap: gradientMap(),
         emissive: m.emissive || new THREE.Color(0), emissiveMap: m.emissiveMap || null, emissiveIntensity: m.emissiveIntensity ?? 1,
         transparent: m.transparent, opacity: m.opacity, side: m.side });
-      t.userData.outlineParameters = m.userData.outlineParameters || { thickness: 0.006, color: [0.05, 0.07, 0.09] };
+      t.userData.outlineParameters = m.userData.outlineParameters || { thickness: 0.006, color: [0.16, 0.2, 0.3] };
       if (m.userData.noOutline) t.userData.outlineParameters = { visible: false };
       cache.set(m, t); return t;
     };
@@ -35,7 +35,7 @@ export function toonify(root) {
   });
 }
 export function makeOutline(renderer) {
-  return new OutlineEffect(renderer, { defaultThickness: 0.006, defaultColor: [0.05, 0.07, 0.09], defaultAlpha: 1 });
+  return new OutlineEffect(renderer, { defaultThickness: 0.006, defaultColor: [0.16, 0.2, 0.3], defaultAlpha: 1 });
 }
 
 export const W = 1920, H = 1080;
@@ -93,14 +93,14 @@ export function makeCloud(rng = Math.random, scale = 1) {
 export function rngFrom(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 // A text panel rendered via canvas (exact typography, brand colors).
-export function textPanel(lines, { w = 4, h = 2.25, px = 1024, bg = '#071a24', frame = '#2bb5ea', glow = true } = {}) {
+export function textPanel(lines, { w = 4, h = 2.25, px = 1024, bg = '#2f6584', frame = '#9ff0e6', glow = true } = {}) {
   const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
     new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1.0, roughness: 0.2 }));
   panel.userData.draw = (ls = lines, reveal = 1, t = 0) => {
     const ctx = c.getContext('2d'), CW = c.width, CH = c.height;
-    const g = ctx.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, bg); g.addColorStop(1, '#03121a');
+    const g = ctx.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, bg); g.addColorStop(1, '#27546f');
     ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
     // scanline grid
     ctx.strokeStyle = 'rgba(43,181,234,0.08)'; ctx.lineWidth = 1;

@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+export const PASTEL = {
+  mint: 0xa8e6cf, sky: 0xa7d8f0, peach: 0xffd3b6, lilac: 0xd7c6f2, butter: 0xfff1a8, pink: 0xffc6d9, coral: 0xff9f9a, aqua: 0x9ff0e6,
+};
 export const BRAND = {
   green: 0x00a650,
   greenDark: 0x007a3d,
@@ -9,11 +12,11 @@ export const BRAND = {
   white: 0xffffff,
 };
 
-const chassisMat = () => new THREE.MeshPhysicalMaterial({
-  color: 0xb4c3d1, metalness: 0.0, roughness: 0.6, clearcoat: 0.6, clearcoatRoughness: 0.2,
+const chassisMat = (color = 0xb4c3d1) => new THREE.MeshPhysicalMaterial({
+  color, metalness: 0.0, roughness: 0.6, clearcoat: 0.6, clearcoatRoughness: 0.2,
 });
-const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a3038, metalness: 0.5, roughness: 0.45 });
-const ventMat = new THREE.MeshStandardMaterial({ color: 0x3a4048, metalness: 0.6, roughness: 0.5 });
+const darkMat = new THREE.MeshStandardMaterial({ color: 0x3d5468, metalness: 0.5, roughness: 0.45 });
+const ventMat = new THREE.MeshStandardMaterial({ color: 0x5b7287, metalness: 0.6, roughness: 0.5 });
 const limbMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f7f9, roughness: 0.42, clearcoat: 0.3 });
 const soleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
 
@@ -38,7 +41,7 @@ class Face {
     c.clearRect(0, 0, W, H);
     // screen background
     const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#1d4a63'); g.addColorStop(1, '#163a50');
+    g.addColorStop(0, '#3f7593'); g.addColorStop(1, '#335f7a');
     c.fillStyle = g; roundRect(c, 0, 0, W, H, 40); c.fill();
     // glowing frame
     c.strokeStyle = this.accent; c.lineWidth = 16; c.shadowBlur = 0;
@@ -99,13 +102,13 @@ function limb(len, rad) {
 }
 
 // Build one server character. Height ~ 1.9 units (feet at y=0).
-export function makeServer({ accent = '#2bb5ea', shoe = BRAND.green, name = 's' } = {}) {
+export function makeServer({ accent = '#2bb5ea', shoe = BRAND.green, body: bodyColor = 0xb4c3d1, name = 's' } = {}) {
   const root = new THREE.Group(); root.name = name;
   const body = new THREE.Group(); root.add(body);
   body.position.y = 0.45;
 
   const W = 1.0, H = 1.3, D = 0.9;
-  const chassis = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 5, 0.08), chassisMat());
+  const chassis = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 5, 0.08), chassisMat(bodyColor));
   chassis.position.y = H / 2; chassis.castShadow = true; chassis.receiveShadow = true;
   body.add(chassis);
 
