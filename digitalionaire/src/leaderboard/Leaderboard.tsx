@@ -73,24 +73,6 @@ export function Leaderboard() {
   const pageSize = Math.max(5, cfg.pageSize || 10);
   const pages = Math.max(1, Math.ceil(rest.length / pageSize));
 
-  // auto paging + auto rotation between views
-  useEffect(() => {
-    if (paused || search) return;
-    const id = setInterval(() => {
-      setPage((p) => {
-        const next = p + 1;
-        if (next >= pages) {
-          if (cfg.showDepartments && cfg.autoScroll) setView((v) => (v === 'players' ? 'departments' : 'players'));
-          return 0;
-        }
-        return next;
-      });
-    }, Math.max(6, cfg.rotateSeconds / Math.max(1, pages)) * 1000);
-    return () => clearInterval(id);
-  }, [paused, search, pages, cfg.rotateSeconds, cfg.showDepartments, cfg.autoScroll]);
-
-  useEffect(() => { if (page >= pages) setPage(0); }, [page, pages]);
-
   const deptRows = useMemo(() => {
     const groups = new Map<string, RankedEntry[]>();
     ranked.forEach((e) => { const g = groups.get(e.departmentId) ?? []; g.push(e); groups.set(e.departmentId, g); });
@@ -106,6 +88,36 @@ export function Leaderboard() {
       .filter((d) => d.players >= (cfg.minDeptParticipants || 1))
       .sort((a, b) => b.avg - a.avg || b.players - a.players);
   }, [ranked, departments, cfg.minDeptParticipants]);
+
+  const deptPageSize = pageSize + 3; // department rows have no podium above them
+  const deptPages = Math.max(1, Math.ceil(deptRows.length / deptPageSize));
+  const [deptPage, setDeptPage] = useState(0);
+  const rotate = cfg.showDepartments && cfg.autoScroll;
+
+  // Auto-rotation as an explicit cycle: player pages → department pages → back to players.
+  // Each step is a single timeout computed from the current state (no state changes inside updaters).
+  useEffect(() => {
+    if (paused || search) return;
+    const n = view === 'players' ? pages : deptPages;
+    const ms = Math.max(6, cfg.rotateSeconds / n) * 1000;
+    const t = window.setTimeout(() => {
+      if (view === 'players') {
+        if (page + 1 < pages) setPage(page + 1);
+        else if (rotate && deptRows.length) { setView('departments'); setDeptPage(0); }
+        else setPage(0);
+      } else if (deptPage + 1 < deptPages) {
+        setDeptPage(deptPage + 1);
+      } else if (rotate) {
+        setView('players'); setPage(0);
+      } else {
+        setDeptPage(0);
+      }
+    }, ms);
+    return () => clearTimeout(t);
+  }, [view, page, deptPage, pages, deptPages, paused, search, rotate, cfg.rotateSeconds, deptRows.length]);
+
+  useEffect(() => { if (page >= pages) setPage(0); }, [page, pages]);
+  useEffect(() => { if (deptPage >= deptPages) setDeptPage(0); }, [deptPage, deptPages]);
 
   const top3 = ranked.slice(0, 3);
   const visibleRows = search ? rest : rest.slice(page * pageSize, page * pageSize + pageSize);
@@ -191,8 +203,8 @@ export function Leaderboard() {
           <div className="board-row board-row--head" role="row">
             <span>מקום</span><span>מחלקה</span><span>משתתפים</span><span>ניקוד ממוצע</span><span>דיגיטליונרים</span><span>המוביל/ה במחלקה</span>
           </div>
-          {deptRows.map((d, i) => (
-            <motion.div layout key={d.id} className="board-row" role="row" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+          {deptRows.slice(deptPage * deptPageSize, deptPage * deptPageSize + deptPageSize).map((d, j) => { const i = deptPage * deptPageSize + j; return (
+            <motion.div layout key={d.id} className="board-row" role="row" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: j * 0.05 }}>
               <span className="board-row__rank tabular">{i + 1}</span>
               <span className="board-row__name">{d.name}</span>
               <span className="tabular">{d.players}</span>
@@ -200,7 +212,10 @@ export function Leaderboard() {
               <span className="tabular">{d.millionaires}</span>
               <span>{d.top.name} · <span className="tabular">{formatPoints(d.top.score)}</span></span>
             </motion.div>
-          ))}
+          ); })}
+          {deptPages > 1 && (
+            <div className="board-pages">{Array.from({ length: deptPages }, (_, k) => <button key={k} className={k === deptPage ? 'is-on' : ''} onClick={() => setDeptPage(k)} aria-label={`עמוד ${k + 1}`} />)}</div>
+          )}
           {!deptRows.length && <div className="board-empty">עדיין אין מספיק משתתפים לדירוג מחלקות (מינימום {cfg.minDeptParticipants})</div>}
         </div>
       )}
