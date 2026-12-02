@@ -163,6 +163,12 @@ export function architectBody(l: ArchitectLook): PartRender {
         {/* arms */}
         <path d="M130,22 C104,30 92,48 86,80 L70,196 L106,200 L124,96Z" fill={`url(#${u}a)`} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
         <path d="M270,22 C296,30 308,48 314,80 L330,196 L294,200 L276,96Z" fill={`url(#${u}a)`} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
+        {l.topStyle === 'polo' && (
+          <g fill={`url(#${u}s)`} stroke={OUT} strokeWidth={SW} strokeLinejoin="round">
+            <path d="M85,100 L71,196 L106,200 L119,104Z" />
+            <path d="M315,100 L329,196 L294,200 L281,104Z" />
+          </g>
+        )}
         {l.topStyle === 'sweater' && (
           <g fill={l.topAccent} stroke={OUT} strokeWidth="2">
             <rect x="68" y="182" width="40" height="16" rx="5" />
@@ -179,6 +185,24 @@ export function architectBody(l: ArchitectLook): PartRender {
           <g stroke={OUT} strokeWidth="2.5" strokeLinejoin="round">
             <path d="M176,4 L200,44 L164,40Z" fill={isTie ? '#E8EBF2' : shade(main, 0.15)} />
             <path d="M224,4 L200,44 L236,40Z" fill={isTie ? '#E8EBF2' : shade(main, 0.15)} />
+          </g>
+        )}
+        {l.topStyle === 'polo' && (
+          <g stroke={OUT} strokeWidth="2.5" strokeLinejoin="round">
+            {/* knit collar + short placket */}
+            <path d="M170,2 L200,40 L158,46 L150,16Z" fill={shade(main, 0.12)} />
+            <path d="M230,2 L200,40 L242,46 L250,16Z" fill={shade(main, 0.12)} />
+            <path d="M193,40 L193,96 L207,96 L207,40" fill={shade(main, -0.12)} />
+            <circle cx="200" cy="62" r="3.5" fill={shade(main, 0.4)} stroke="none" />
+            <circle cx="200" cy="82" r="3.5" fill={shade(main, 0.4)} stroke="none" />
+            {/* reading glasses hanging on the placket */}
+            <path d="M200,44 L200,58" stroke={l.topAccent} strokeWidth="4" />
+            <rect x="185" y="56" width="30" height="30" rx="8" fill="#BFE9FF" fillOpacity="0.25" stroke={l.topAccent} strokeWidth="5" />
+            <rect x="185" y="92" width="30" height="30" rx="8" fill="#BFE9FF" fillOpacity="0.25" stroke={l.topAccent} strokeWidth="5" />
+            <path d="M200,86 L200,92" stroke={l.topAccent} strokeWidth="5" />
+            {/* short sleeves */}
+            <path d="M88,92 L124,100" stroke={shade(main, -0.3)} strokeWidth="4" />
+            <path d="M312,92 L276,100" stroke={shade(main, -0.3)} strokeWidth="4" />
           </g>
         )}
         {l.topStyle === 'shirt' && (
@@ -221,7 +245,7 @@ export function architectBody(l: ArchitectLook): PartRender {
           </g>
         )}
         {/* architect badge */}
-        {!isTie && l.topStyle !== 'hoodie' && (
+        {!isTie && l.topStyle !== 'hoodie' && l.topStyle !== 'polo' && (
           <g>
             <path d="M160,24 L176,110 M240,24 L226,110" stroke="#00A651" strokeWidth="4" opacity={l.topStyle === 'blazer' ? 0 : 1} />
             <rect x="228" y="100" width="40" height="50" rx="5" fill="#fff" stroke={OUT} strokeWidth="2.5" />
@@ -242,6 +266,13 @@ export function architectLegs(l: ArchitectLook): PartRender {
       <defs>{lin(`${u}p`, l.pants, 0.22, -0.35)}</defs>
       <path d="M134,-10 H266 L262,190 H218 L205,54 H195 L182,190 H138Z" fill={`url(#${u}p)`} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
       <path d="M160,30 L160,180 M240,30 L240,180" stroke={shade(l.pants, -0.3)} strokeWidth="2" opacity=".6" />
+      {l.cord && (
+        <g stroke={shade(l.pants, -0.28)} strokeWidth="2" opacity=".55">
+          {[146, 153, 167, 174, 181, 226, 233, 247, 254].map((x) => (
+            <path key={x} d={`M${x},14 L${x + (x < 200 ? 2 : -2)},186`} />
+          ))}
+        </g>
+      )}
       <rect x="132" y="-10" width="136" height="20" rx="4" fill="#2A1E18" stroke={OUT} strokeWidth="2.5" />
       <rect x="188" y="-9" width="24" height="18" rx="3" fill="#E8C152" stroke={OUT} strokeWidth="2" />
       <path d="M138,176 H182 M218,176 H262" stroke={shade(l.pants, -0.35)} strokeWidth="4" />

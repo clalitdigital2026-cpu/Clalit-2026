@@ -26,7 +26,7 @@ export const CHAR_H = SLOT_H.head + SLOT_H.body + SLOT_H.legs + SLOT_H.shoes; //
 export type HairStyle = 'short' | 'curly' | 'bald' | 'long' | 'spiky';
 export type Glasses = 'sun' | 'round' | 'square' | 'none';
 export type Beard = 'stubble' | 'full' | 'none';
-export type TopStyle = 'shirt' | 'blazer' | 'hoodie' | 'tie' | 'sweater';
+export type TopStyle = 'shirt' | 'blazer' | 'hoodie' | 'tie' | 'sweater' | 'polo';
 export type ShoeStyle = 'loafer' | 'sneaker' | 'oxford' | 'boot';
 
 /** Look of the built-in (temporary) illustrated architect. Used whenever no image was supplied. */
@@ -40,6 +40,8 @@ export interface ArchitectLook {
   topAccent: string;
   topStyle: TopStyle;
   pants: string;
+  /** corduroy texture on the trousers */
+  cord?: boolean;
   shoes: string;
   shoeStyle: ShoeStyle;
 }
