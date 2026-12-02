@@ -9,8 +9,8 @@ import { isLite } from '../lib/device';
 
 const LITE = isLite();
 
-export const CELL = 236;
-export const WIN_H = 452;
+export const CELL = 222;
+export const WIN_H = 418;
 const OFFSET = (WIN_H - CELL) / 2;
 const yFor = (k: number) => -k * CELL + OFFSET;
 
@@ -80,7 +80,7 @@ export function Reel({ index, architects, spinToken, target, duration, reduced, 
     () =>
       strip.map((s, k) => (
         <div key={k} className="reel-cell" style={{ height: CELL }}>
-          <SymbolArt id={s} architects={architects} size={196} />
+          <SymbolArt id={s} architects={architects} size={188} />
         </div>
       )),
     [strip, architects],

@@ -41,7 +41,17 @@ export function Paytable() {
         </div>
         <div className="pay-text">
           <strong>3 ארכיטקטים זהים</strong>
-          <span className="pay-prize gold">פרס!</span>
+          <span className="laurel-badge">
+            <svg viewBox="0 0 120 60" aria-hidden>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <g key={i}>
+                  <ellipse cx={18 + i * 3} cy={48 - i * 9} rx="7" ry="3.2" transform={`rotate(${-60 + i * 14} ${18 + i * 3} ${48 - i * 9})`} />
+                  <ellipse cx={102 - i * 3} cy={48 - i * 9} rx="7" ry="3.2" transform={`rotate(${60 - i * 14} ${102 - i * 3} ${48 - i * 9})`} />
+                </g>
+              ))}
+            </svg>
+            <b>פרס!</b>
+          </span>
         </div>
       </div>
       <div className="pay-row">

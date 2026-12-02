@@ -108,6 +108,11 @@ export function SlotMachine() {
 
   return (
     <div className={`machine-wrap lights-${lightMode}`}>
+      <div className="floor-rings" aria-hidden>
+        <span />
+        <span />
+        <span />
+      </div>
       <div className="machine">
         {/* ---------- crown / marquee ---------- */}
         <div className="crown">
@@ -128,6 +133,8 @@ export function SlotMachine() {
 
         {/* ---------- cabinet ---------- */}
         <div className="cabinet">
+          <div className="cab-pillar pillar-left" />
+          <div className="cab-pillar pillar-right" />
           <div className="side-bulbs side-left">
             {Array.from({ length: SIDE_BULBS }, (_, i) => <span key={i} className="bulb" style={{ animationDelay: `${i * 0.1}s` }} />)}
           </div>
@@ -156,9 +163,16 @@ export function SlotMachine() {
               ))}
             </div>
             <div className="payline-line" />
+            <div className="reel-glass" />
           </div>
 
           <div className="ticker" aria-live="polite">
+            <span className="chev chev-r" aria-hidden>
+              <svg viewBox="0 0 24 24"><path d="M6 5l7 7-7 7M12 5l7 7-7 7" /></svg>
+            </span>
+            <span className="chev chev-l" aria-hidden>
+              <svg viewBox="0 0 24 24"><path d="M18 5l-7 7 7 7M12 5l-7 7 7 7" /></svg>
+            </span>
             <span key={attract ? `p${phraseIdx}` : ticker} className="ticker-text">
               {attract ? IDLE_PHRASES[phraseIdx] : ticker}
             </span>
@@ -167,10 +181,13 @@ export function SlotMachine() {
           {demo && <div className="demo-badge">מצב הדגמה</div>}
         </div>
         <div className="machine-base">
+          <span className="neon-strip strip-l" />
+          <span className="neon-strip strip-r" />
           <div className="logo-plate">
             <img src={ASSETS.logo} alt="כללית" draggable={false} />
           </div>
         </div>
+        <div className="pedestal" />
       </div>
       <Lever ref={lever} disabled={!canSpin} onPull={startSpin} reduced={reduced} />
       {canSpin && !attract && (

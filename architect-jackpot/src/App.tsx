@@ -89,6 +89,8 @@ export default function App() {
     };
     const keyActivity = (e: KeyboardEvent) => {
       const s = useGame.getState();
+      // never swallow keys on the operator screen (it lives outside the game stage)
+      if (document.querySelector('.adm, .adm-login')) return;
       if (s.attract) {
         // first key press only wakes the machine up
         e.preventDefault();

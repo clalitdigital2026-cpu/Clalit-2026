@@ -65,6 +65,8 @@ export function Background() {
   return (
     <div className="bg" aria-hidden>
       <div className="bg-glow" />
+      <div className="bg-spot spot-l" />
+      <div className="bg-spot spot-r" />
       <div className="bg-beam beam-1" />
       <div className="bg-beam beam-2" />
       <div className="bg-floor">

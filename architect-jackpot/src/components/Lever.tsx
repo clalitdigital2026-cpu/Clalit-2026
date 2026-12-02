@@ -90,6 +90,7 @@ export const Lever = forwardRef<LeverHandle, { disabled: boolean; onPull: () => 
       <div className="lever-mount" style={{ top: PIVOT - 70 }}>
         <div className="lever-mount-cap" />
       </div>
+      <div className="lever-arm" style={{ transformOrigin: `50% ${PIVOT}px` }}>
       <motion.div className="lever-rod" style={{ top: rodTop, height: rodH, width: rodW }} />
       <motion.button
         type="button"
@@ -102,6 +103,7 @@ export const Lever = forwardRef<LeverHandle, { disabled: boolean; onPull: () => 
         onPointerCancel={onPointerUp}
         aria-label="משיכת הידית"
       />
+      </div>
     </div>
   );
 });

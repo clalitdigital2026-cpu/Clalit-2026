@@ -2093,3 +2093,347 @@ button {
 .lite .reel-bay {
   outline: 3px solid #c98a00;
 }
+
+/* =====================================================================
+ * LOOK v2: physical cabinet on a lit stage (desktop / TV). Phones keep the lite path.
+ * ===================================================================== */
+
+/* stage lighting: spotlights + reflective floor */
+.bg-spot {
+  position: absolute;
+  top: -60px;
+  width: 520px;
+  height: 1200px;
+  background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, rgba(124, 247, 255, 0.16) 10deg, rgba(124, 247, 255, 0.05) 18deg, transparent 24deg);
+  pointer-events: none;
+}
+.spot-l {
+  left: 6%;
+  transform: rotate(-14deg);
+  transform-origin: top center;
+}
+.spot-r {
+  right: 6%;
+  transform: rotate(14deg);
+  transform-origin: top center;
+}
+.bg-floor {
+  height: 340px;
+  background: radial-gradient(ellipse 60% 70% at 50% 30%, rgba(27, 183, 230, 0.28), rgba(6, 16, 42, 0.2) 60%, transparent 80%);
+}
+.bg-grid {
+  opacity: 0.45;
+}
+.floor-rings {
+  position: absolute;
+  left: 50%;
+  top: 868px;
+  width: 1180px;
+  height: 190px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.floor-rings span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 3px solid rgba(124, 247, 255, 0.55);
+  box-shadow: 0 0 18px rgba(27, 183, 230, 0.8), inset 0 0 18px rgba(27, 183, 230, 0.5);
+  transform: translate(-50%, -50%);
+}
+.floor-rings span:nth-child(1) {
+  width: 1000px;
+  height: 150px;
+  opacity: 0.9;
+}
+.floor-rings span:nth-child(2) {
+  width: 1160px;
+  height: 186px;
+  opacity: 0.45;
+}
+.floor-rings span:nth-child(3) {
+  width: 820px;
+  height: 112px;
+  border-color: rgba(255, 213, 74, 0.35);
+  box-shadow: 0 0 30px rgba(255, 213, 74, 0.35);
+  background: radial-gradient(ellipse, rgba(27, 183, 230, 0.35), transparent 70%);
+}
+
+/* title: deeper gold extrusion */
+.title-3d {
+  font-size: 84px;
+  filter: drop-shadow(0 2px 0 #b07800) drop-shadow(0 2px 0 #8a5a00) drop-shadow(0 2px 0 #6a4500) drop-shadow(0 2px 0 #4a3000) drop-shadow(0 12px 16px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 26px rgba(255, 213, 74, 0.35));
+}
+
+/* glass panels with glowing edges */
+.panel {
+  background: linear-gradient(165deg, rgba(27, 183, 230, 0.16), rgba(8, 20, 48, 0.72) 30%, rgba(3, 9, 26, 0.86));
+  border: 2px solid rgba(124, 247, 255, 0.7);
+  box-shadow: 0 0 22px rgba(27, 183, 230, 0.65), inset 0 0 30px rgba(27, 183, 230, 0.18), 0 30px 60px rgba(0, 0, 0, 0.55);
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  opacity: 0.8;
+}
+.roster li {
+  background: linear-gradient(90deg, rgba(27, 183, 230, 0.06), rgba(27, 183, 230, 0.16));
+  border: 1px solid rgba(124, 247, 255, 0.25);
+}
+.laurel-badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 120px;
+  height: 60px;
+}
+.laurel-badge svg {
+  position: absolute;
+  inset: 0;
+  fill: #e0a800;
+}
+.laurel-badge b {
+  position: relative;
+  padding: 2px 14px;
+  border-radius: 20px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #3a2600;
+  background: linear-gradient(180deg, #fff1b8, #ffd54a 50%, #c98a00);
+  box-shadow: 0 0 14px rgba(255, 213, 74, 0.6);
+}
+
+/* cabinet: curved chrome pillars, darker steel body */
+.cabinet {
+  background: linear-gradient(180deg, #102654 0%, #0a1838 45%, #060d22 100%);
+  box-shadow: inset 0 6px 0 #ffd54a, inset 0 10px 0 #8a5a00, 0 40px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(27, 183, 230, 0.35);
+}
+.cab-pillar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 58px;
+  background: linear-gradient(90deg, #1b2335 0%, #6c7889 18%, #f2f5fa 38%, #9aa6b8 55%, #3a4558 80%, #141b2a 100%);
+  z-index: 0;
+}
+.pillar-left {
+  left: 0;
+  border-radius: 0 0 0 10px;
+}
+.pillar-right {
+  right: 0;
+  transform: scaleX(-1);
+  border-radius: 0 0 0 10px;
+}
+.cab-pillar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -3px;
+  width: 4px;
+  background: #7cf7ff;
+  box-shadow: 0 0 12px #1bb7e6, 0 0 24px #1bb7e6;
+}
+.side-bulbs {
+  z-index: 1;
+}
+.side-left {
+  left: 9px;
+}
+.side-right {
+  right: 9px;
+}
+.reel-bay,
+.ticker {
+  z-index: 1;
+}
+.crown {
+  background: radial-gradient(ellipse at 50% 120%, #164a92 0%, #0a1a3c 60%, #050c20 100%);
+  box-shadow: inset 0 0 0 8px #3a4558, inset 0 0 0 12px #e9eef5, inset 0 0 0 16px #c98a00, inset 0 0 0 19px #ffe79a, inset 0 0 70px rgba(124, 247, 255, 0.45), 0 0 40px rgba(27, 183, 230, 0.35);
+}
+
+/* reels as cylinders behind glass */
+.reel-bay {
+  padding: 14px;
+  background: linear-gradient(180deg, #fff6cc 0%, #e0a800 18%, #8a5a00 50%, #e0a800 82%, #fff1b8 100%);
+  box-shadow: 0 0 0 3px #3a2600, 0 0 0 7px #e9eef5, 0 0 0 9px #3a4558, 0 18px 34px rgba(0, 0, 0, 0.7), 0 0 50px rgba(255, 213, 74, 0.3);
+}
+.reels {
+  gap: 10px;
+  padding: 10px;
+  background: linear-gradient(90deg, #5a3a00, #c98a00 50%, #5a3a00);
+}
+.reel-window {
+  width: 228px;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 84%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(180deg, #8f8466 0%, #efe6cc 20%, #fffaf0 50%, #efe6cc 80%, #8f8466 100%);
+  box-shadow: inset 0 0 0 2px #5a3a00;
+}
+.reel-shade {
+  background:
+    linear-gradient(180deg, rgba(20, 12, 0, 0.72) 0%, rgba(20, 12, 0, 0.08) 22%, rgba(20, 12, 0, 0) 50%, rgba(20, 12, 0, 0.08) 78%, rgba(20, 12, 0, 0.72) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.22), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.22));
+}
+.reel-glass {
+  position: absolute;
+  inset: 14px;
+  border-radius: 12px;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 22%, transparent 40%, transparent 70%, rgba(255, 255, 255, 0.07) 85%, transparent 100%);
+}
+
+/* ticker with animated chevrons */
+.ticker {
+  border-radius: 16px;
+  background: linear-gradient(180deg, #120a02, #050200);
+  box-shadow: inset 0 0 0 3px #c98a00, inset 0 0 0 6px #3a2600, inset 0 0 24px #000, 0 0 20px rgba(27, 183, 230, 0.25);
+}
+.chev {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  z-index: 2;
+  color: #7cf7ff;
+  filter: drop-shadow(0 0 6px #1bb7e6);
+}
+.chev svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chev-r {
+  right: 22px;
+  animation: chevr 1s ease-in-out infinite;
+}
+.chev-l {
+  left: 22px;
+  animation: chevl 1s ease-in-out infinite;
+}
+@keyframes chevr {
+  50% {
+    transform: translateX(-8px);
+  }
+}
+@keyframes chevl {
+  50% {
+    transform: translateX(8px);
+  }
+}
+
+/* base + pedestal with neon */
+.machine-base {
+  height: 88px;
+  margin: 0 -26px;
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(180deg, #1b2335 0%, #3a4558 30%, #0e1424 100%);
+  box-shadow: inset 0 4px 0 #ffd54a, inset 0 7px 0 #8a5a00, inset 0 -3px 0 #6c7889;
+}
+.neon-strip {
+  position: absolute;
+  top: 26px;
+  width: 150px;
+  height: 10px;
+  border-radius: 6px;
+  background: #7cf7ff;
+  box-shadow: 0 0 12px #1bb7e6, 0 0 30px #1bb7e6;
+}
+.strip-l {
+  left: 70px;
+  transform: skewX(-30deg);
+}
+.strip-r {
+  right: 70px;
+  transform: skewX(30deg);
+}
+.logo-plate {
+  width: 230px;
+  padding: 9px 26px;
+  border-radius: 40px;
+  background: linear-gradient(180deg, #ffffff, #e7ecf3);
+  box-shadow: 0 0 0 4px #c98a00, 0 0 0 7px #ffe79a, 0 0 0 9px #8a5a00, 0 0 24px rgba(255, 213, 74, 0.55);
+}
+.pedestal {
+  height: 34px;
+  margin: 0 -70px;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: linear-gradient(180deg, #4a5568 0%, #1b2335 40%, #070b16 100%);
+  box-shadow: inset 0 3px 0 #9aa6b8, 0 0 30px rgba(27, 183, 230, 0.6), 0 6px 0 #7cf7ff;
+}
+
+/* lever attached through a chrome housing, slightly leaning out */
+.lever-arm {
+  position: absolute;
+  inset: 0;
+  transform: rotate(7deg);
+  z-index: 1;
+}
+.lever-mount {
+  z-index: 2;
+  left: -30px;
+  width: 112px;
+  height: 160px;
+  border-radius: 14px 56px 56px 14px;
+  background: linear-gradient(90deg, #1b2335 0%, #6c7889 20%, #f2f5fa 45%, #9aa6b8 65%, #2a3448 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), inset 0 0 0 3px #1b2335, 0 0 18px rgba(27, 183, 230, 0.4);
+}
+.lever-mount-cap {
+  left: 62%;
+  background: radial-gradient(circle at 35% 30%, #fff, #a9b4c2 45%, #2a3448);
+  box-shadow: 0 0 0 5px #c98a00, 0 0 0 8px #ffe79a;
+}
+
+/* phones: drop the decorative stage pieces */
+.lite .bg-spot,
+.lite .floor-rings,
+.lite .reel-glass,
+.lite .chev {
+  display: none;
+}
+
+/* v2 sizing: whole cabinet + pedestal fits in 1080 */
+.machine-wrap {
+  top: 146px;
+}
+.cabinet {
+  height: 604px;
+  padding-top: 20px;
+}
+.ticker {
+  margin-top: 14px;
+}
+.machine-base {
+  height: 78px;
+}
+.neon-strip {
+  top: 22px;
+}
+.pedestal {
+  height: 26px;
+}
+.floor-rings {
+  top: 790px;
+}
+.laurel-badge {
+  width: 140px;
+  height: 64px;
+  flex: none;
+}
+.laurel-badge b {
+  padding: 1px 12px;
+  font-size: 24px;
+}
