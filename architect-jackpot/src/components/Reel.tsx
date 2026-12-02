@@ -5,6 +5,9 @@ import { SYMBOLS } from '../config/types';
 import { pick } from '../lib/random';
 import { sound } from '../lib/audio';
 import { SymbolArt } from './SymbolArt';
+import { isLite } from '../lib/device';
+
+const LITE = isLite();
 
 export const CELL = 190;
 export const WIN_H = 330;
@@ -48,7 +51,7 @@ export function Reel({ index, architects, spinToken, target, duration, reduced, 
     setStrip(next);
     y.set(yFor(startK));
     lastCell.current = startK;
-    setBlur(!reduced);
+    setBlur(!reduced && !LITE);
     const blurOff = window.setTimeout(() => setBlur(false), duration * 1000 * 0.72);
     const unsub = y.on('change', (v) => {
       const k = Math.round((OFFSET - v) / CELL);

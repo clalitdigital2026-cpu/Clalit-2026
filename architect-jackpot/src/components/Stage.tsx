@@ -15,7 +15,10 @@ export function Stage({ children }: { children: ReactNode }) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const scale = Math.min(vw / STAGE_W, vh / STAGE_H);
-      setBox({ scale, w: vw / scale, h: vh / scale });
+      // Fill the screen, but cap the stretch (16:12 .. 21:9) so a portrait phone never builds a giant stage.
+      const w = Math.min(vw / scale, STAGE_H * 2.4);
+      const h = Math.min(vh / scale, STAGE_W * 0.75);
+      setBox({ scale, w, h });
     };
     fit();
     window.addEventListener('resize', fit);
@@ -23,7 +26,14 @@ export function Stage({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div className="stage-viewport">
-      <div className="stage" style={{ width: box.w, height: box.h, transform: `scale(${box.scale})` }}>
+      <div
+        className="stage"
+        style={{
+          width: box.w,
+          height: box.h,
+          transform: `translate(${(window.innerWidth - box.w * box.scale) / 2}px, ${(window.innerHeight - box.h * box.scale) / 2}px) scale(${box.scale})`,
+        }}
+      >
         {children}
       </div>
     </div>

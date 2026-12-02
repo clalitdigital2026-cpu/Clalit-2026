@@ -1,5 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { useGame } from '../store/gameStore';
+import { isLite } from '../lib/device';
+
+/** Pre-rendered glow sprite (much cheaper than canvas shadowBlur, which can crash mobile Safari). */
+function sprite(color: string) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d')!;
+  const grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, '#ffffff');
+  grd.addColorStop(0.25, color);
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 32, 32);
+  return c;
+}
 
 /** Cinematic casino-tech backdrop: neon perspective grid, spotlight beams and drifting particles (canvas). */
 export function Background() {
@@ -11,22 +26,22 @@ export function Background() {
     if (!c) return;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    const W = (c.width = 1920);
-    const H = (c.height = 1080);
-    const colors = ['#1BB7E6', '#00A651', '#FFD54A', '#7CF7FF'];
-    const parts = Array.from({ length: reduced ? 25 : 90 }, () => ({
+    const lite = isLite();
+    const W = (c.width = lite ? 960 : 1920);
+    const H = (c.height = lite ? 540 : 1080);
+    const k = W / 1920;
+    const sprites = ['#1BB7E6', '#00A651', '#FFD54A', '#7CF7FF'].map(sprite);
+    const parts = Array.from({ length: reduced ? 20 : lite ? 30 : 80 }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() * 2.4 + 0.6,
-      vy: -(Math.random() * 0.35 + 0.08),
-      vx: (Math.random() - 0.5) * 0.15,
-      c: colors[Math.floor(Math.random() * colors.length)],
+      r: (Math.random() * 7 + 4) * k,
+      vy: -(Math.random() * 0.35 + 0.08) * k,
+      vx: (Math.random() - 0.5) * 0.15 * k,
+      s: sprites[Math.floor(Math.random() * sprites.length)],
       p: Math.random() * Math.PI * 2,
     }));
     let raf = 0;
-    let t = 0;
     const draw = () => {
-      t += 1;
       ctx.clearRect(0, 0, W, H);
       for (const p of parts) {
         p.x += p.vx;
@@ -36,19 +51,11 @@ export function Background() {
           p.y = H + 10;
           p.x = Math.random() * W;
         }
-        const a = 0.35 + Math.sin(p.p) * 0.3;
-        ctx.globalAlpha = Math.max(0, a);
-        ctx.fillStyle = p.c;
-        ctx.shadowColor = p.c;
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = Math.max(0, 0.35 + Math.sin(p.p) * 0.3);
+        ctx.drawImage(p.s, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
       }
       ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
       if (!reduced) raf = requestAnimationFrame(draw);
-      void t;
     };
     draw();
     return () => cancelAnimationFrame(raf);

@@ -10,6 +10,9 @@ import { PuzzleIntro, PuzzleResult, PuzzleScreen } from './screens/Puzzle';
 import { AdminScreen } from './admin/AdminScreen';
 import { ARCHITECTS, ASSETS } from './config/gameConfig';
 import { sound } from './lib/audio';
+import { isLite } from './lib/device';
+
+const LITE = isLite();
 
 const ADMIN_HASH = '#operator';
 
@@ -121,7 +124,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'user'}>
       <Stage>
-        <div className={`app ${reduced ? 'reduced' : ''}`} dir="rtl">
+        <div className={`app ${reduced ? 'reduced' : ''} ${LITE ? 'lite' : ''}`} dir="rtl">
           <Background />
           {!inPuzzle && (
             <div className="layout">
