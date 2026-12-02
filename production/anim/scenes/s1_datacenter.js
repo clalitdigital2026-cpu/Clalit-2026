@@ -1,131 +1,182 @@
-// Scene 1: futuristic European data center wakes up, servers prepare for the trip.
+// Scene 1: futuristic European data center wakes up, servers get ready for the trip.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { makeServer, poseServer, BRAND, PASTEL } from '../lib/server.js';
-import { textPanel, makeSuitcase, makeSunglasses, makeCable, rngFrom, seg, lerp, ease, makeCloud, skyDome } from '../lib/world.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { makeServer, poseServer, BRAND } from '../lib/server.js';
+import { makeSunglasses, rngFrom, seg, lerp, ease } from '../lib/world.js';
+import { makeHeadphones, makeCap, makeBackpack, makeTrolley, logoDecal } from '../lib/props.js';
+import { projector, drawRings } from '../lib/geo.js';
 
 export const duration = 12;
+export const bloom = 0.55;
+
+// Big holographic mission screen: title, Europe -> Israel route, plane.
+function missionScreen(geo) {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 900;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2.81),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+  const proj = projector(-11, 37, 28, 60, 140, 430, 1040, 420);
+  const projIL = projector(33.9, 35.95, 29.4, 33.4, 1640, 330, 280, 530);
+  mesh.userData.draw = (t) => {
+    const x = c.getContext('2d'), W = c.width, H = c.height;
+    x.clearRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(10,40,80,0.9)'); g.addColorStop(1, 'rgba(6,24,52,0.94)');
+    x.fillStyle = g; x.beginPath(); x.roundRect(10, 10, W - 20, H - 20, 40); x.fill();
+    x.strokeStyle = '#4fd2ff'; x.lineWidth = 8; x.shadowColor = '#4fd2ff'; x.shadowBlur = 30; x.stroke(); x.shadowBlur = 0;
+    x.strokeStyle = 'rgba(79,210,255,0.08)'; x.lineWidth = 2;
+    for (let yy = 30; yy < H; yy += 22) { x.beginPath(); x.moveTo(30, yy); x.lineTo(W - 30, yy); x.stroke(); }
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 132px Montserrat'; x.fillStyle = '#ffffff'; x.shadowColor = '#bfefff'; x.shadowBlur = 24;
+    x.fillText('MISSION: LANDING ZONE', W / 2 - 80, 140);
+    x.font = '800 100px Montserrat'; x.fillStyle = '#5dff9e'; x.shadowColor = '#00ff7a';
+    x.fillText('DESTINATION: ISRAEL', W / 2 - 80, 280); x.shadowBlur = 0;
+    x.fillStyle = 'rgba(60,150,230,0.35)'; x.strokeStyle = '#59c8ff'; x.lineWidth = 2;
+    drawRings(x, geo.europe, proj); x.fill(); x.stroke();
+    x.fillStyle = 'rgba(60,150,230,0.12)'; drawRings(x, geo.neighbors, proj); x.fill();
+    x.fillStyle = 'rgba(0,200,110,0.25)'; x.strokeStyle = '#5dff9e'; x.lineWidth = 5; x.shadowColor = '#00ff7a'; x.shadowBlur = 18;
+    drawRings(x, geo.ilRings, projIL); x.fill(); x.stroke(); x.shadowBlur = 0;
+    const A = proj([8.7, 50.1]), B = projIL([34.85, 32.1]);
+    const C = [(A[0] + B[0]) / 2, Math.min(A[1], B[1]) - 120];
+    x.setLineDash([22, 18]); x.lineDashOffset = -t * 60; x.strokeStyle = '#ffffff'; x.lineWidth = 6;
+    x.beginPath(); x.moveTo(A[0], A[1]); x.quadraticCurveTo(C[0], C[1], B[0], B[1]); x.stroke(); x.setLineDash([]);
+    pin(x, A[0], A[1], '#59c8ff'); pin(x, B[0], B[1], '#5dff9e');
+    const u = (t * 0.12) % 1, q = (a, b, cc) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * cc;
+    const dx = 2 * (1 - u) * (C[0] - A[0]) + 2 * u * (B[0] - C[0]), dy = 2 * (1 - u) * (C[1] - A[1]) + 2 * u * (B[1] - C[1]);
+    planeIcon(x, q(A[0], C[0], B[0]), q(A[1], C[1], B[1]), Math.atan2(dy, dx), 60);
+    tex.needsUpdate = true;
+  };
+  return mesh;
+}
+function pin(x, px, py, col) {
+  x.save(); x.translate(px, py); x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 20;
+  x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-34, -40, -30, -84, 0, -84); x.bezierCurveTo(30, -84, 34, -40, 0, 0); x.fill();
+  x.fillStyle = '#06203f'; x.beginPath(); x.arc(0, -56, 12, 0, 7); x.fill(); x.restore();
+}
+export function planeIcon(x, px, py, ang, s) {
+  x.save(); x.translate(px, py); x.rotate(ang); x.fillStyle = '#ffffff'; x.shadowColor = '#ffffff'; x.shadowBlur = 16;
+  x.beginPath(); x.ellipse(0, 0, s, s * 0.14, 0, 0, 7); x.fill();
+  x.beginPath(); x.moveTo(s * 0.15, 0); x.lineTo(-s * 0.25, -s * 0.75); x.lineTo(-s * 0.42, -s * 0.75); x.lineTo(-s * 0.15, 0);
+  x.lineTo(-s * 0.42, s * 0.75); x.lineTo(-s * 0.25, s * 0.75); x.closePath(); x.fill();
+  x.beginPath(); x.moveTo(-s * 0.7, 0); x.lineTo(-s * 0.95, -s * 0.32); x.lineTo(-s * 1.0, -s * 0.32); x.lineTo(-s * 0.9, 0);
+  x.lineTo(-s * 1.0, s * 0.32); x.lineTo(-s * 0.95, s * 0.32); x.closePath(); x.fill(); x.restore();
+}
 
 export function build(ctx) {
+  const { logoTex, geo } = ctx;
   const scene = new THREE.Scene();
   scene.environment = ctx.envTex; scene.environmentIntensity = 0.35;
-  scene.background = new THREE.Color(0xe6f4fb);
-  scene.fog = new THREE.Fog(0xe6f4fb, 24, 70);
+  scene.background = new THREE.Color(0x0c1c33);
+  scene.fog = new THREE.Fog(0x0c1c33, 14, 46);
 
-  // lights
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xa9bccb, 1.0));
-  const sun = new THREE.DirectionalLight(0xfff1de, 2.4);
-  sun.position.set(6, 14, 8); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 });
-  sun.shadow.bias = -0.0004; sun.shadow.radius = 6; scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x9fe0ff, 1.6); rim.position.set(-4, 5, -8); scene.add(rim);
-  const fill = new THREE.PointLight(0xffffff, 6, 9, 1.5); fill.position.set(0, 2.6, 3.5); scene.add(fill);
+  scene.add(new THREE.HemisphereLight(0xbfe4ff, 0x0b1830, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(3, 9, 9); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 });
+  key.shadow.bias = -0.0004; key.shadow.radius = 5; scene.add(key);
+  const rimL = new THREE.PointLight(0x3fd8ff, 10, 14, 1.6); rimL.position.set(-3, 3, -2); scene.add(rimL);
+  const rimR = new THREE.PointLight(0x3dff95, 9, 14, 1.6); rimR.position.set(3.2, 2.6, -1.5); scene.add(rimR);
+  const front = new THREE.PointLight(0xfff2e0, 4, 10, 1.5); front.position.set(0, 2.4, 4.5); scene.add(front);
 
-  // floor: glossy white with glowing green guide lines
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 80),
-    new THREE.MeshPhysicalMaterial({ color: 0xd2f2e3, roughness: 0.22, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.08 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const lineMat = new THREE.MeshStandardMaterial({ color: BRAND.green, emissive: BRAND.green, emissiveIntensity: 1.6 });
-  for (const x of [-2.1, 2.1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.01, 70), lineMat); l.position.set(x, 0.006, -20); scene.add(l); }
+  const mirror = new Reflector(new THREE.PlaneGeometry(40, 70), { textureWidth: 1920, textureHeight: 1080, color: 0x8899aa });
+  mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, -0.001, -15); scene.add(mirror);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 70),
+    new THREE.MeshPhysicalMaterial({ color: 0x1a2c44, roughness: 0.35, metalness: 0.2, transparent: true, opacity: 0.72 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.002, -15); floor.receiveShadow = true; scene.add(floor);
+  const tileMat = new THREE.MeshBasicMaterial({ color: 0x2b6da8, transparent: true, opacity: 0.35 });
+  for (let i = 0; i < 30; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(14, 0.015), tileMat); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.004, 6 - i * 1.5); scene.add(l); }
 
-  // rows of racks
-  const rackMats = [PASTEL.sky, PASTEL.mint, PASTEL.lilac, PASTEL.peach, PASTEL.butter, PASTEL.pink].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }));
-  const doorMats = rackMats.map(m => new THREE.MeshStandardMaterial({ color: m.color.clone().multiplyScalar(0.82), roughness: 0.4 }));
-  const rackGeo = new RoundedBoxGeometry(1.3, 3.2, 1.4, 3, 0.06);
-  const doorGeo = new THREE.PlaneGeometry(1.08, 2.85);
-  const ledGeo = new THREE.SphereGeometry(0.022, 6, 6);
-  const ledG = new THREE.MeshStandardMaterial({ color: 0x00c060, emissive: 0x00c060, emissiveIntensity: 1 });
-  const ledB = new THREE.MeshStandardMaterial({ color: 0x1aa6e0, emissive: 0x1aa6e0, emissiveIntensity: 1 });
-  const nRacks = 14, perRack = 36;
-  const ledsG = new THREE.InstancedMesh(ledGeo, ledG, nRacks * 2 * perRack);
-  const ledsB = new THREE.InstancedMesh(ledGeo, ledB, nRacks * 2 * perRack);
-  const rng = rngFrom(7); const m4 = new THREE.Matrix4(); let ig = 0, ib = 0;
-  const ledInfo = [];
-  for (const side of [-1, 1]) for (let i = 0; i < nRacks; i++) {
-    const x = side * 3.4, z = 4 - i * 1.45;
-    const rack = new THREE.Mesh(rackGeo, rackMats[(i + (side > 0 ? 3 : 0)) % rackMats.length]); rack.position.set(x, 1.6, z); rack.castShadow = rack.receiveShadow = true; scene.add(rack);
-    const door = new THREE.Mesh(doorGeo, doorMats[(i + (side > 0 ? 3 : 0)) % doorMats.length]); door.position.set(x - side * 0.705, 1.6, z); door.rotation.y = -side * Math.PI / 2; scene.add(door);
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 3.0, 0.05), side < 0 ? ledB : ledG);
-    strip.position.set(x - side * 0.71, 1.6, z + 0.62); scene.add(strip);
+  const rackMat = new THREE.MeshPhysicalMaterial({ color: 0x1b2633, metalness: 0.7, roughness: 0.35, clearcoat: 0.6 });
+  const frameMat = new THREE.MeshPhysicalMaterial({ color: 0xc8d2dc, metalness: 0.9, roughness: 0.25 });
+  const unitMat = new THREE.MeshStandardMaterial({ color: 0x0e1520, metalness: 0.5, roughness: 0.5 });
+  const rackGeo = new RoundedBoxGeometry(1.3, 3.4, 1.3, 3, 0.04);
+  const unitGeo = new THREE.BoxGeometry(0.02, 0.13, 1.1);
+  const ledGeo = new THREE.BoxGeometry(0.02, 0.025, 0.07);
+  const ledMats = [0x2bff8a, 0x37c6ff, 0xffffff].map(c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));
+  const nR = 12, perRack = 20;
+  const units = new THREE.InstancedMesh(unitGeo, unitMat, nR * 2 * perRack);
+  const leds = ledMats.map(m => new THREE.InstancedMesh(ledGeo, m, nR * 2 * perRack * 3));
+  const ledCounts = [0, 0, 0]; const ledList = [];
+  const rng = rngFrom(11); const m4 = new THREE.Matrix4(); let ui = 0;
+  for (const side of [-1, 1]) for (let i = 0; i < nR; i++) {
+    const x = side * 3.6, z = 3 - i * 1.4;
+    const rack = new THREE.Mesh(rackGeo, rackMat); rack.position.set(x, 1.7, z); rack.castShadow = true; scene.add(rack);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.03, 3.4, 0.06), frameMat); frame.position.set(x - side * 0.66, 1.7, z + 0.63); scene.add(frame);
     for (let k = 0; k < perRack; k++) {
-      const row = Math.floor(k / 3), col = k % 3;
-      const p = new THREE.Vector3(x - side * 0.72, 0.35 + row * 0.22, z - 0.35 + col * 0.12);
-      m4.makeTranslation(p.x, p.y, p.z);
-      const blue = rng() < 0.35;
-      if (blue) ledsB.setMatrixAt(ib++, m4); else ledsG.setMatrixAt(ig++, m4);
-      ledInfo.push({ blue, idx: blue ? ib - 1 : ig - 1, p, wake: (i * 0.18 + row * 0.03) + rng() * 0.3, ph: rng() * 6 });
+      const y = 0.35 + k * 0.15, fx = x - side * 0.655;
+      m4.makeTranslation(fx, y, z); units.setMatrixAt(ui++, m4);
+      const nl = 1 + Math.floor(rng() * 3);
+      for (let j = 0; j < nl; j++) {
+        const type = rng() < 0.55 ? 0 : rng() < 0.75 ? 1 : 2;
+        m4.makeTranslation(fx - side * 0.012, y, z - 0.45 + j * 0.12 + rng() * 0.05);
+        const id = ledCounts[type]++; leds[type].setMatrixAt(id, m4);
+        ledList.push({ type, id, pos: new THREE.Vector3().setFromMatrixPosition(m4), ph: rng() * 10, sp: 0.5 + rng() * 3 });
+      }
     }
   }
-  ledsG.count = ig; ledsB.count = ib; scene.add(ledsG, ledsB);
-
-  // ceiling light strips (light blue)
-  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xcff0ff, emissive: 0x9fe0ff, emissiveIntensity: 1.4 });
-  for (const x of [-3.4, 0, 3.4]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.05, 60), ceilMat); c.position.set(x, 5.2, -18); scene.add(c); }
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(60, 80), new THREE.MeshStandardMaterial({ color: 0xfff6e8, roughness: 0.9 }));
-  ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 5.3; scene.add(ceiling);
-
-  // end wall with big window to a blue sky
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), new THREE.MeshStandardMaterial({ color: 0xffe4d2, roughness: 0.8 }));
-  wall.position.set(0, 4, -18); scene.add(wall);
-  const winCanvas = document.createElement('canvas'); winCanvas.width = 1024; winCanvas.height = 512;
-  { const c = winCanvas.getContext('2d'); const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#3e93e6'); g.addColorStop(1, '#bfe6ff');
-    c.fillStyle = g; c.fillRect(0, 0, 1024, 512); const r = rngFrom(3);
-    for (let i = 0; i < 14; i++) { const x = r() * 1024, y = 200 + r() * 260; c.fillStyle = 'rgba(255,255,255,0.95)';
-      for (let k = 0; k < 7; k++) { c.beginPath(); c.arc(x + (r() - 0.5) * 140, y + (r() - 0.5) * 30, 30 + r() * 40, 0, 7); c.fill(); } } }
-  const winTex = new THREE.CanvasTexture(winCanvas); winTex.colorSpace = THREE.SRGBColorSpace;
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(11, 4.6), new THREE.MeshBasicMaterial({ map: winTex, fog: false }));
-  win.position.set(0, 2.7, -17.95); scene.add(win);
-  const mullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-  for (let i = -2; i <= 2; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.6, 0.08), mullMat); m.position.set(i * 2.75, 2.7, -17.9); scene.add(m); }
-
-  // mission screen hanging over the aisle
-  const screen = textPanel([
-    { text: 'MISSION: LANDING ZONE', y: 0.38, size: 0.15, color: '#ffffff' },
-    { text: 'DESTINATION: ISRAEL', y: 0.66, size: 0.12, color: '#b8ffd9' },
-  ], { w: 4.2, h: 1.6, px: 1400 });
-  screen.position.set(0, 3.7, -6); scene.add(screen);
-  const screenFrame = new THREE.Mesh(new RoundedBoxGeometry(4.4, 1.8, 0.12, 3, 0.05), new THREE.MeshStandardMaterial({ color: 0xe8edf1, metalness: 0.6, roughness: 0.3 }));
-  screenFrame.position.set(0, 3.7, -6.07); scene.add(screenFrame);
-  for (const x of [-1.6, 1.6]) { const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.6), mullMat); rod.position.set(x, 4.5, -6.07); scene.add(rod); }
-
-  // three hero servers
-  const s1 = makeServer({ accent: '#2bb5ea', shoe: BRAND.green, body: PASTEL.mint, name: 'Packer' });
-  const s2 = makeServer({ accent: '#3fe08f', shoe: PASTEL.coral, body: PASTEL.sky, name: 'Cool' });
-  const s3 = makeServer({ accent: '#2bb5ea', shoe: 0x8fd3ff, body: PASTEL.peach, name: 'Plug' });
-  s1.position.set(-1.25, 0, 0.4); s1.rotation.y = 0.35;
-  s2.position.set(0.15, 0, -0.6); s2.rotation.y = 0.05;
-  s3.position.set(1.45, 0, 0.3); s3.rotation.y = -0.45;
-  s2.userData.blinkOffset = 1.1; s3.userData.blinkOffset = 2.2;
-  scene.add(s1, s2, s3);
-
-  // Packer's suitcase full of cables (open lid)
-  const suitcase = makeSuitcase(PASTEL.pink, 1.2); suitcase.position.set(-0.6, 0.23, 0.95); suitcase.rotation.y = 0.5; scene.add(suitcase);
-  for (let i = 0; i < 4; i++) {
-    const cable = makeCable([BRAND.blue, BRAND.green, 0xffd34d, 0xffffff][i], [[-0.25, 0.2, 0], [-0.1, 0.32 + i * 0.03, 0.04], [0.1, 0.26, -0.03], [0.25, 0.34 - i * 0.02, 0.02]]);
-    suitcase.add(cable);
+  units.count = ui; scene.add(units);
+  leds.forEach((l, i) => { l.count = ledCounts[i]; scene.add(l); });
+  const greenGlow = new THREE.MeshBasicMaterial({ color: 0x2bff8a, toneMapped: false });
+  const blueGlow = new THREE.MeshBasicMaterial({ color: 0x37c6ff, toneMapped: false });
+  for (const side of [-1, 1]) for (let i = 0; i < nR; i++) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 1.1), i % 2 ? blueGlow : greenGlow);
+    s.position.set(side * 3.6 - side * 0.67, 3.2, 3 - i * 1.4); scene.add(s);
   }
-  // Cool's sunglasses (parented to body front)
-  const shades = makeSunglasses(); shades.scale.setScalar(1.05);
-  s2.userData.body.add(shades); shades.position.set(0, 0.93, 0.56); shades.visible = true;
-  // Plug's power cable trailing to the rack
-  const plugCable = makeCable(0x222a30, [[1.45, 0.75, -0.15], [1.9, 0.3, -0.5], [2.4, 0.05, -0.6], [2.7, 0.4, -0.4]]);
-  scene.add(plugCable);
 
-  const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 2000);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(40, 70), new THREE.MeshStandardMaterial({ color: 0x15263d, roughness: 0.8 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 5.4, -15); scene.add(ceil);
+  const panelMat = new THREE.MeshBasicMaterial({ color: 0xe6f6ff, toneMapped: false });
+  for (let i = 0; i < 14; i++) for (const x of [-1.6, 1.6]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.18), panelMat); p.rotation.x = Math.PI / 2; p.position.set(x, 5.38, 4 - i * 2.4); scene.add(p); }
+
+  // left wall: white branded panel with the original Clalit logo
+  const wallPanel = new THREE.Mesh(new RoundedBoxGeometry(0.15, 2.0, 4.0, 3, 0.05), new THREE.MeshPhysicalMaterial({ color: 0xf2f6fa, roughness: 0.35, clearcoat: 0.6 }));
+  wallPanel.position.set(-2.8, 3.3, 0.6); scene.add(wallPanel);
+  const sign = logoDecal(logoTex, 3.1); sign.position.set(-2.72, 3.35, 0.6); sign.rotation.y = Math.PI / 2; scene.add(sign);
+
+  const screen = missionScreen(geo); screen.position.set(0, 4.05, -2.6); screen.scale.setScalar(0.82); scene.add(screen);
+  const screenFrame = new THREE.Mesh(new RoundedBoxGeometry(6.6, 3.0, 0.1, 3, 0.05), new THREE.MeshPhysicalMaterial({ color: 0x24384f, metalness: 0.8, roughness: 0.3 }));
+  screenFrame.position.set(0, 4.05, -2.68); screenFrame.scale.setScalar(0.82); scene.add(screenFrame);
+
+  const plant = new THREE.Group(); const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 0.6, 24), new THREE.MeshPhysicalMaterial({ color: 0xf4f6f8, roughness: 0.3, clearcoat: 1 }));
+  pot.position.y = 0.3; plant.add(pot);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x3fae4a, roughness: 0.6, side: THREE.DoubleSide });
+  const lr = rngFrom(5);
+  for (let i = 0; i < 14; i++) { const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), leafMat); leaf.scale.set(0.35, 1.0, 0.08);
+    const a = i / 14 * Math.PI * 2; leaf.position.set(Math.cos(a) * 0.2, 0.85 + lr() * 0.45, Math.sin(a) * 0.2); leaf.rotation.set(Math.sin(a) * 0.6, a, Math.cos(a) * 0.6); plant.add(leaf); }
+  plant.position.set(-2.5, 0, 3.6); scene.add(plant);
+
+  const sA = makeServer({ accent: '#3fe0a0', shoe: BRAND.green, name: 'DJ' });
+  const sB = makeServer({ accent: '#4fd2ff', shoe: 0x2c6fd6, name: 'Cool' });
+  const sC = makeServer({ accent: '#4fd2ff', shoe: 0x2c6fd6, name: 'Cap' });
+  sA.position.set(-1.45, 0, 0.7); sA.rotation.y = 0.32;
+  sB.position.set(0.05, 0, 0.1);
+  sC.position.set(1.5, 0, 0.65); sC.rotation.y = -0.32;
+  sB.userData.blinkOffset = 1.3; sC.userData.blinkOffset = 2.4;
+  scene.add(sA, sB, sC);
+  const hp = makeHeadphones(BRAND.green); hp.position.set(0, 1.28, 0); sA.userData.body.add(hp);
+  const bpA = makeBackpack(BRAND.green); bpA.position.set(-0.58, 0.55, -0.1); bpA.rotation.y = -Math.PI / 2; bpA.scale.setScalar(0.85); sA.userData.body.add(bpA);
+  const shades = makeSunglasses(); shades.position.set(0, 0.94, 0.56); sB.userData.body.add(shades);
+  const cap = makeCap(logoTex); cap.position.set(0, 1.3, 0.02); cap.rotation.set(-0.08, 0, -0.1); sC.userData.body.add(cap);
+  const bpC = makeBackpack(0x2c6fd6); bpC.position.set(0.58, 0.55, -0.1); bpC.rotation.y = Math.PI / 2; bpC.scale.setScalar(0.85); sC.userData.body.add(bpC);
+  const tSilver = makeTrolley(logoTex, 0xd9dee4, true); tSilver.position.set(-0.68, 0, 1.05); tSilver.rotation.y = 0.15; scene.add(tSilver);
+  const tGreen = makeTrolley(logoTex, 0x16a24f, false); tGreen.position.set(0.95, 0, 1.25); tGreen.rotation.y = -0.2; tGreen.scale.setScalar(0.92); scene.add(tGreen);
+
+  const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 400);
+  const tmp = new THREE.Matrix4();
 
   function update(t) {
-    // LEDs wake up as a wave from the far end
-    const c = new THREE.Color();
-    // camera: dolly in through the aisle and settle on the trio
-    const k = ease.inOut(seg(t, 0, 5));
-    camera.position.set(lerp(0.6, 0.35, k), lerp(3.4, 1.55, k), lerp(-14, 4.6, k));
-    camera.lookAt(lerp(0, 0.1, k), lerp(2.2, 1.2, k), lerp(-18, 0, k));
-
-    // poses
-    poseServer(s1, t, { armL: -0.9, armR: -0.6, armLz: 0.3, armRz: 0.25, lean: 0.12, face: { lookX: 0.6, lookY: 0.5, smile: 1 } });
-    poseServer(s2, t, { armR: -2.3, armRz: 0.2, face: { mode: 'normal', smile: 1, lookX: 0, lookY: 0 } });
-    poseServer(s3, t, { armL: -0.5, armR: 0.3, armLz: 0.5, tilt: 0.05, face: { lookX: 0.9, lookY: 0.2, smile: 0.2, mouthOpen: 0.4, brow: 1 } });
-    screen.userData.draw(undefined, 1, t);
+    const k = ease.inOut(seg(t, 0, 6));
+    camera.position.set(lerp(0.4, 0.1, k), lerp(3.8, 1.85, k), lerp(-12, 7.3, k));
+    camera.lookAt(0, lerp(2.6, 1.95, k), lerp(-20, 0, k));
+    for (const L of ledList) {
+      const on = Math.sin(t * L.sp + L.ph) > -0.3 ? 1 : 0.001;
+      tmp.makeScale(on, on, on).setPosition(L.pos); leds[L.type].setMatrixAt(L.id, tmp);
+    }
+    leds.forEach(l => l.instanceMatrix.needsUpdate = true);
+    const bounce = Math.sin(t * 4) * 0.02;
+    poseServer(sA, t, { armL: -0.3, armR: -2.0, armRz: 0.55, tilt: 0.06, bob: bounce, face: { lookX: 0.4, lookY: 0.1, smile: 1, grin: 0.8, browUp: 0.8 } });
+    poseServer(sB, t, { armL: -1.25, armR: -1.25, armLz: -0.55, armRz: -0.55, bob: bounce * 0.5, face: { lookX: 0, smile: 1, grin: 0.6, browUp: 0.4 } });
+    poseServer(sC, t, { armL: -0.4, armR: -2.9, armRz: 0.35, tilt: -0.06, bob: bounce, face: { lookX: -0.4, lookY: 0.1, smile: 1, grin: 0.9, browUp: 1 } });
+    screen.userData.draw(t);
   }
   return { scene, camera, update };
 }

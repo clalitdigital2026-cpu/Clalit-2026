@@ -5,18 +5,22 @@
 html,body{margin:0;background:#000;overflow:hidden}
 </style>
 <script type="importmap">
-{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/", "topojson-client": "./node_modules/topojson-client/src/index.js" } }
 </script>
 </head><body>
 <script type="module">
+import * as THREE from 'three';
 import { makeRenderer, makeComposer, toonify, makeOutline } from './lib/world.js';
+import { loadGeo } from './lib/geo.js';
 const params = new URLSearchParams(location.search);
 const name = params.get('scene');
 await document.fonts.load('800 40px "Montserrat"').catch(() => {});
 const mod = await import(`./scenes/${name}.js`);
 const { renderer, envTex } = makeRenderer();
-const S = mod.build({ envTex, renderer });
-const toon = (params.get('style') || 'toon') === 'toon';
+const logoTex = await new THREE.TextureLoader().loadAsync('logo.png'); logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = 8;
+const geo = await loadGeo();
+const S = await mod.build({ envTex, renderer, logoTex, geo });
+const toon = (params.get('style') || S.style || 'pbr') === 'toon';
 let draw;
 if (toon) {
   renderer.toneMapping = 0; // flat colors, no filmic curve
@@ -24,10 +28,10 @@ if (toon) {
   const fx = makeOutline(renderer);
   draw = () => fx.render(S.scene, S.camera);
 } else {
-  const composer = makeComposer(renderer, S.scene, S.camera, S.bloom ?? 0.35);
+  const composer = makeComposer(renderer, S.scene, S.camera, mod.bloom ?? 0.35);
   draw = () => composer.render();
 }
-window.duration = mod.duration;
+window.duration = mod.duration; if (mod.bloom && !toon) {}
 window.renderAt = (t) => { S.update(t); draw(); return true; };
 window.ready = true;
 </script>

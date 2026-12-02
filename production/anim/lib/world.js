@@ -137,8 +137,8 @@ export function makeSuitcase(color = BRAND.green, size = 1) {
 
 export function makeSunglasses() {
   const g = new THREE.Group();
-  const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x0a1418, metalness: 0.95, roughness: 0.04, clearcoat: 1, iridescence: 0.8, iridescenceIOR: 1.6 });
-  const frameMat = new THREE.MeshPhysicalMaterial({ color: 0x00a650, roughness: 0.25, clearcoat: 1 });
+  const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x05080a, metalness: 0.3, roughness: 0.08, clearcoat: 1 });
+  const frameMat = new THREE.MeshPhysicalMaterial({ color: 0x111417, roughness: 0.25, clearcoat: 1 });
   for (const sx of [-1, 1]) {
     const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.025, 32), lensMat);
     lens.rotation.x = Math.PI / 2; lens.scale.set(1.25, 1, 0.95); lens.position.x = sx * 0.17; g.add(lens);
