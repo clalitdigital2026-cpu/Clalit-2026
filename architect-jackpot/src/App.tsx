@@ -124,13 +124,13 @@ export default function App() {
         <div className={`app ${reduced ? 'reduced' : ''}`} dir="rtl">
           <Background />
           {!inPuzzle && (
-            <>
+            <div className="layout">
               <Header onSecret={open} />
               <Paytable />
               <SlotMachine />
               <Roster />
               {prizesLeft <= 0 && !demo && <div className="sold-out">כל הפרסים חולקו. ממשיכים לשחק בשביל הטיפים!</div>}
-            </>
+            </div>
           )}
           <AnimatePresence>
             {inPuzzle && <PuzzleScreen key="puzzle" />}

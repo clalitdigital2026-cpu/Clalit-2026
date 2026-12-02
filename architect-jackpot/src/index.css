@@ -52,10 +52,18 @@ button {
 }
 .stage {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-origin: center center;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
   overflow: hidden;
+}
+/* 1920x1080 design area, centred vertically inside a stage that may be taller */
+.layout {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 540px);
+  height: 1080px;
 }
 .app {
   position: absolute;
@@ -1220,7 +1228,10 @@ button {
 /* ------------------------------------------------------------------ puzzle */
 .puzzle {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: calc(50% - 540px);
+  height: 1080px;
   z-index: 30;
 }
 .pz-head {
