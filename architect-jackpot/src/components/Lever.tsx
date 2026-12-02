@@ -1,6 +1,7 @@
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { sound } from '../lib/audio';
+import { stageScale } from './Stage';
 
 const TRAVEL = 300; // px the ball can travel down
 const TRIGGER = 190;
@@ -66,9 +67,7 @@ export const Lever = forwardRef<LeverHandle, { disabled: boolean; onPull: () => 
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (!dragStart.current) return;
-    const stage = document.querySelector('.stage') as HTMLElement | null;
-    const scaleFactor = stage ? stage.getBoundingClientRect().width / stage.offsetWidth || 1 : 1;
-    const dy = (e.clientY - dragStart.current.py) / scaleFactor;
+    const dy = (e.clientY - dragStart.current.py) / (stageScale || 1);
     y.set(Math.max(0, Math.min(TRAVEL, dragStart.current.y + dy)));
   };
   const onPointerUp = () => {

@@ -27,6 +27,7 @@ export function Background() {
     const ctx = c.getContext('2d');
     if (!ctx) return;
     const lite = isLite();
+    if (lite) return; // canvas hidden on phones
     const W = (c.width = lite ? 960 : 1920);
     const H = (c.height = lite ? 540 : 1080);
     const k = W / 1920;

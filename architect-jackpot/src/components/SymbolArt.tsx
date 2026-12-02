@@ -2,6 +2,9 @@ import { memo, useId } from 'react';
 import type { ArchitectDef, SymbolId } from '../config/types';
 import { architectHead } from '../characters/svgParts';
 import { shade } from '../characters/color';
+import { isLite } from '../lib/device';
+
+const LITE = isLite();
 
 export function PuzzleSymbol({ size }: { size: number }) {
   const u = 'pz' + useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -22,7 +25,7 @@ export function PuzzleSymbol({ size }: { size: number }) {
           <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#000" floodOpacity="0.45" />
         </filter>
       </defs>
-      <g filter={`url(#${u}f)`}>
+      <g filter={LITE ? undefined : `url(#${u}f)`}>
         <path
           d="M40,52 H80 C76,40 74,26 92,22 C110,18 118,34 112,52 H152 V92 C164,88 178,90 180,106 C182,124 166,130 152,124 V164 H112 C116,152 114,138 96,136 C78,134 74,152 80,164 H40 V124 C30,128 16,124 16,108 C16,92 30,88 40,92Z"
           fill={`url(#${u}g)`}
@@ -51,7 +54,7 @@ export const ArchitectToken = memo(function ArchitectToken({ a, size, ring = tru
         position: 'relative',
         overflow: 'hidden',
         background: `radial-gradient(circle at 35% 30%, ${shade(a.color, 0.45)}, ${a.color} 55%, ${shade(a.color, -0.55)})`,
-        boxShadow: ring ? `0 0 0 ${Math.max(2, size * 0.035)}px #FFD54A, 0 ${size * 0.06}px ${size * 0.12}px rgba(0,0,0,.5), inset 0 -${size * 0.08}px ${size * 0.15}px rgba(0,0,0,.35)` : undefined,
+        boxShadow: LITE ? (ring ? '0 0 0 3px #FFD54A' : undefined) : ring ? `0 0 0 ${Math.max(2, size * 0.035)}px #FFD54A, 0 ${size * 0.06}px ${size * 0.12}px rgba(0,0,0,.5), inset 0 -${size * 0.08}px ${size * 0.15}px rgba(0,0,0,.35)` : undefined,
       }}
     >
       {a.images.face ? (

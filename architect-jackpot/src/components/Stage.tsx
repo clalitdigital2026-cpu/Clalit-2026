@@ -4,9 +4,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 export const STAGE_W = 1920;
 export const STAGE_H = 1080;
 
+/** Current stage scale (screen px per design px), for pointer math. */
+export let stageScale = 1;
+
 /**
- * Full-bleed stage: scaled so the 1920x1080 design always fits, then widened / heightened
- * to the screen's real aspect ratio so the backdrop fills every pixel (no black bars, no scrolling).
+ * Full-bleed stage. Uses CSS `zoom` (not transform: scale): WebKit/Safari rasterises composited layers
+ * of a transform-scaled subtree at their unscaled size x device pixel ratio, which exhausts memory on iPhone.
+ * With zoom, layout happens at the real screen size.
  */
 export function Stage({ children }: { children: ReactNode }) {
   const [box, setBox] = useState({ scale: 1, w: STAGE_W, h: STAGE_H });
@@ -15,9 +19,10 @@ export function Stage({ children }: { children: ReactNode }) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const scale = Math.min(vw / STAGE_W, vh / STAGE_H);
-      // Fill the screen, but cap the stretch (16:12 .. 21:9) so a portrait phone never builds a giant stage.
+      // Fill the screen, but cap the stretch (4:3 .. 21:9).
       const w = Math.min(vw / scale, STAGE_H * 2.4);
       const h = Math.min(vh / scale, STAGE_W * 0.75);
+      stageScale = scale;
       setBox({ scale, w, h });
     };
     fit();
@@ -26,14 +31,7 @@ export function Stage({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div className="stage-viewport">
-      <div
-        className="stage"
-        style={{
-          width: box.w,
-          height: box.h,
-          transform: `translate(${(window.innerWidth - box.w * box.scale) / 2}px, ${(window.innerHeight - box.h * box.scale) / 2}px) scale(${box.scale})`,
-        }}
-      >
+      <div className="stage" style={{ width: box.w, height: box.h, zoom: box.scale }}>
         {children}
       </div>
     </div>

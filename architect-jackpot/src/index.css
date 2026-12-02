@@ -50,12 +50,14 @@ button {
   overflow: hidden;
   background: #01040c;
 }
+.stage-viewport {
+  display: grid;
+  place-items: center;
+}
 .stage {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
+  position: relative;
   overflow: hidden;
+  flex: none;
 }
 /* 1920x1080 design area, centred vertically inside a stage that may be taller */
 .layout {
@@ -2013,8 +2015,20 @@ button {
 
 /* ------------------------------------------------------------------ lite mode (phones / tablets) */
 .lite .bg-beam,
-.lite .bg-skyline {
+.lite .bg-skyline,
+.lite .bg-floor,
+.lite .bg-particles {
   display: none;
+}
+/* phones: no endless animations at all (each one becomes a GPU layer in WebKit) */
+.lite *,
+.lite *::before,
+.lite *::after {
+  animation-iteration-count: 1 !important;
+}
+.lite .bulb {
+  animation: none !important;
+  opacity: 0.85;
 }
 .lite .bg-grid,
 .lite .rays,
@@ -2034,4 +2048,17 @@ button {
 }
 .lite .bulb {
   box-shadow: none;
+}
+/* phones: blurred shadows are rendered into large offscreen buffers in WebKit */
+.lite *,
+.lite *::before,
+.lite *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+.lite .reel-window,
+.lite .logo-plate,
+.lite .reel-bay {
+  outline: 3px solid #c98a00;
 }
