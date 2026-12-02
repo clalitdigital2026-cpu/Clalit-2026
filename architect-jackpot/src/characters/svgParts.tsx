@@ -205,6 +205,20 @@ export function architectBody(l: ArchitectLook): PartRender {
             <path d="M312,92 L276,100" stroke={shade(main, -0.3)} strokeWidth="4" />
           </g>
         )}
+        {l.topStyle === 'zip' && (
+          <g stroke={OUT} strokeWidth="2.5" strokeLinejoin="round">
+            {/* white tee in a deep zip-V, stand-up collar, metal zipper, ribbed hem */}
+            <path d="M168,4 L200,96 L232,4Z" fill={l.topAccent} />
+            <path d="M184,20 L200,62 L216,20" fill="none" stroke="#D8D8D8" strokeWidth="2" />
+            <path d="M160,0 L200,100 L240,0 L250,10 L200,112 L150,10Z" fill={shade(main, 0.08)} />
+            <path d="M163,8 L200,100 M237,8 L200,100" stroke="#6E6A66" strokeWidth="3" strokeDasharray="3 2" />
+            <rect x="195" y="98" width="10" height="18" rx="3" fill="#D9DDE2" />
+            <rect x="126" y="232" width="148" height="22" rx="4" fill={shade(main, -0.1)} />
+            <path d="M136,236 V250 M150,236 V250 M164,236 V250 M178,236 V250 M192,236 V250 M206,236 V250 M220,236 V250 M234,236 V250 M248,236 V250 M262,236 V250" stroke={shade(main, -0.3)} strokeWidth="1.5" />
+            <rect x="68" y="180" width="40" height="18" rx="5" fill={shade(main, -0.1)} />
+            <rect x="292" y="180" width="40" height="18" rx="5" fill={shade(main, -0.1)} />
+          </g>
+        )}
         {l.topStyle === 'shirt' && (
           <g fill={shade(main, 0.45)}>
             {[70, 110, 150, 190, 230].map((y) => <circle key={y} cx="200" cy={y} r="4" />)}
@@ -245,7 +259,7 @@ export function architectBody(l: ArchitectLook): PartRender {
           </g>
         )}
         {/* architect badge */}
-        {!isTie && l.topStyle !== 'hoodie' && l.topStyle !== 'polo' && (
+        {!isTie && l.topStyle !== 'hoodie' && l.topStyle !== 'polo' && l.topStyle !== 'zip' && (
           <g>
             <path d="M160,24 L176,110 M240,24 L226,110" stroke="#00A651" strokeWidth="4" opacity={l.topStyle === 'blazer' ? 0 : 1} />
             <rect x="228" y="100" width="40" height="50" rx="5" fill="#fff" stroke={OUT} strokeWidth="2.5" />
@@ -266,6 +280,15 @@ export function architectLegs(l: ArchitectLook): PartRender {
       <defs>{lin(`${u}p`, l.pants, 0.22, -0.35)}</defs>
       <path d="M134,-10 H266 L262,190 H218 L205,54 H195 L182,190 H138Z" fill={`url(#${u}p)`} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
       <path d="M160,30 L160,180 M240,30 L240,180" stroke={shade(l.pants, -0.3)} strokeWidth="2" opacity=".6" />
+      {l.denim && (
+        <g>
+          <ellipse cx="160" cy="70" rx="14" ry="34" fill="#fff" opacity=".22" />
+          <ellipse cx="240" cy="70" rx="14" ry="34" fill="#fff" opacity=".22" />
+          <ellipse cx="161" cy="150" rx="10" ry="18" fill="#fff" opacity=".16" />
+          <ellipse cx="239" cy="150" rx="10" ry="18" fill="#fff" opacity=".16" />
+          <path d="M140,14 Q160,34 186,16 M214,16 Q240,34 260,14" stroke="#E8B04A" strokeWidth="2" fill="none" strokeDasharray="4 3" />
+        </g>
+      )}
       {l.cord && (
         <g stroke={shade(l.pants, -0.28)} strokeWidth="2" opacity=".55">
           {[146, 153, 167, 174, 181, 226, 233, 247, 254].map((x) => (

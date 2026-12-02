@@ -12,6 +12,7 @@ import type { ArchitectDef, Settings, Stats } from './types';
 import clalitLogo from '../assets/logo/clalit-logo.png';
 import sagiHead from '../assets/architects/architect-1/head.webp';
 import udiHead from '../assets/architects/architect-2/head.webp';
+import abirazHead from '../assets/architects/architect-3/head.webp';
 
 export const GAME_TITLE = 'ARCHITECT JACKPOT';
 export const GAME_SLOGAN = 'גם למזל צריך ארכיטקטורה.';
@@ -50,15 +51,15 @@ export const ARCHITECTS: ArchitectDef[] = [
   },
   {
     id: 'architect-3',
-    name: 'ארכיטקט 3',
+    name: 'אבירז שמואלוף',
     role: 'ארכיטקט',
     color: '#F5B700',
     look: {
-      skin: '#C98E64', hair: '#1D1A18', hairStyle: 'spiky', glasses: 'none', beard: 'full',
-      top: '#00A651', topAccent: '#E9FFF2', topStyle: 'hoodie',
-      pants: '#5E6472', shoes: '#E0312B', shoeStyle: 'sneaker',
+      skin: '#E2AE8A', hair: '#6E6660', hairStyle: 'bald', glasses: 'none', beard: 'stubble',
+      top: '#B8ADA2', topAccent: '#FAFAFA', topStyle: 'zip',
+      pants: '#6F93B8', denim: true, shoes: '#5A2E1C', shoeStyle: 'oxford',
     },
-    images: {},
+    images: { face: abirazHead, head: abirazHead },
   },
   {
     id: 'architect-4',
@@ -89,6 +90,7 @@ export const ARCHITECTS: ArchitectDef[] = [
 /** Sagi's head image is a photo portrait cut-out, drawn as a bobble-head. */
 ARCHITECTS[0].headIsPortrait = true;
 ARCHITECTS[1].headIsPortrait = true;
+ARCHITECTS[2].headIsPortrait = true;
 
 export const DEFAULT_SETTINGS: Settings = {
   puzzleSeconds: 30,
