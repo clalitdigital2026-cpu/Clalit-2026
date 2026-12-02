@@ -1,0 +1,609 @@
+{
+ "id": "2026-12-02-whatsapp",
+ "description": "40 WhatsApp questions supplied by the user (levels 1→easy, 2→medium, 3+4→hard); replaces all previous WhatsApp questions",
+ "deleteQuestionsInCategories": [
+  "whatsapp"
+ ],
+ "questions": [
+  {
+   "id": "wa-01",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "מה הרעיון מאחורי שירות \"וואטסאפ אחד\" של כללית?",
+   "correct": "לרכז מגוון ערוצי שירות במספר אחד",
+   "wrong": [
+    "לפתוח קבוצת וואטסאפ לכל לקוחות כללית",
+    "להחליף את האפליקציה של כללית",
+    "לשלוח סטיקר בריאות בכל בוקר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-02",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "איזו פעולה ניתן לבצע בוואטסאפ למרפאה?",
+   "correct": "בקשה לחידוש מרשם קבוע",
+   "wrong": [
+    "שינוי מינון תרופה באופן עצמאי",
+    "הנפקת רישיון נהיגה",
+    "בחירת מנהל המרפאה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-03",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "מה מבקש הבוט של וואטסאפ למרפאה בתחילת התהליך?",
+   "correct": "מספר תעודת זהות",
+   "wrong": [
+    "מספר כרטיס אשראי",
+    "כתובת דואר אלקטרוני",
+    "אישור מהארכיטקט של המערכת"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-04",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "לאיזו מרפאה מקושר שירות וואטסאפ למרפאה?",
+   "correct": "למרפאת האם של המטופל",
+   "wrong": [
+    "למרפאה הגדולה ביותר במחוז",
+    "למרפאה הקרובה למיקום הטלפון",
+    "למרפאה שיש בה הכי הרבה חניה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-05",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "קמתם בבוקר חולים. מה אפשר לבקש בוואטסאפ למרפאה?",
+   "correct": "אישור מחלה",
+   "wrong": [
+    "יום חופש על חשבון כללית",
+    "אבחון רפואי אוטומטי",
+    "שהבוט יחליף אתכם בעבודה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-06",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "איזו רשת לטיפולי שיניים זמינה בתפריט הוואטסאפ המרכזי?",
+   "correct": "כללית סמייל",
+   "wrong": [
+    "כללית מושלם",
+    "כללית רפואה משלימה",
+    "כללית Big Smile Deluxe"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-07",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "לאיזו בדיקה ניתן לזמן תור בוואטסאפ למרפאה?",
+   "correct": "בדיקת דם",
+   "wrong": [
+    "בדיקת פוליגרף",
+    "בדיקת ראייה לרישיון נהיגה",
+    "בדיקת חדירות של צוות הסייבר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-08",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "איזה שירות של כללית מסייע בהכוונה ראשונית בעת מצוקה רגשית?",
+   "correct": "בוט בריאות הנפש",
+   "wrong": [
+    "כללית סמייל",
+    "כללית הנדסה רפואית",
+    "מוקד זימון בדיקות דם"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-09",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "מה אפשר לברר לגבי מרפאת האם באמצעות הוואטסאפ?",
+   "correct": "שעות פעילות",
+   "wrong": [
+    "משכורות הרופאים",
+    "סידור העבודה של כל העובדים",
+    "מה יש היום במקרר של הצוות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-10",
+   "categoryId": "whatsapp",
+   "difficulty": "easy",
+   "text": "איזה טופס ניתן לבקש בוואטסאפ למרפאה?",
+   "correct": "טופס 17",
+   "wrong": [
+    "טופס 101",
+    "טופס 106",
+    "טופס פטור מישיבות צוות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-11",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "שכחתם את כרטיס כללית בבית. איזה שירות בוואטסאפ יכול לעזור?",
+   "correct": "ביקור ללא כרטיס",
+   "wrong": [
+    "הזמנת כרטיס אשראי חדש",
+    "שחזור כרטיס באמצעות תמונה",
+    "משלוח כרטיס מהבית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-12",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "לאיזה ערוץ בוואטסאפ המרכזי מתאים לפנות עם תלונה על השירות?",
+   "correct": "פניות הציבור",
+   "wrong": [
+    "כללית סמייל",
+    "כללית הנדסה רפואית",
+    "קבוצת הוואטסאפ של הנהלת החטיבה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-13",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "איזה ערוץ מתאים לבירור בנושא הביטוח המשלים?",
+   "correct": "כללית מושלם",
+   "wrong": [
+    "כללית סמייל",
+    "בריאות הנפש",
+    "כללית אקסטרה לארג'"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-14",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "איזו יחידה נוספת של כללית מופיעה בתפריט הוואטסאפ המרכזי?",
+   "correct": "כללית הנדסה רפואית",
+   "wrong": [
+    "אגף הסייבר",
+    "אגף משאבי אנוש",
+    "צוות הארכיטקטים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-15",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "לאיזה רופא ניתן להזמין תור באמצעות וואטסאפ למרפאת האם?",
+   "correct": "רופא ילדים",
+   "wrong": [
+    "רופא שיניים",
+    "רופא תעסוקתי",
+    "דוקטור לפילוסופיה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-16",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "איזה שירות סיעודי מופיע באפשרויות לזימון תורים בוואטסאפ למרפאה?",
+   "correct": "מעקב סיעודי לחולים כרוניים",
+   "wrong": [
+    "ביקור אחות בבית בכל שעה",
+    "שירות אחות פרטית",
+    "הדרכה לקראת לימודי סיעוד"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-17",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "האם ניתן להגיש בקשה להחזר כספי בוואטסאפ למרפאה?",
+   "correct": "כן",
+   "wrong": [
+    "לא, רק במרפאה",
+    "רק ללקוחות פלטינום",
+    "רק אם הבוט זכה בלוטו"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-18",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "לקוח גילה חיוב שאינו מבין. מה אפשר לעשות בוואטסאפ למרפאה?",
+   "correct": "להגיש בקשה לבירור החיוב",
+   "wrong": [
+    "לבטל בעצמו את החיוב",
+    "להעביר את החוב ללקוח אחר",
+    "ללחוץ על Ctrl+Z"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-19",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "איזה מסמך רפואי ניתן לבקש בוואטסאפ למרפאה?",
+   "correct": "סיכום מידע רפואי",
+   "wrong": [
+    "תעודת לידה",
+    "תעודת פטור ממילואים",
+    "תעודת הצטיינות למטופל"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-20",
+   "categoryId": "whatsapp",
+   "difficulty": "medium",
+   "text": "חבר שלכם רוצה לעבור לכללית. כיצד אפשר לסייע לו בוואטסאפ?",
+   "correct": "להשאיר הודעה כדי שנציג ימשיך את התהליך",
+   "wrong": [
+    "לצרף אותו אוטומטית כלקוח",
+    "להעביר אליו את החברות שלכם",
+    "להוסיף אותו לקבוצת המרפאה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-21",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "מה נדרש לצורך זימון תורים לרפואה ראשונית בוואטסאפ למרפאה?",
+   "correct": "רישום לכללית און ליין, כניסה בקוד חד פעמי ושיוך למרפאת אם",
+   "wrong": [
+    "חברות בכללית מושלם בלבד",
+    "התקנת תוכנה מיוחדת במחשב",
+    "הרשאת Administrator"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-22",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "האם לקוח שאינו רשום לכללית און ליין יכול לקבל מידע כללי בוואטסאפ למרפאה?",
+   "correct": "כן",
+   "wrong": [
+    "לא",
+    "רק אם הוא לקוח ותיק",
+    "רק אם הוא מכיר מישהו באגף דיגיטל"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-23",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "האם ניתן להתכתב עם נציג אנושי בוואטסאפ למרפאה?",
+   "correct": "כן, במרפאות התומכות בשירות",
+   "wrong": [
+    "לא, לעולם",
+    "כן, בכל המרפאות ובכל שעה",
+    "רק באמצעות שיחת וידאו"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-24",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "איזה שילוב של שירותים זמין בוואטסאפ למרפאה?",
+   "correct": "זימון בדיקת דם ובקשת אישור מחלה",
+   "wrong": [
+    "הזמנת ניתוח ושינוי אבחנה רפואית",
+    "החלפת קופת חולים והנפקת דרכון",
+    "בחירת תרופות ללא מרשם ועדכון מינון"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-25",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "איזה מבתי החולים הבאים מופיע בתפריט הוואטסאפ המרכזי של כללית?",
+   "correct": "שניידר",
+   "wrong": [
+    "איכילוב",
+    "הדסה",
+    "שיבא"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-26",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "לאיזו בדיקה ניתן לבקש הפניה בוואטסאפ למרפאה?",
+   "correct": "בדיקת INR",
+   "wrong": [
+    "מבחן נהיגה מעשי",
+    "בדיקת עומסים על שרתי כללית",
+    "בדיקת התאמה ללימודי רפואה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-27",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "איזה אישור נוסף, מלבד אישור מחלה, ניתן לבקש בוואטסאפ למרפאה?",
+   "correct": "אישור על מצב בריאות",
+   "wrong": [
+    "אישור ניהול חשבון בנק",
+    "אישור העסקה",
+    "אישור כניסה לחדר השרתים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-28",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "מה עושים לאחר הכניסה לוואטסאפ המרכזי של כללית?",
+   "correct": "בוחרים את ערוץ השירות הרצוי",
+   "wrong": [
+    "מתקינים אפליקציה נוספת",
+    "בוחרים מחוז מגורים",
+    "פותחים קריאה ב-Service Desk"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-29",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "איזה צמד בתי חולים מופיע בתפריט הוואטסאפ המרכזי?",
+   "correct": "סורוקה וקפלן",
+   "wrong": [
+    "שיבא ואיכילוב",
+    "הדסה ושערי צדק",
+    "רמב\"ם ווולפסון"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-30",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "איזו פעולה אינה מופיעה ברשימת השירותים של וואטסאפ למרפאה?",
+   "correct": "שינוי עצמאי של מינון תרופה",
+   "wrong": [
+    "בקשת טופס התחייבות",
+    "בקשה להפניה לבדיקות תקופתיות",
+    "בקשה להחזר כספי"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-31",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "כיצד בוט בריאות הנפש מתאים את ההכוונה למשתמש?",
+   "correct": "באמצעות שאלון קצר",
+   "wrong": [
+    "באמצעות ניתוח תמונת הפרופיל",
+    "לפי גיל בלבד",
+    "לפי היסטוריית השיחות בוואטסאפ"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-32",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "מה מנסה השאלון בבוט בריאות הנפש להבין?",
+   "correct": "את התסמינים ואת השפעתם על התפקוד היומיומי",
+   "wrong": [
+    "את הרגלי השימוש בטלפון",
+    "את היקף הפעילות ברשתות החברתיות",
+    "את רמת שביעות הרצון מכללית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-33",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "האם בוט בריאות הנפש מבצע אבחון מקצועי?",
+   "correct": "לא, הוא מעניק הכוונה ראשונית",
+   "wrong": [
+    "כן, לאחר מילוי השאלון",
+    "כן, אבל רק למבוגרים",
+    "כן, רק במקרה של חרדה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-34",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "האם הורים יכולים להשתמש בבוט בריאות הנפש עבור ילדיהם?",
+   "correct": "כן, באמצעות שאלון סינון והכוונה לילד",
+   "wrong": [
+    "לא, הבוט מיועד למבוגרים בלבד",
+    "רק לאחר אבחון פסיכיאטרי",
+    "רק באמצעות בית הספר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-35",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "מה יכול בוט בריאות הנפש להציע לאדם שחווה מתח וקשיי שינה?",
+   "correct": "מידע, כלים להתמודדות והכוונה להמשך",
+   "wrong": [
+    "מרשם אוטומטי לתרופות",
+    "אבחנה רפואית סופית",
+    "טיפול פסיכולוגי מלא בהתכתבות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-36",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "מה כולל מתחם התוכן שאליו מפנה בוט בריאות הנפש?",
+   "correct": "מדריכים, סרטונים, כלים לעזרה עצמית ומידע על זכויות",
+   "wrong": [
+    "רשימת מטפלים בלבד",
+    "מחקרים רפואיים בלבד",
+    "טופסי התחייבות בלבד"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-37",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "מה נכון לעשות במקרה של סכנה נפשית מיידית?",
+   "correct": "לפנות מיד לעזרה דחופה ולא להסתפק בבוט",
+   "wrong": [
+    "למלא שוב את השאלון",
+    "להמתין להמלצה נוספת",
+    "להסתפק בקריאת מאמר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-38",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "מתי זמין בוט בריאות הנפש של כללית?",
+   "correct": "24 שעות ביממה, שבעה ימים בשבוע",
+   "wrong": [
+    "רק בשעות פעילות המרפאות",
+    "רק בימי חול",
+    "רק בשעות פעילות מוקד בריאות הנפש"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-39",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "באילו נושאים ניתן למצוא תכנים במתחם בריאות הנפש שאליו מפנה הבוט?",
+   "correct": "חרדה, דיכאון, טראומה והפרעות שינה",
+   "wrong": [
+    "מחלות עור ואלרגיות",
+    "טיפולי שיניים ובריאות הפה",
+    "שיקום אורתופדי ופיזיותרפיה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "wa-40",
+   "categoryId": "whatsapp",
+   "difficulty": "hard",
+   "text": "מה ההבדל העיקרי בין בוט בריאות הנפש לבין טיפול נפשי מקצועי?",
+   "correct": "הבוט מסייע בהכוונה ובמציאת הצעד הבא ואינו מחליף טיפול מקצועי",
+   "wrong": [
+    "הבוט מיועד רק לילדים והטיפול רק למבוגרים",
+    "הבוט מעניק טיפול מלא ללא צורך במטפל",
+    "אין הבדל ביניהם"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  }
+ ]
+}
