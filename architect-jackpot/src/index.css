@@ -238,11 +238,41 @@ button {
   z-index: 4;
 }
 .paytable {
-  left: 60px;
+  left: 44px;
+  width: 400px;
 }
 .roster {
-  right: 60px;
-  width: 400px;
+  right: 44px;
+  width: 340px;
+}
+.pull-hint {
+  position: absolute;
+  left: 1012px;
+  top: 92px;
+  width: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  color: var(--gold);
+  font-size: 30px;
+  font-weight: 900;
+  text-shadow: 0 0 12px rgba(255, 213, 74, 0.7);
+  animation: hint 1.2s ease-in-out infinite;
+}
+.pull-hint svg {
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes hint {
+  50% {
+    transform: translateY(14px);
+  }
 }
 .panel-title {
   margin: 0 0 18px;
@@ -304,7 +334,8 @@ button {
 }
 .roster li strong {
   display: block;
-  font-size: 28px;
+  white-space: nowrap;
+  font-size: 25px;
   font-weight: 800;
 }
 .roster li span {
@@ -353,7 +384,7 @@ button {
 /* ------------------------------------------------------------------ machine */
 .machine-wrap {
   position: absolute;
-  top: 148px;
+  top: 150px;
   left: 50%;
   width: 1100px;
   height: 920px;
@@ -362,14 +393,14 @@ button {
 }
 .machine {
   position: absolute;
-  left: 140px;
+  left: 110px;
   top: 0;
-  width: 820px;
+  width: 880px;
 }
 .crown {
   position: relative;
-  height: 196px;
-  border-radius: 410px 410px 0 0 / 196px 196px 0 0;
+  height: 170px;
+  border-radius: 440px 440px 0 0 / 170px 170px 0 0;
   background:
     radial-gradient(ellipse at 50% 120%, #123a7a 0%, #0a1a3c 60%, #050c20 100%);
   box-shadow: inset 0 0 0 10px #c98a00, inset 0 0 0 14px #ffe79a, inset 0 0 0 18px #8a5a00, inset 0 0 60px rgba(124, 247, 255, 0.35);
@@ -381,9 +412,9 @@ button {
 .marquee {
   position: absolute;
   left: 50%;
-  top: 54px;
-  width: 520px;
-  height: 104px;
+  top: 40px;
+  width: 500px;
+  height: 92px;
   transform: translateX(-50%);
   border-radius: 18px;
   background: linear-gradient(180deg, #1a0306, #3a0710 50%, #1a0306);
@@ -394,7 +425,7 @@ button {
 }
 .marquee-text {
   font-family: var(--font-display);
-  font-size: 84px;
+  font-size: 74px;
   line-height: 1;
   color: #ffd54a;
   letter-spacing: 6px;
@@ -426,7 +457,7 @@ button {
 }
 .crown-sub {
   position: absolute;
-  bottom: 12px;
+  bottom: 8px;
   width: 100%;
   text-align: center;
   font-family: var(--font-display);
@@ -438,7 +469,7 @@ button {
 
 .cabinet {
   position: relative;
-  height: 640px;
+  height: 650px;
   background:
     linear-gradient(90deg, #8a96a8 0, #e9eef5 14px, #6c7889 26px, transparent 27px, transparent calc(100% - 27px), #6c7889 calc(100% - 26px), #e9eef5 calc(100% - 14px), #8a96a8 100%),
     linear-gradient(180deg, #0f2556 0%, #091634 45%, #050b1f 100%);
@@ -446,7 +477,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 26px;
+  padding-top: 24px;
 }
 .side-bulbs {
   position: absolute;
@@ -556,7 +587,7 @@ button {
 }
 .reel-window {
   position: relative;
-  width: 210px;
+  width: 222px;
   overflow: hidden;
   border-radius: 12px;
   background: linear-gradient(180deg, #aab4c6 0%, #f4f7fc 22%, #ffffff 50%, #f4f7fc 78%, #aab4c6 100%);
@@ -628,8 +659,8 @@ button {
 }
 
 .ticker {
-  margin-top: 22px;
-  width: 660px;
+  margin-top: 18px;
+  width: 700px;
   height: 64px;
   border-radius: 12px;
   background: #0b0602;
@@ -668,8 +699,8 @@ button {
   gap: 36px;
 }
 .logo-plate {
-  width: 270px;
-  padding: 16px 24px;
+  width: 210px;
+  padding: 10px 20px;
   border-radius: 20px;
   background: linear-gradient(180deg, #ffffff, #dfe6ef);
   box-shadow: 0 0 0 5px #c98a00, 0 0 0 8px #ffe79a, 0 10px 20px rgba(0, 0, 0, 0.5);
@@ -726,7 +757,7 @@ button {
 }
 .machine-base {
   position: relative;
-  height: 64px;
+  height: 96px;
   margin: 0 -30px;
   border-radius: 0 0 30px 30px;
   background: linear-gradient(180deg, #e9eef5, #8a96a8 40%, #4a5568 100%);
@@ -745,7 +776,7 @@ button {
 /* lever */
 .lever {
   position: absolute;
-  left: 978px;
+  left: 1004px;
   top: 250px;
   width: 120px;
   height: 640px;

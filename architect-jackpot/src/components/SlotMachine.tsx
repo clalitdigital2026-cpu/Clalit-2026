@@ -24,7 +24,7 @@ export function SlotMachine() {
   const [targets, setTargets] = useState<SymbolId[]>(() => outcome?.reels ?? ['a0', 'puzzle', 'a1']);
   const [durations, setDurations] = useState([2, 2.7, 3.4]);
   const [stopped, setStopped] = useState(3);
-  const [ticker, setTicker] = useState('משכו בידית או לחצו על סובב!');
+  const [ticker, setTicker] = useState('משכו את הידית!');
   const lever = useRef<LeverHandle>(null);
   const finishTimer = useRef<number>();
 
@@ -86,7 +86,7 @@ export function SlotMachine() {
 
   useEffect(() => {
     if (phase === 'ready') {
-      setTicker('משכו בידית או לחצו על סובב!');
+      setTicker('משכו את הידית!');
     } else if (phase === 'jackpot') setTicker('JACKPOT! JACKPOT! JACKPOT!');
     else if (phase === 'puzzle-intro') setTicker('אזהרה: תקלה בארכיטקטורה');
     else if (phase === 'lose') setTicker('כמעט! ובינתיים, טיפ יוקרתי...');
@@ -164,27 +164,21 @@ export function SlotMachine() {
             </span>
           </div>
 
-          <div className="plate-row">
-            <div className="logo-plate">
-              <img src={ASSETS.logo} alt="כללית" draggable={false} />
-            </div>
-            <button
-              type="button"
-              className={`spin-btn ${canSpin ? 'is-ready' : ''}`}
-              onClick={pressSpin}
-              disabled={!canSpin}
-              aria-label="סובב את מכונת המזל"
-            >
-              <span>סובב</span>
-            </button>
-          </div>
           {demo && <div className="demo-badge">מצב הדגמה</div>}
         </div>
         <div className="machine-base">
-          <div className="coin-tray" />
+          <div className="logo-plate">
+            <img src={ASSETS.logo} alt="כללית" draggable={false} />
+          </div>
         </div>
       </div>
       <Lever ref={lever} disabled={!canSpin} onPull={startSpin} reduced={reduced} />
+      {canSpin && !attract && (
+        <div className="pull-hint" aria-hidden>
+          <span>משכו!</span>
+          <svg viewBox="0 0 24 24"><path d="M12 3v15M5 12l7 7 7-7" /></svg>
+        </div>
+      )}
     </div>
   );
 }
