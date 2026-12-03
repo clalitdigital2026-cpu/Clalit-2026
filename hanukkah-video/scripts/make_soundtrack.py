@@ -168,57 +168,220 @@ def riser(dur):
 
 
 # ------------------------------------------------------------------- music bed
-BPM = 96
+# Upbeat, uplifting electronic-pop groove: 120 BPM, D major, I–V–vi–IV,
+# four-on-the-floor kick with side-chain pumping, claps, off-beat hats,
+# plucked 16th arpeggios, pumping bass and a soaring hook in the lifts.
+BPM = 120
 BEAT = 60 / BPM
 BAR = 4 * BEAT
-# warm D-major progression (voicings in midi)
+S16 = BEAT / 4
+# (bass midi, chord voicing, chord tones for arps/hook)
 CHORDS = [
-    [50, 57, 62, 66, 69, 76],  # Dmaj9-ish
-    [47, 54, 59, 62, 66, 73],  # Bm9
-    [43, 55, 59, 62, 66, 71],  # Gmaj7
-    [45, 52, 57, 61, 64, 71],  # A6/9
+    (38, [62, 66, 69, 74]),  # D
+    (33, [61, 64, 69, 73]),  # A/C#-ish
+    (35, [62, 66, 71, 74]),  # Bm
+    (31, [62, 67, 71, 74]),  # G
+]
+# 4-bar hook, eighth notes (None = rest)
+HOOK = [
+    [78, None, 76, 78, None, 81, None, 78],
+    [76, None, 73, 76, None, 81, None, 76],
+    [74, None, 73, 74, None, 78, None, 81],
+    [79, 78, 76, None, 74, None, 76, None],
 ]
 blocks = T['blocks']
 finale = blocks[-1]
 fin0 = (finale['start'] + finale['lead']) / FPS
 push_t = fin0 + (finale['body'] - 58) / FPS
 intro_drums = 74 / FPS
+# An external, properly licensed music bed (public/audio/music_bed.mp3) replaces the
+# procedural one if present; the synced SFX are still synthesised on top.
+BED = os.path.join(ROOT, 'public', 'audio', 'music_bed.mp3')
+USE_BED = os.path.exists(BED) and os.environ.get('PROCEDURAL') != '1'
+gentle = [(b['start'] / FPS, (b['start'] + b['lead'] + b['body']) / FPS) for b in blocks if b.get('gentle')]
+# story 7 is gentle in the data; timeline.json may not carry the flag, so fall back to its block
+if not gentle:
+    st = [b for b in blocks if b['kind'] == 'story']
+    b7 = st[6]
+    gentle = [(b7['start'] / FPS, (b7['start'] + b7['lead'] + b7['body']) / FPS)]
+g0, g1 = gentle[0]
+# bars that start a "lift" (hook + extra energy)
+lift_ranges = [(52.8, g0), (123.2, 169.6), (fin0, push_t)]
 
-n_bars = int(np.ceil(DUR / BAR))
+
+def level(t):
+    """0 ambient · 1 light · 2 full groove · 3 lift"""
+    if t >= push_t or t < intro_drums:
+        return 0
+    if t < 7.4:
+        return 1
+    if g0 + 0.5 <= t < g1 - 2 * BAR:
+        return 1
+    if any(a <= t < b for a, b in lift_ranges):
+        return 3
+    return 2
+
+
+# music buses (pumped by the kick)
+ML = np.zeros(N)
+MR = np.zeros(N)
+
+
+def addm(sig, t0, pan=0.0, gain=1.0):
+    i0 = int(t0 * SR)
+    if i0 >= N:
+        return
+    s = sig[: N - i0]
+    ML[i0 : i0 + len(s)] += s * np.cos((pan + 1) * np.pi / 4) * gain
+    MR[i0 : i0 + len(s)] += s * np.sin((pan + 1) * np.pi / 4) * gain
+
+
+def pluck(freq, dur=0.32, bright=1.0):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    s = np.zeros(n)
+    for det in (-0.07, 0.07):
+        f = freq * 2 ** (det / 12)
+        for h in range(1, 11):
+            if f * h > 16000:
+                break
+            s += np.sin(2 * np.pi * f * h * t) / h * np.exp(-t * (9 + h * 5 / bright))
+    return s * np.minimum(1, t / 0.002) * 0.09
+
+
+def saw_pad(freq, dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    s = np.zeros(n)
+    for det in (-0.15, -0.05, 0.06, 0.16):
+        f = freq * 2 ** (det / 12)
+        ph = rng.uniform(0, 6.28)
+        for h in range(1, 9):
+            s += np.sin(2 * np.pi * f * h * t + ph * h) / (h ** 1.3)
+    return s * env_adsr(n, 0.25, 0.4, 0.8, 0.5) * 0.028
+
+
+def bass_note(freq, dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    s = np.sin(2 * np.pi * freq * t) + 0.35 * np.sin(4 * np.pi * freq * t) + 0.12 * np.sin(6 * np.pi * freq * t)
+    return s * env_adsr(n, 0.004, 0.08, 0.75, 0.04) * 0.22
+
+
+def lead(freq, dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / 0.15)
+    ph = 2 * np.pi * freq * np.cumsum(vib) / SR
+    s = sum(np.sin(h * ph) / h ** 1.1 for h in range(1, 7))
+    return s * env_adsr(n, 0.01, 0.12, 0.6, 0.12) * 0.07
+
+
+def hp_noise(dur, dec, cut):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    x = rng.standard_normal(n)
+    x = x - onepole_lp(x, cut)
+    return x * np.exp(-t * dec)
+
+
+# one-shots rendered once and re-used
+K_PUNCH = kick() * 1.25
+n = int(0.03 * SR)
+K_PUNCH[:n] += rng.standard_normal(n) * np.exp(-np.arange(n) / SR * 160) * 0.12
+_c = sum(np.roll(rng.standard_normal(int(0.3 * SR)), int(k * 0.011 * SR)) * (0.7 ** k) for k in range(3))
+_c = onepole_lp(_c, 4200) - onepole_lp(_c, 1100)
+CLAP = _c * np.exp(-np.arange(len(_c)) / SR * 16) * 0.32
+HAT_C = hp_noise(0.06, 70, 7000) * 0.11
+HAT_O = hp_noise(0.24, 13, 6500) * 0.09
+SHK = shaker() * 1.1
+CRASH = hp_noise(2.8, 1.6, 4500) * 0.16
+
+n_bars = 0 if USE_BED else int(np.ceil(DUR / BAR))
 for b in range(n_bars):
     t0 = b * BAR
-    ch = CHORDS[(b // 2) % 4]
-    if b % 2 == 0:
-        for k, m in enumerate(ch[1:]):
-            add(pad_note(midi(m), 2 * BAR + 1.0), t0, pan=-0.6 + k * 0.3, gain=1.0)
-        add(sub(midi(ch[0] - 12 if ch[0] > 45 else ch[0]), 2 * BAR), t0, gain=1.0)
-    # arpeggio (piano), sparse in the opening and the very end
-    pattern = [0, 2, 3, 4, 3, 2, 4, 5]
-    for s in range(8):
-        tt = t0 + s * BEAT / 2
-        if tt < 1.5 or tt > DUR - 2.0:
+    bass, ch = CHORDS[b % 4]
+    lv = level(t0 + 0.01)
+    lv_next = level(t0 + BAR + 0.01)
+    # pads (always), brighter in lifts
+    for k, m in enumerate(ch):
+        addm(saw_pad(midi(m), BAR + 0.35), t0, pan=-0.45 + k * 0.3, gain=0.85 if lv < 3 else 1.1)
+    if lv == 0:
+        addm(pad_note(midi(ch[0] - 12), BAR + 1.0), t0, gain=0.8)
+    # piano chord stabs on the off-beats of the groove
+    if lv >= 2:
+        for st in (1.5, 3.5) if lv == 2 else (0.5, 1.5, 2.5, 3.5):
+            for m in ch:
+                add(piano(midi(m + 12), 0.7), t0 + st * BEAT, pan=0.25, gain=0.28)
+    # bass: driving eighths with octave jumps (sub in ambient)
+    if lv >= 2:
+        for e in range(8):
+            m = bass + (12 if e % 2 else 0) + 12
+            addm(bass_note(midi(m), BEAT / 2 * 0.9), t0 + e * BEAT / 2, gain=1.0 if e % 2 == 0 else 0.75)
+    elif lv == 1:
+        addm(bass_note(midi(bass + 12), BAR * 0.95), t0, gain=0.7)
+    else:
+        addm(sub(midi(bass + 12), BAR), t0, gain=0.8)
+    # plucked 16th arpeggio
+    arp = [0, 1, 2, 3, 2, 1, 2, 3, 0, 2, 3, 1, 3, 2, 1, 2]
+    for k in range(16):
+        tt = t0 + k * S16
+        if tt < 0.6 or tt > DUR - 1.2:
             continue
-        m = ch[1:][pattern[s] % 5] + 12
-        vel = 0.75 if s % 2 == 0 else 0.5
+        if lv == 0 and k % 2:
+            continue
+        m = ch[arp[k]] + (12 if k >= 8 and lv >= 2 else 0) + 12
+        acc = 1.0 if k % 4 == 0 else 0.6
+        g = (0.55 if lv == 0 else 0.8 if lv == 1 else 1.0) * acc
         if tt > push_t:
-            vel *= 0.4
-        add(piano(midi(m), 1.4), tt, pan=0.35 if s % 2 else -0.35, gain=vel)
+            g *= max(0, 1 - (tt - push_t) / 2.2)
+        addm(pluck(midi(m), 0.3, 1.6 if lv >= 3 else 1.0), tt, pan=0.45 if k % 2 else -0.45, gain=g)
+    # soaring hook in the lifts
+    if lv == 3:
+        for e, m in enumerate(HOOK[b % 4]):
+            if m is None:
+                continue
+            tt = t0 + e * BEAT / 2
+            nxt = next((j for j in range(e + 1, 8) if HOOK[b % 4][j] is not None), 8)
+            dur = (nxt - e) * BEAT / 2 * 0.95
+            add(lead(midi(m), dur), tt, pan=-0.1, gain=1.0)
+            add(bell(midi(m + 12), 1.2, 0.7), tt, pan=0.3, gain=0.35)
     # drums
     for beat in range(4):
         tt = t0 + beat * BEAT
-        if tt < intro_drums or tt > push_t:
-            continue
-        if beat in (0, 2):
-            add(kick(), tt, gain=0.9)
-        if beat in (1, 3):
-            add(snap(), tt, pan=0.1, gain=0.55)
-        for e in range(2):
-            add(shaker(), tt + e * BEAT / 2, pan=0.5, gain=0.7 if e else 0.45)
+        if lv >= 2 or (lv == 1 and t0 < 7.4):
+            # in the intro build the kick comes in on every beat, getting louder
+            g = 1.0 if lv >= 2 else 0.45 + 0.5 * (tt - intro_drums) / (7.4 - intro_drums)
+            add(K_PUNCH, tt, gain=g)
+        if lv >= 2 and beat in (1, 3):
+            add(CLAP, tt, pan=0.05, gain=1.0)
+        if lv >= 1:
+            add(HAT_O if lv >= 2 else HAT_C, tt + BEAT / 2, pan=0.35, gain=0.9)
+            for q in range(4):
+                add(SHK, tt + q * S16, pan=0.55, gain=(0.75 if q % 2 else 0.4) * (1 if lv >= 2 else 0.6))
+        if lv == 3:
+            add(HAT_C, tt + S16 * 3, pan=-0.35, gain=0.7)
+    # transitions between levels: crash on the way up, snare-roll style clap build before
+    if lv_next > lv and lv_next >= 2:
+        add(CRASH, t0 + BAR, gain=1.0)
+        for k in range(8):
+            add(CLAP, t0 + BAR / 2 + k * S16 * 2 if k < 4 else t0 + BAR * 0.75 + (k - 4) * S16, gain=0.25 + 0.08 * k)
+        add(riser(BAR * 0.9), t0 + BAR * 0.1, gain=0.5)
+
+# side-chain pump on the music bus wherever the kick plays
+tt_axis = np.arange(N) / SR
+ph = (tt_axis % BEAT) / BEAT
+pump = 1 - 0.55 * np.exp(-ph * 7)
+lv_axis = np.array([level(x) for x in np.arange(0, DUR + BAR, BEAT)])
+kick_on = lv_axis[(tt_axis // BEAT).astype(int)] >= 2
+pump = np.where(kick_on, pump, 1.0)
+L += ML * pump
+R += MR * pump
 
 # ---------------------------------------------------------------- synced SFX
 add(sparkle(1), 0.15, gain=0.9)
 add(riser(74 / FPS - 0.2), 0.2, gain=0.5)
-for k, m in enumerate([74, 78, 81, 86]):
+for k, m in enumerate([] if USE_BED else [74, 78, 81, 86]):
     add(bell(midi(m), 3.0), 74 / FPS + k * 0.06, pan=-0.3 + k * 0.2, gain=0.7)
 
 for i, blk in enumerate(blocks):
@@ -229,18 +392,22 @@ for i, blk in enumerate(blocks):
     if blk['kind'] == 'story':
         arrive = s + lead + 24 / FPS
         add(sparkle(100 + i), arrive - 0.05, pan=(-0.4 if i % 2 else 0.4), gain=1.0)
-        add(bell(midi([74, 76, 78, 81][i % 4]), 2.5), arrive, gain=0.55)
+        if not USE_BED:
+            add(bell(midi([74, 76, 78, 81][i % 4]), 2.5), arrive, gain=0.55)
         # gather shimmer before the end
         add(riser(26 / FPS), s + lead + body - 26 / FPS, gain=0.35)
     if tail > 0:
         add(whoosh(max(0.5, tail + 0.25)), s + lead + body - 0.1, pan=(0.5 if i % 2 else -0.5), gain=0.9)
 
 # finale: plucks on the value words, chimes as each candle is lit, a swell on the greeting
-for k in range(6):
+for k in range(0 if USE_BED else 6):
     add(bell(midi([69, 71, 74, 76, 78, 81][k]), 2.0, 0.8), fin0 + (44 + k * 34) / FPS, gain=0.6)
-for k in range(9):
+for k in range(0 if USE_BED else 9):
     add(bell(midi([74, 76, 78, 81, 83, 86, 88, 90, 93][k]), 2.6), fin0 + (312 + k * 5) / FPS, pan=0.8 - k * 0.2, gain=0.55)
-for m in (62, 66, 69, 74, 78):
+if USE_BED:
+    for k in range(9):
+        add(sparkle(300 + k, 1.2), fin0 + (312 + k * 5) / FPS, pan=0.8 - k * 0.2, gain=0.35)
+for m in (() if USE_BED else (62, 66, 69, 74, 78)):
     add(pad_note(midi(m), 4.5), fin0 + 440 / FPS, gain=1.6)
 add(riser(42 / FPS), push_t, gain=0.6)
 
@@ -262,8 +429,17 @@ mix = mix / dry_peak + wet * 0.28
 fade_in = np.minimum(1, np.arange(N) / (1.2 * SR))
 fade_out = np.minimum(1, (N - np.arange(N)) / (1.0 * SR))
 mix *= fade_in * fade_out
-mix = np.tanh(mix * 0.9)
-mix /= np.max(np.abs(mix)) + 1e-9
+if USE_BED:
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', BED, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], check=True, capture_output=True).stdout
+    bed = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).T.astype(np.float64)
+    bed = bed[:, :N] if bed.shape[1] >= N else np.pad(bed, ((0, 0), (0, N - bed.shape[1])))
+    bed /= np.max(np.abs(bed)) + 1e-9
+    bfade = np.minimum(1, np.arange(N) / (0.4 * SR)) * np.minimum(1, (N - np.arange(N)) / (2.5 * SR))
+    mix = bed * bfade + mix * 0.32
+    mix /= np.max(np.abs(mix)) + 1e-9
+else:
+    mix = np.tanh(mix * 0.9)
+    mix /= np.max(np.abs(mix)) + 1e-9
 mix *= 10 ** (-1.5 / 20)
 
 out_wav = os.path.join(ROOT, 'public', 'audio', '_soundtrack.wav')
