@@ -1,0 +1,156 @@
+{
+ "total": 6072,
+ "fps": 30,
+ "blocks": [
+  {
+   "kind": "intro",
+   "start": 0,
+   "lead": 0,
+   "body": 225,
+   "tail": 20,
+   "transitionOut": "burst"
+  },
+  {
+   "kind": "story",
+   "id": 1,
+   "start": 225,
+   "lead": 20,
+   "body": 270,
+   "tail": 30,
+   "transitionOut": "morph-spark"
+  },
+  {
+   "kind": "story",
+   "id": 2,
+   "start": 515,
+   "lead": 30,
+   "body": 352,
+   "tail": 26,
+   "transitionOut": "spot-drop"
+  },
+  {
+   "kind": "story",
+   "id": 3,
+   "start": 897,
+   "lead": 26,
+   "body": 320,
+   "tail": 32,
+   "transitionOut": "dreidel"
+  },
+  {
+   "kind": "story",
+   "id": 4,
+   "start": 1243,
+   "lead": 32,
+   "body": 309,
+   "tail": 24,
+   "transitionOut": "light-wave"
+  },
+  {
+   "kind": "story",
+   "id": 5,
+   "start": 1584,
+   "lead": 24,
+   "body": 405,
+   "tail": 32,
+   "transitionOut": "tunnel"
+  },
+  {
+   "kind": "story",
+   "id": 6,
+   "start": 2013,
+   "lead": 32,
+   "body": 387,
+   "tail": 22,
+   "transitionOut": "zoom-through"
+  },
+  {
+   "kind": "story",
+   "id": 7,
+   "start": 2432,
+   "lead": 22,
+   "body": 288,
+   "tail": 18,
+   "transitionOut": "whip"
+  },
+  {
+   "kind": "story",
+   "id": 8,
+   "start": 2742,
+   "lead": 18,
+   "body": 278,
+   "tail": 26,
+   "transitionOut": "cube"
+  },
+  {
+   "kind": "story",
+   "id": 9,
+   "start": 3038,
+   "lead": 26,
+   "body": 314,
+   "tail": 36,
+   "transitionOut": "word"
+  },
+  {
+   "kind": "story",
+   "id": 10,
+   "start": 3378,
+   "lead": 36,
+   "body": 283,
+   "tail": 26,
+   "transitionOut": "spot-drop"
+  },
+  {
+   "kind": "story",
+   "id": 11,
+   "start": 3697,
+   "lead": 26,
+   "body": 346,
+   "tail": 20,
+   "transitionOut": "burst"
+  },
+  {
+   "kind": "story",
+   "id": 12,
+   "start": 4069,
+   "lead": 20,
+   "body": 321,
+   "tail": 32,
+   "transitionOut": "dreidel"
+  },
+  {
+   "kind": "story",
+   "id": 13,
+   "start": 4410,
+   "lead": 32,
+   "body": 352,
+   "tail": 24,
+   "transitionOut": "light-wave"
+  },
+  {
+   "kind": "story",
+   "id": 14,
+   "start": 4794,
+   "lead": 24,
+   "body": 270,
+   "tail": 22,
+   "transitionOut": "zoom-through"
+  },
+  {
+   "kind": "story",
+   "id": 15,
+   "start": 5088,
+   "lead": 22,
+   "body": 315,
+   "tail": 32,
+   "transitionOut": "tunnel"
+  },
+  {
+   "kind": "finale",
+   "start": 5425,
+   "lead": 32,
+   "body": 615,
+   "tail": 0
+  }
+ ]
+}
