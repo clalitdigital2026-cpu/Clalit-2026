@@ -1,0 +1,489 @@
+{
+ "id": "2026-12-03-site",
+ "description": "32 website questions supplied by the team (levels 1-2→easy, 3→medium, 4-5→hard); replaces all previous website questions",
+ "deleteQuestionsInCategories": [
+  "site"
+ ],
+ "questions": [
+  {
+   "id": "site-01",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "בין אילו שני עולמות מרכזיים ניתן לעבור באתר החדש?",
+   "correct": "כללית ומושלם",
+   "wrong": [
+    "כללית ומשרד הבריאות",
+    "כללית וביטוח לאומי",
+    "העולם הזה והעולם הבא"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-02",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "איזה תחום חדש הוקם באתר כללית?",
+   "correct": "אגף מכרזים",
+   "wrong": [
+    "אגף נדל״ן",
+    "אגף תיירות",
+    "אגף חיפוש חניה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-03",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "איזו טכנולוגיה משולבת במנוע החיפוש החדש?",
+   "correct": "בינה מלאכותית (AI)",
+   "wrong": [
+    "מציאות מדומה (VR)",
+    "בלוקצ׳יין",
+    "כדור בדולח"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-04",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "איזה מידע ניתן למצוא בדף רופא באתר החדש?",
+   "correct": "התמחות, מרפאות וקביעת תור",
+   "wrong": [
+    "תוצאות הבגרות של הרופא",
+    "תיקי המטופלים של הרופא",
+    "רשימת הקניות של הרופא"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-05",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "איזה מידע מוצג בדפי המרפאות באתר החדש?",
+   "correct": "שעות פעילות, צוות ושירותים",
+   "wrong": [
+    "נתוני השכר של הצוות",
+    "תיקי המטופלים במרפאה",
+    "תפריט ארוחת הצהריים של הצוות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-06",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "מהו השיפור המרכזי בחוויית המשתמש באתר החדש?",
+   "correct": "מסע משתמש אחוד ורציף",
+   "wrong": [
+    "פיצול השירותים לאתרים נוספים",
+    "הצגת מידע ללא שירותים",
+    "יותר סיסמאות, יותר אקשן"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-07",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "כמה רמות ניווט קיימות בתפריט הראשי?",
+   "correct": "3 רמות",
+   "wrong": [
+    "2 רמות",
+    "4 רמות",
+    "7 רמות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-08",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "באילו שפות האתר תומך בשלב הנוכחי?",
+   "correct": "עברית וערבית",
+   "wrong": [
+    "עברית ואנגלית",
+    "עברית ורוסית",
+    "עברית ויידיש"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-09",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "איזה עולם באתר החדש מרכז גם את שירותי מושלם?",
+   "correct": "מה מגיע לי",
+   "wrong": [
+    "ספר השירות",
+    "עולם המכרזים",
+    "מה בא לי"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-10",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "אילו מסלולי זכאות מוצגים בעולם ״מה מגיע לי״?",
+   "correct": "סל בסיסי, זהב ופלטינום",
+   "wrong": [
+    "בסיסי, כסף וזהב",
+    "זהב, יהלום ופלטינום",
+    "רגיל, פרימיום ו-VIP"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-11",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "מה ניתן להשוות בעולם ״מה מגיע לי״?",
+   "correct": "זכאויות, החזרים והטבות",
+   "wrong": [
+    "דירוגים אישיים של רופאים",
+    "מחירי ביטוח בין קופות",
+    "זמני המתנה בבתי החולים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-12",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "אילו מחשבונים קיימים באתר החדש?",
+   "correct": "BMI, התפתחות ומושלם",
+   "wrong": [
+    "BMI, קלוריות ומשכנתה",
+    "דופק, שינה וצעדים",
+    "ימי חופש, פנסיה וקפה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-13",
+   "categoryId": "site",
+   "difficulty": "easy",
+   "text": "מהו השינוי המרכזי בעולם מושלם באתר החדש?",
+   "correct": "שילובו במסע המשתמש האחוד",
+   "wrong": [
+    "העברתו לאתר נפרד",
+    "הצגתו רק למשתמשים מזוהים",
+    "שינוי שמו למושלם פלוס פלוס"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-14",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "מהו היתרון המרכזי של הקמת האתר הכשר כאתר מראה?",
+   "correct": "ניהול תוכן אחד עם התאמות",
+   "wrong": [
+    "ניהול עצמאי של כל התכנים",
+    "ביטול הצורך בעדכון תכנים",
+    "תרגום אוטומטי של האתר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-15",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "אילו נותני שירות של מושלם ניתן לחפש באתר?",
+   "correct": "מנתחים וספקי מושלם",
+   "wrong": [
+    "סוכני ביטוח פרטיים",
+    "ספקי ציוד משרדי",
+    "טכנאי מחשבים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-16",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "אילו סוגי מכרזים נתמכים באתר החדש?",
+   "correct": "מכרזים, קול קורא, ספק יחיד ופטורים",
+   "wrong": [
+    "מכרזים פומביים בלבד",
+    "מכרזים בינלאומיים בלבד",
+    "מכרזים והגרלות לעובדים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-17",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "מהו ״השילוש הקדוש״ של פרויקט האתר החדש?",
+   "correct": "תוכן, זכאויות ונותני שירות",
+   "wrong": [
+    "עיצוב, פיתוח ובדיקות",
+    "דיגיטל, דאטה וסייבר",
+    "קפה, ישיבות ומצגות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-18",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "מה מאפשר רכיב Step By Step בדף מוצר?",
+   "correct": "הצגת תהליכים בשלבים",
+   "wrong": [
+    "השוואת מסלולי ביטוח",
+    "מעקב אחר פעילות גופנית",
+    "ספירת צעדים במסדרונות החטיבה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-19",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "מה היתרון בחיבור עולמות כללית ומושלם?",
+   "correct": "מעבר ממידע לפעולה במקום אחד",
+   "wrong": [
+    "הפרדה בין מידע רפואי לזכאויות",
+    "יצירת מסלולי גלישה נפרדים",
+    "ביטול הצורך בנותני שירות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-20",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "מדוע דף הבית החדש דורש עבודת תוכן רבה?",
+   "correct": "מבנה חדש ושונה לחלוטין",
+   "wrong": [
+    "החלפת צבעי המותג",
+    "תרגום כל התכנים לאנגלית",
+    "כי אף אחד לא שמר את הקובץ"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-21",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "מהו הערך המוסף של דף מאמר באתר החדש?",
+   "correct": "חיבור בין מידע רפואי לפעולה",
+   "wrong": [
+    "הצגת מאמרים ארוכים יותר",
+    "הפרדת מאמרים משירותים",
+    "אפשרות להגיב בלייקים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-22",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "מה מאפשרת מקפצת ההחזרים של מושלם?",
+   "correct": "חיבור זכאויות להחזרים כספיים",
+   "wrong": [
+    "הגדלה אוטומטית של ההחזר",
+    "ביטול ההשתתפות העצמית",
+    "קבלת החזר על קפה בעבודה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-23",
+   "categoryId": "site",
+   "difficulty": "medium",
+   "text": "איזה שינוי תפיסתי מבטא פרויקט האתר החדש?",
+   "correct": "מאתר מידע לפלטפורמת שירות",
+   "wrong": [
+    "מאתר שירות לאתר תוכן",
+    "מאתר אחוד לאתרים נפרדים",
+    "מאתר אינטרנט לרשת חברתית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-24",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "מהי מערכת ניהול התוכן של אתר כללית החדש?",
+   "correct": "Umbraco",
+   "wrong": [
+    "SharePoint",
+    "WordPress",
+    "Drupal"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-25",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "מהו מנגנון Mirror באתר החדש?",
+   "correct": "ניהול דפים מקבילים בשפות שונות",
+   "wrong": [
+    "גיבוי אוטומטי של השרתים",
+    "שכפול תוצאות חיפוש",
+    "תצוגה מקדימה במכשירים ניידים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-26",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "אילו חברות היו שותפות לפיתוח האתר ומנוע החיפוש?",
+   "correct": "אמן ו-KPMG",
+   "wrong": [
+    "מטריקס ו-Deloitte",
+    "מלם תים ו-EY",
+    "נס ו-PwC"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-27",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "מה מזהה מנוע החיפוש מעבר למילות החיפוש עצמן?",
+   "correct": "כוונת המשתמש (Intent)",
+   "wrong": [
+    "המצב הרפואי של המשתמש",
+    "מיקום השרת הקרוב ביותר",
+    "רמת הסבלנות של המשתמש"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-28",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "אילו עולמות משולבים בתוצאות החיפוש?",
+   "correct": "תוכן, נותני שירות, תרופות וזכאויות",
+   "wrong": [
+    "תוכן, חדשות, מכרזים ודרושים",
+    "רופאים, מרפאות ומאמרים בלבד",
+    "תרופות, פורומים ורשתות חברתיות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-29",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "מה היתרון של מנגנון הטפסים המובנה ב-Umbraco?",
+   "correct": "הקמת טפסים עם פחות פיתוח",
+   "wrong": [
+    "המרת כל הטפסים ל-PDF",
+    "ביטול הצורך בממשקים ארגוניים",
+    "מילוי אוטומטי של כל הטפסים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-30",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "אילו יכולות קידום ונראות נתמכות באתר החדש?",
+   "correct": "SEO ו-GEO",
+   "wrong": [
+    "SEO ו-CRM",
+    "GEO ו-ERP",
+    "SEM ו-CPC"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-31",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "מדוע חלק מהפיצ׳רים באתר עדיין אינם מלאים?",
+   "correct": "Mock Data והשלמות אינטגרציה",
+   "wrong": [
+    "מגבלת רישיונות של Umbraco",
+    "היעדר תמיכה בריבוי שפות",
+    "מגבלת אחסון במערכת"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "site-32",
+   "categoryId": "site",
+   "difficulty": "hard",
+   "text": "מה מאפשר מנגנון Mirror מעבר לניהול דפים בשפות שונות?",
+   "correct": "יצירת מופע ייחודי לכל שפה",
+   "wrong": [
+    "תרגום ללא בקרת תוכן",
+    "איחוד כל השפות לדף אחד",
+    "בחירת שפה לפי כתובת השרת"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  }
+ ]
+}
