@@ -98,7 +98,14 @@
         {
           "id": "s2_5",
           "text": "כי בלי יסודות חזקים, גם המודלים המתקדמים ביותר לא יוכלו לממש את מלוא הפוטנציאל שלהם.",
-          "pauseAfter": 0.6
+          "pauseAfter": 0.3
+        },
+        {
+          "id": "s2_6",
+          "text": "אז מאיפה מתחילים? מהתשתית.",
+          "pauseAfter": 0.5,
+          "take": "line",
+          "_note": "bridge line added by the brief author; separate ElevenLabs take (lines/s2_6.mp3)"
         }
       ],
       "onScreen": {

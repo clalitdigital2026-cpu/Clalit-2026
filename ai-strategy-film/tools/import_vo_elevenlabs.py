@@ -72,10 +72,16 @@ manifest = {}
 for sc in cfg["scenes"]:
     x = decode(SRC / f'{sc["id"]}.mp3')
     cuts = [0] + [quietest(x, e - 0.03, s + 0.03) for e, s in splits["scenes"][sc["id"]]] + [len(x)]
-    assert len(cuts) - 1 == len(sc["vo"]), f'{sc["id"]}: {len(cuts) - 1} pieces for {len(sc["vo"])} lines'
-    for i, line in enumerate(sc["vo"]):
-        y, off = trim(x[cuts[i]:cuts[i + 1]])
-        take_start = (cuts[i] + off) / SR  # where this line starts inside the scene take
+    in_take = [l for l in sc["vo"] if l.get("take") != "line"]
+    assert len(cuts) - 1 == len(in_take), f'{sc["id"]}: {len(cuts) - 1} pieces for {len(in_take)} lines'
+    for line in sc["vo"]:
+        if line.get("take") == "line":  # a line recorded as its own take: lines/<id>.mp3
+            y, off = trim(decode(SRC / "lines" / f'{line["id"]}.mp3'))
+            take_start = 0.0
+        else:
+            i = in_take.index(line)
+            y, off = trim(x[cuts[i]:cuts[i + 1]])
+            take_start = (cuts[i] + off) / SR  # where this line starts inside the scene take
         wav = VO / f'{line["id"]}.wav'
         sf.write(wav, y, SR, subtype="PCM_24")
         old_mp3 = VO / f'{line["id"]}.mp3'
