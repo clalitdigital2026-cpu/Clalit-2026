@@ -1,0 +1,30 @@
+{
+  "name": "clalit-ai-strategy-film",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clalit IS&Digital division - AI strategy film 2026 (Remotion + Grok + code motion graphics)",
+  "scripts": {
+    "vo": "python3 tools/gen_vo.py",
+    "grok": "python3 tools/gen_grok.py",
+    "prompts-doc": "python3 tools/make_prompts_doc.py",
+    "qa-stills": "node tools/stills.mjs",
+    "timeline": "python3 tools/build_timeline.py",
+    "audio": "python3 tools/make_audio.py",
+    "studio": "remotion studio src/index.ts --browser-executable=/opt/pw-browsers/chromium",
+    "render": "remotion render src/index.ts ClalitAIFilm out/clalit_ai_strategy_2026.mp4 --codec=h264 --crf=16 --audio-bitrate=320k --concurrency=4",
+    "still": "remotion still src/index.ts ClalitAIFilm out/still.png"
+  },
+  "dependencies": {
+    "@fontsource/heebo": "^5.3.0",
+    "@remotion/bundler": "^4.0.548",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/renderer": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}
