@@ -6,10 +6,11 @@
     "width": 1920,
     "height": 1080,
     "voice": {
-      "provider": "xAI Grok TTS",
-      "voice_id": "helios",
+      "provider": "ElevenLabs eleven_v4",
+      "voice_id": "ZiofZHcEBTn5sRySe5h8",
+      "voice_name": "Nimrod - Warm and Confident (Israeli Hebrew)",
       "language": "he",
-      "tempo": 1.0
+      "import": "tools/import_vo_elevenlabs.py"
     },
     "endCardSeconds": 3.5
   },
@@ -354,7 +355,7 @@
           "id": "s7_2",
           "text": "המטרה שלנו היא רפואה טובה יותר, מנבאת יותר, ומותאמת אישית.",
           "pauseAfter": 0.3,
-          "say": "המטרה שלנו היא רפואה טובה יותר, מְנַבֵּאת יותר, ומותאמת אישית."
+          "say": "המטרה שלנו היא רפואה טובה יותר, מְנַבֵּאֶת יותר, ומותאמת אישית."
         },
         {
           "id": "s7_3",

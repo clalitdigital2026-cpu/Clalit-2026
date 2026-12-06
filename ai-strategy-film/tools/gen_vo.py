@@ -17,6 +17,9 @@ VO.mkdir(parents=True, exist_ok=True)
 KEY = os.environ.get("XAI_API_KEY", "proxy-injected")
 cfg = json.loads((ROOT / "content.json").read_text())
 voice = cfg["meta"]["voice"]
+if "ElevenLabs" in voice.get("provider", ""):
+    sys.exit("The narration is ElevenLabs (Nimrod). Re-generate takes in ElevenLabs and run tools/import_vo_elevenlabs.py; "
+             "this xAI script would overwrite them. Set meta.voice back to xAI to use it.")
 
 
 def tts(text, out_mp3):
