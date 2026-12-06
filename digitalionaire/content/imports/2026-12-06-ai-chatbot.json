@@ -1,0 +1,609 @@
+{
+ "id": "2026-12-06-ai-chatbot",
+ "description": "40 chatbot questions supplied by the team (levels 1-2→easy, 3→medium, 4-5→hard); replaces all previous AI-bot questions",
+ "deleteQuestionsInCategories": [
+  "ai"
+ ],
+ "questions": [
+  {
+   "id": "ai-01",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "קמתם בבוקר חולים וצריכים אישור מחלה. מה הדרך המהירה לקבל אותו?",
+   "correct": "לבקש אישור מהצ׳אטבוט",
+   "wrong": [
+    "להגיע למרפאה",
+    "להתקשר למוקד",
+    "לבקש פתק מאמא"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-02",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "איך הצ׳אטבוט מסייע למי שלא מוצא שירות באפליקציה?",
+   "correct": "מנווט ישירות למסך המתאים",
+   "wrong": [
+    "שולח מדריך למשתמש",
+    "שולח מפה ומצפן",
+    "מאחל בהצלחה בחיפושים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-03",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "איך צריך לנסח בקשה לצ׳אטבוט?",
+   "correct": "בשפה טבעית וחופשית",
+   "wrong": [
+    "באמצעות קודים מספריים",
+    "באמצעות פקודות תכנות",
+    "בחרוזים בלבד"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-04",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "מה יעשה הבוט אם נשאל איפה רואים תוצאות בדיקות מעבדה?",
+   "correct": "ינווט למסך תוצאות הבדיקות",
+   "wrong": [
+    "יפנה למעבדה הקרובה",
+    "ישלח בקשה לרופא",
+    "יבקש לבצע בדיקה נוספת"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-05",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "איך מפעילים את יכולת הדיבור בצ׳אטבוט?",
+   "correct": "לוחצים על אייקון המיקרופון",
+   "wrong": [
+    "מנערים את הטלפון",
+    "מחברים מיקרופון קריוקי",
+    "אומרים הוקוס פוקוס"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-06",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "מהו היתרון המרכזי של הצ׳אטבוט על פני חיפוש בתפריטים?",
+   "correct": "הגעה מהירה לשירות המבוקש",
+   "wrong": [
+    "עיצוב צבעוני יותר",
+    "חיסכון בסוללה",
+    "חלוקת מתנות בסוף השיחה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-07",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "איך ניתן להשתמש בצ׳אטבוט כשמתקשים להקליד?",
+   "correct": "לדבר אליו בקול",
+   "wrong": [
+    "לשלוח צילום מסך",
+    "להשתמש במקלדת חיצונית",
+    "לבקש מהתינוק להקליד"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-08",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "האם צריך לדבר לצ׳אטבוט בצורה רובוטית?",
+   "correct": "לא, מדברים באופן טבעי",
+   "wrong": [
+    "כן, במילים בודדות",
+    "כן, לפי תבנית קבועה",
+    "כן, אחרת הוא נעלב"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-09",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "איזה מסמך ניתן להפיק באמצעות הצ׳אטבוט?",
+   "correct": "אישור מצב בריאות",
+   "wrong": [
+    "רישיון נהיגה",
+    "תעודת זהות",
+    "אישור יציאה לחופשה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-10",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "כמה שפות נתמכות בצ׳אטבוט של כללית?",
+   "correct": "5 שפות",
+   "wrong": [
+    "3 שפות",
+    "7 שפות",
+    "12 שפות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-11",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "איזו שפה אינה נתמכת כרגע בצ׳אטבוט?",
+   "correct": "יפנית",
+   "wrong": [
+    "צרפתית",
+    "רוסית",
+    "ערבית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-12",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "באילו שפות ניתן להפיק סיכום מידע רפואי?",
+   "correct": "עברית ואנגלית",
+   "wrong": [
+    "עברית וערבית",
+    "עברית ורוסית",
+    "בכל חמש השפות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-13",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "מה יעשה הצ׳אטבוט כשמטופל יבקש אישור מחלה בצרפתית?",
+   "correct": "יבין ויענה בצרפתית",
+   "wrong": [
+    "יבקש לעבור לעברית",
+    "יעביר לנציג אנושי",
+    "ישלח מתכון לקרואסון"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-14",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "איך מטופל דובר רוסית יכול להשתמש בצ׳אטבוט?",
+   "correct": "לכתוב או לדבר ברוסית",
+   "wrong": [
+    "להוריד אפליקציה נפרדת",
+    "לתרגם כל משפט לעברית",
+    "לחכות שהנכד יבוא לבקר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-15",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "איך עוברים בין שפות במהלך השיחה עם הצ׳אטבוט?",
+   "correct": "מתחילים לדבר בשפה הרצויה",
+   "wrong": [
+    "משנים את שפת הטלפון",
+    "מתחילים את השיחה מחדש",
+    "לוחצים על F12"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-16",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "מה צריך להתקין כדי להשתמש בצ׳אטבוט בצרפתית?",
+   "correct": "אין צורך בהתקנה נוספת",
+   "wrong": [
+    "חבילת שפה מיוחדת",
+    "אפליקציית תרגום",
+    "כללית פריז"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-17",
+   "categoryId": "ai",
+   "difficulty": "easy",
+   "text": "באיזו שפה יענה הצ׳אטבוט למטופל שפונה אליו בערבית?",
+   "correct": "ערבית",
+   "wrong": [
+    "עברית",
+    "אנגלית",
+    "בשפת האימוג׳ים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-18",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "איזו יכולת צפויה להתווסף בקרוב לצ׳אטבוט?",
+   "correct": "זימון תורים דרך השיחה",
+   "wrong": [
+    "ביצוע בדיקות דם מרחוק",
+    "אבחון רפואי באמצעות סלפי",
+    "הזמנת פיצה למרפאה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-19",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "לאילו רופאים ניתן יהיה בקרוב לזמן תור דרך הצ׳אטבוט?",
+   "correct": "רופאי משפחה וילדים",
+   "wrong": [
+    "רופאי עור ועיניים",
+    "רופאי שיניים בלבד",
+    "לכל הרופאים המומחים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-20",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "איך ניתן לבקש אישור מצב בריאות באמצעות הצ׳אטבוט?",
+   "correct": "באמצעות בקשה ישירה בשיחה",
+   "wrong": [
+    "באמצעות שליחת מייל",
+    "באמצעות שיחת וידאו",
+    "באמצעות טופס בן 20 עמודים"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-21",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "מה יקרה אם נעבור מעברית לאנגלית במהלך השיחה?",
+   "correct": "הבוט ימשיך באנגלית",
+   "wrong": [
+    "השיחה תתאפס",
+    "הבוט ימשיך בעברית בלבד",
+    "הבוט יצא להפסקת קפה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-22",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "למה נבחרו דווקא חמש השפות הנתמכות בצ׳אטבוט?",
+   "correct": "הנגשת השירות לאוכלוסיות שונות",
+   "wrong": [
+    "מגבלות מערכת ההפעלה",
+    "דרישות ספק הענן",
+    "הגרלה בישיבת צוות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-23",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "בכמה שפות ניתן להשתמש ביכולת הדיבור הקולי של הצ׳אטבוט?",
+   "correct": "בכל 5 השפות הנתמכות",
+   "wrong": [
+    "בעברית בלבד",
+    "בעברית ובאנגלית בלבד",
+    "ב-3 שפות בלבד"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-24",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "למי מסייעת במיוחד יכולת הדיבור הקולי בצ׳אטבוט?",
+   "correct": "למי שמתקשה בהקלדה",
+   "wrong": [
+    "למפתחי תוכנה בלבד",
+    "לבעלי אייפון בלבד",
+    "לזמרים מקצועיים בלבד"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-25",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "מה יעשה הבוט כשנבקש בקול אישור מחלה?",
+   "correct": "יפתח את תהליך הפקת האישור",
+   "wrong": [
+    "ישמור הקלטה בתיק הרפואי",
+    "יעביר את ההקלטה למוקד",
+    "יענה ״תרגיש טוב אחי״"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-26",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "כיצד יתמודד הצ׳אטבוט עם שגיאות כתיב בבקשה?",
+   "correct": "יבין לפי ההקשר והכוונה",
+   "wrong": [
+    "ידחה את הבקשה",
+    "יחייב תיקון לפני המשך",
+    "יוריד נקודות על שגיאות"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-27",
+   "categoryId": "ai",
+   "difficulty": "medium",
+   "text": "מה יעשה הצ׳אטבוט כשיישאל שאלה רפואית מורכבת?",
+   "correct": "יכוון לגורם רפואי מתאים",
+   "wrong": [
+    "ינפיק מרשם בעצמו",
+    "יקבע אבחנה רפואית",
+    "יבדוק את המזל האסטרולוגי"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-28",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מה משמעות ראשי התיבות STT?",
+   "correct": "Speech-to-Text",
+   "wrong": [
+    "Send-to-Doctor",
+    "Smart-Talk-Technology",
+    "Stop-Talking-Today"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-29",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "על איזו טכנולוגיית AI מבוסס הצ׳אטבוט של כללית?",
+   "correct": "מודל שפה של OpenAI",
+   "wrong": [
+    "Google Gemini",
+    "Anthropic Claude",
+    "Meta Llama"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-30",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "באיזו תשתית ענן מתארח הצ׳אטבוט?",
+   "correct": "Microsoft Azure",
+   "wrong": [
+    "Amazon AWS",
+    "Google Cloud",
+    "המחשב של מנהל הפרויקט"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-31",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מה משמעות המונח LLM?",
+   "correct": "Large Language Model",
+   "wrong": [
+    "Local Learning Machine",
+    "Logical Language Module",
+    "Live Learning Method"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-32",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מה מבדיל צ׳אטבוט מבוסס LLM מבוטים מסורתיים?",
+   "correct": "הבנת כוונה וניסוח חופשי",
+   "wrong": [
+    "תפריטי בחירה קבועים",
+    "זיהוי פקודות מוגדרות בלבד",
+    "כפתורים גדולים יותר"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-33",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מה קורה לאחר המרת הדיבור לטקסט באמצעות STT?",
+   "correct": "זיהוי הכוונה והפעלת השירות",
+   "wrong": [
+    "שמירת הטקסט בארכיון",
+    "העברת הטקסט לנציג",
+    "תרגום הטקסט לאנגלית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-34",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מה תפקידו של ה-LLM בבקשה לאישור מצב בריאות?",
+   "correct": "זיהוי הכוונה והפעלת התהליך",
+   "wrong": [
+    "קביעת מצבו הרפואי של המטופל",
+    "אישור זכאות באופן עצמאי",
+    "ביצוע בדיקת כושר וירטואלית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-35",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מטופל דובר ערבית מבקש סיכום מידע רפואי. באילו שפות יתנהל התהליך?",
+   "correct": "שיחה בערבית, מסמך בעברית או באנגלית",
+   "wrong": [
+    "שיחה ומסמך בערבית בלבד",
+    "שיחה ומסמך באנגלית בלבד",
+    "שיחה בערבית, מסמך בצרפתית"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-36",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מדוע נבחר Azure להפעלת מודלי OpenAI בצ׳אטבוט?",
+   "correct": "אבטחה, פרטיות וביצועים",
+   "wrong": [
+    "תמיכה בלעדית בעברית",
+    "ביטול הצורך בממשקים",
+    "כי נגמר המקום בגוגל דרייב"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-37",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "אילו מנגנונים מסייעים לשמור על הצ׳אטבוט בגבולות תפקידו?",
+   "correct": "Prompt Engineering ו-Guardrails",
+   "wrong": [
+    "Load Balancing ו-Caching",
+    "OCR ו-Data Compression",
+    "SEO ו-GEO"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-38",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מהו תפקידם של ה-Guardrails בצ׳אטבוט?",
+   "correct": "הגדרת גבולות הפעולה",
+   "wrong": [
+    "האצת המרת הדיבור לטקסט",
+    "תרגום בין שפות",
+    "שיפור מהירות הגלישה"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-39",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "מה היתרון בשילוב Azure OpenAI עם STT?",
+   "correct": "הבנת שפה וממשק קולי נגיש",
+   "wrong": [
+    "הפקת מסמכים ללא מערכות מקור",
+    "ביטול הצורך בחיבור לאינטרנט",
+    "זיהוי המטופל לפי קולו"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  },
+  {
+   "id": "ai-40",
+   "categoryId": "ai",
+   "difficulty": "hard",
+   "text": "איזה שילוב יכולות מאפיין את הצ׳אטבוט החדש של כללית?",
+   "correct": "ניווט, אישורים, רב-לשוניות וקול",
+   "wrong": [
+    "אבחון, מרשמים ובדיקות רפואיות",
+    "חיפוש מידע רפואי בלבד",
+    "שיחות וידאו וניטור רפואי"
+   ],
+   "active": true,
+   "needsApproval": false,
+   "isDemo": false
+  }
+ ]
+}
