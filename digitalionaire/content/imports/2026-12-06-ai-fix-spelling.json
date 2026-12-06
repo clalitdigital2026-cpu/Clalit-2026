@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-06-ai-fix-spelling",
+ "description": "Spelling: ישלח instead of יישלח in ai-25",
+ "updates": [
+  {
+   "id": "ai-25",
+   "set": {
+    "correct": "ישלח את בקשת האישור לצורך הפקת המסמך"
+   }
+  }
+ ]
+}
