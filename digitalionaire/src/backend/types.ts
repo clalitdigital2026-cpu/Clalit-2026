@@ -38,6 +38,8 @@ export interface Backend {
   kind: 'local' | 'artifact' | 'firebase';
   /** shown in admin & footer */
   label: string;
+  /** set when the shared database could not be reached and the built-in question bank is used */
+  offline?: boolean;
   /** true when the correct answers never reach the browser */
   serverAuthoritative: boolean;
   ready(): Promise<void>;

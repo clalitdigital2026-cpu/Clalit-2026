@@ -3,6 +3,16 @@
 import { DEFAULT_SETTINGS } from '../engine/types';
 import type { AdminUser, AiRequest, ConnectionState, Unsub } from './types';
 import { StoreBackend, type Col, type DocStore } from './storeBackend';
+import type { Category, Department, LeaderboardEntry, Question, Settings } from '../engine/types';
+
+export interface BankSnapshot {
+  createdAt: number;
+  settings: Settings;
+  categories: Category[];
+  questions: Question[];
+  departments: Department[];
+  leaderboard: Record<string, LeaderboardEntry>;
+}
 import type { Backend } from './types';
 
 const PREFIX = 'dgn:v1:';
@@ -66,12 +76,31 @@ export class LocalBackend extends StoreBackend implements Backend {
   private admin: AdminUser | null = null;
   private adminListeners = new Set<(u: AdminUser | null) => void>();
 
-  constructor() {
+  offline = false;
+
+  /** @param snapshot built-in copy of the live question bank, used when the shared database is unreachable */
+  constructor(private snapshot?: BankSnapshot) {
     super(new LocalStore());
+    if (snapshot) {
+      this.offline = true;
+      this.label = 'מצב לא מקוון – השאלות מובנות בדף, והתוצאות נשמרות במכשיר הזה בלבד';
+    }
     try { if (sessionStorage.getItem(PREFIX + 'admin')) this.admin = { id: 'local', name: 'מנהל מקומי' }; } catch { /* ignore */ }
   }
 
   async ready() {
+    if (this.snapshot) {
+      // always refresh content from the built-in snapshot; keep this device's own results
+      const snap = this.snapshot;
+      await this.store.set('config', 'settings', snap.settings);
+      for (const c of snap.categories) await this.store.set('categories', c.id, c);
+      for (const q of await this.store.list('questions')) await this.store.remove('questions', q.id);
+      for (const q of snap.questions) await this.store.set('questions', q.id, q);
+      for (const d of snap.departments) await this.store.set('departments', d.id, d);
+      if (!(await this.store.list('leaderboard')).length) for (const [id, e] of Object.entries(snap.leaderboard)) await this.store.set('leaderboard', id, e);
+      await this.warmCaches();
+      return;
+    }
     // first run: load the demo content so the game is playable out of the box
     const seeded = await this.store.get('config', 'settings');
     if (!seeded) {

@@ -150,3 +150,11 @@ src/leaderboard/  לוח המובילים
 functions/        Cloud Functions (startGame, submitAnswer, getGame, abandonGame, generateWrongAnswers)
 tests/            בדיקות יחידה (vitest)
 ```
+
+## עותק ב-GitHub Pages (לרשתות שחוסמות את web.app)
+
+כתובת: **https://clalitdigital2026-cpu.github.io/Clalit-2026/digitalionaire/** (לוח המובילים: להוסיף `#leaderboard`).
+
+- זהו אותו משחק, מחובר לאותו מסד נתונים: אותן שאלות, ואותו לוח מובילים.
+- אם הרשת חוסמת גם את מסד הנתונים של Google (`firestore.googleapis.com`), המשחק עובר אחרי כ-8 שניות ל**מצב לא מקוון**: השאלות נטענות מעותק שמובנה בדף, והתוצאות נשמרות במכשיר בלבד. בראש המסך מופיעה תווית "מצב לא מקוון".
+- עדכון העותק: `npm run build:pages`, ואז מעתיקים את `dist-pages` לתיקייה `digitalionaire` בענף `gh-pages` (בלי לגעת בשאר הקבצים בענף). העותק המובנה של השאלות נלקח מהמסד החי בזמן הבנייה.

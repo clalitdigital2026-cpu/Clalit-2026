@@ -47,6 +47,11 @@ export abstract class StoreBackend implements Partial<Backend> {
   };
   private warm?: Promise<void>;
 
+  /** true once settings, categories, questions, departments and leaderboard have all arrived */
+  isWarm(): boolean {
+    return Object.values(this.cache.loaded).every(Boolean);
+  }
+
   protected warmCaches(): Promise<void> {
     if (this.warm) return this.warm;
     this.warm = new Promise<void>((resolve) => {

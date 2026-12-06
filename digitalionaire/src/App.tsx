@@ -126,6 +126,7 @@ function ConnectionBanner() {
   const { connection, backend } = useData();
   return (
     <>
+      {backend.offline && <div className="offline-pill" role="status" title={backend.label}>מצב לא מקוון · התוצאות נשמרות במכשיר הזה</div>}
       {!connection.online && <div className="net-banner" role="status">{connection.note ?? 'אין חיבור לאינטרנט – המשחק ימשיך כשהחיבור יחזור'}</div>}
       {backend.kind === 'local' && document.body.dataset.route !== 'game' && null}
     </>

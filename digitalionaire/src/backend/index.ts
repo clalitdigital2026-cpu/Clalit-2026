@@ -18,7 +18,15 @@ export function getBackend(): Promise<Backend> {
         b = new FirebaseFunctionsBackend();
       } else {
         const { FirebaseFreeBackend } = await import('./firebaseFree');
-        b = new FirebaseFreeBackend();
+        const fb = new FirebaseFreeBackend();
+        await fb.ready();
+        if (fb.isWarm()) return fb;
+        // The shared database did not answer (e.g. a corporate network blocks Google's database host):
+        // fall back to the question bank built into the page; results stay on this device.
+        const snap = await fetch(`${import.meta.env.BASE_URL}bank-snapshot.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (!snap) return fb;
+        console.warn('Shared database unreachable – using the built-in question bank (offline mode)');
+        b = new LocalBackend(snap);
       }
     } else if (__BACKEND__ === 'artifact') {
       const { createArtifactBackend } = await import('./artifact');

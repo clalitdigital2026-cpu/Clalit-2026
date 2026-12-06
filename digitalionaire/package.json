@@ -10,7 +10,8 @@
     "build:artifact": "vite build --mode artifact && node scripts/artifact-pack.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "shots": "node scripts/shots.mjs shots 1920 1080"
+    "shots": "node scripts/shots.mjs shots 1920 1080",
+    "build:pages": "vite build --mode firebase --base ./ --outDir dist-pages && node scripts/make-snapshot.mjs dist-pages"
   },
   "keywords": [],
   "author": "",

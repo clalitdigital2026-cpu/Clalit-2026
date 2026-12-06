@@ -12,3 +12,4 @@ artifact/
 functions/src/shared/
 dist-emu
 *-debug.log
+dist-pages
