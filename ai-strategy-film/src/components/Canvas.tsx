@@ -59,6 +59,7 @@ export const rgba = (c: [number, number, number], a: number) => `rgba(${c[0] | 0
 
 /** soft glowing dot (cheap: two filled circles, additive) */
 export const glowDot = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, col: [number, number, number], a: number) => {
+	if (!(r > 0) || !(a > 0) || !Number.isFinite(x) || !Number.isFinite(y)) return;
 	ctx.fillStyle = rgba(col, a * 0.18);
 	ctx.beginPath();
 	ctx.arc(x, y, r * 3.2, 0, Math.PI * 2);

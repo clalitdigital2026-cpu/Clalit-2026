@@ -123,6 +123,7 @@ export const S2: React.FC = () => {
 					let x = mix(s[0], pts[i][0] * breathe, form), y = mix(s[1], pts[i][1] * breathe, form), z = mix(s[2], pts[i][2] * breathe, form);
 					[x, z] = [x * cy - z * sy, x * sy + z * cy];
 					[y, z] = [y * cx - z * sx, y * sx + z * cx];
+					if (600 + z < 60) continue;
 					const persp = 600 / (600 + z);
 					const px = L.x + x * persp * L.s, py = L.y + y * persp * L.s;
 					const kk = (i % 17) / 16;
