@@ -197,19 +197,34 @@ def strings(notes, dur, gain=0.1, a=2.0):
 
 
 # ---------------------------------------------------------------- SFX
+def _svf_bp(x, fc, q=0.9):
+    """state-variable band-pass with a per-sample centre frequency (smooth, no stepping)"""
+    y = np.zeros_like(x); lo = bp_ = 0.0
+    f = 2 * np.sin(np.pi * np.clip(fc, 20, SR / 6) / SR)
+    for i in range(len(x)):
+        hp_ = x[i] - lo - q * bp_
+        bp_ += f[i] * hp_
+        lo += f[i] * bp_
+        y[i] = bp_
+    return y
+
+
 def whoosh(dur=1.0, lo=300, hi=6000, rev=False):
+    """soft air movement: pink noise through a smoothly swept band-pass + low body, asymmetric envelope"""
     n = int(dur * SR); t = np.linspace(0, 1, n)
-    x = rng.standard_normal(n)
-    y = np.zeros(n); blocks = 40
-    for k in range(blocks):
-        a, b = k * n // blocks, (k + 1) * n // blocks
-        c = lo * (hi / lo) ** (np.sin(np.pi * k / blocks))
-        seg = bp(x[max(0, a - 1500):b], max(60, c * 0.5), min(c * 1.6, 20000))
-        y[a:b] = seg[-(b - a):]
-    e = np.sin(np.pi * t) ** 2
-    if rev: e = t ** 3
-    st = np.stack([y * e * (1 - t * 0.8 + 0.4), y * e * (0.6 + t * 0.8)], 1)
-    return st * 0.6
+    white = rng.standard_normal(n)
+    pink = signal.lfilter([0.049922035, -0.095993537, 0.050612699, -0.004408786], [1, -2.494956002, 2.017265875, -0.522189400], white)
+    hi = min(hi, 2200); lo = max(lo, 120)
+    shape = np.sin(np.pi * np.clip(t / 0.7, 0, 1) * 0.5) * (t < 0.7) + (t >= 0.7) * (1 - (t - 0.7) / 0.3 * 0.6)
+    fc = lo * (hi / lo) ** shape
+    y = _svf_bp(pink, fc, 1.2)
+    body = lp(pink, 220) * 0.8
+    e = np.where(t < 0.62, (t / 0.62) ** 2.2, np.exp(-(t - 0.62) * 9))
+    if rev: e = t ** 2.5
+    x = (y + body) * e
+    x = x / (np.abs(x).max() + 1e-9)
+    pan = np.linspace(-0.6, 0.6, n)
+    return np.stack([x * (1 - pan) * 0.5, x * (1 + pan) * 0.5], 1) * 0.55
 
 
 def impact(size=1.0, dur=3.5):
@@ -220,12 +235,20 @@ def impact(size=1.0, dur=3.5):
     return np.stack([x, x], 1)
 
 
+def _soft_hit(n_sec=0.4, cut=900):
+    n = int(n_sec * SR); tt = np.arange(n) / SR
+    return lp(rng.standard_normal(n), cut) * np.exp(-tt * 14) + np.sin(2 * np.pi * 70 * tt) * np.exp(-tt * 10) * 0.6
+
+
 def riser(dur=3.0, f0=200, f1=2400):
-    n = int(dur * SR); t = np.linspace(0, 1, n)
-    noise = sweep_lp(rng.standard_normal(n), f0 * 4, f1 * 6) * t ** 2
-    tone = np.sin(2 * np.pi * np.cumsum(f0 * (f1 / f0) ** (t ** 1.5)) / SR) * t ** 3 * 0.25
-    x = (noise * 0.5 + tone)
-    return np.stack([x, np.roll(x, 240)], 1) * 0.6
+    """reverse-reverb swell (a soft hit's reverb tail played backwards): cinematic, no noise sweep, no chirp"""
+    ir = reverb_ir(dur + 0.5, 3000, 5)
+    hit = np.zeros(int((dur + 1.0) * SR)); h = _soft_hit(0.4, min(f1, 1500)); hit[:len(h)] = h
+    tail = signal.fftconvolve(hit, ir[:, 0] if ir.ndim > 1 else ir)[: int(dur * SR)]
+    x = tail[::-1]
+    x = lp(x, 2800)
+    x = x / (np.abs(x).max() + 1e-9) * (np.linspace(0, 1, len(x)) ** 1.2)
+    return np.stack([x, np.roll(x, 300)], 1) * 0.55
 
 
 def downlifter(dur=2.5):
@@ -238,27 +261,25 @@ def blip(freq=1800, dur=0.09, level=0.3):
 
 
 def digital_pulse(level=0.5):
-    x = np.concatenate([blip(2400, 0.05), blip(3200, 0.05), blip(4000, 0.12)]) * level
-    return x
+    """was a 3-tone beep; now a soft, low 'thock' accent"""
+    return _soft_hit(0.35, 1100) * level * 0.7
 
 
 def data_chatter(dur=1.5, density=40, level=0.18):
-    n = int(dur * SR); x = np.zeros(n)
-    for _ in range(int(density * dur)):
-        i = rng.integers(0, n - 3000)
-        b = blip(rng.choice([1400, 2100, 2800, 3500, 4200]), 0.03 + 0.03 * rng.random(), 1)
-        x[i:i + len(b)] += b * rng.random()
-    return x * level
+    """removed (beepy); kept as silence so cue sheets stay valid"""
+    return np.zeros(int(dur * SR))
 
 
 def shimmer(dur=3.0, root=74, level=0.25):
-    n = int(dur * SR); x = np.zeros((n, 2))
-    for k, m in enumerate([root, root + 7, root + 12, root + 16, root + 19, root + 24]):
-        d = int(k * 0.07 * SR)
-        tt = np.arange(n - d) / SR
-        s = np.sin(2 * np.pi * midi(m) * tt) * np.exp(-tt * 1.4)
-        x[d:, k % 2] += s
-    return x * level
+    """soft glass pad: an octave lower than before, slow attack, gentle vibrato (no pinging arpeggio)"""
+    n = int(dur * SR); x = np.zeros((n, 2)); tt = np.arange(n) / SR
+    att = np.minimum(1, tt / 0.35) ** 2 * np.exp(-tt * 0.9)
+    for k, m in enumerate([root - 12, root - 5, root, root + 4]):
+        vib = 1 + 0.002 * np.sin(2 * np.pi * (4.5 + k * 0.3) * tt)
+        s_ = (np.sin(2 * np.pi * midi(m) * vib * tt) + 0.15 * np.sin(4 * np.pi * midi(m) * tt)) * att
+        x[:, k % 2] += s_ * (0.9 - 0.12 * k)
+    x = np.stack([lp(x[:, 0], 2600), lp(x[:, 1], 2600)], 1)
+    return x * level * 0.7
 
 
 def heartbeat(level=0.6):
@@ -266,13 +287,14 @@ def heartbeat(level=0.6):
 
 
 def tick(level=0.25):
-    return blip(5200, 0.025, level) + np.pad(blip(2600, 0.02, level * 0.5), (0, int(0.005 * SR)))[:int(0.025 * SR)]
+    return _soft_hit(0.25, 800) * level * 0.5
 
 
 def glitch_dissolve(dur=1.8, level=0.3):
-    x = data_chatter(dur, 90, 1.0)
-    n = len(x); t = np.linspace(0, 1, n)
-    return hp(x, 1500) * (1 - t) * level + whoosh(dur, 4000, 800)[:, 0] * 0.3 * t
+    """dissolve = a gentle reverse swell into air (no digital chatter)"""
+    x = riser(dur * 0.8)[:, 0]
+    out = np.zeros(int(dur * SR)); out[:len(x)] = x[::-1] * np.linspace(1, 0, len(x)) ** 0.5
+    return out * level
 
 
 # ================================================================ SCORE
@@ -286,7 +308,7 @@ A7sus = [45, 52, 57, 62]
 # --- S1: mysterious opening (0 - 24)
 add(music, sub(midi(26), 24.5, a=3.0, r=3.0)[:, None].repeat(2, 1) * 0.22, 0)
 add(music, shimmer(5, 86, 0.06), 0.3)
-add(sfx, blip(1320, 0.6, 0.25), 0.45)                       # the first point of light
+add(sfx, piano(midi(62), 3.5, 0.22), 0.45)                  # the first point of light (soft felt note)
 add(sfx, riser(2.6, 150, 1800) * 0.8, 0.6)                  # light splits into a network
 add(sfx, impact(0.55, 2.5), S("s1") + 3.2)                  # "העולם משתנה"
 prog1 = [Dm, Bb, F, C, Dm, Bb, Gm, A7sus]
@@ -300,7 +322,7 @@ for k in range(int((24 - 9) / (BEAT / 2))):                 # ticking clock
     add(drums, hat(0.25 if k % 2 else 0.12), 9 + k * BEAT / 2, pan=0.3)
 # montage cuts: whooshes + flashes
 for t, p in [(5.0, -0.5), (6.55, 0.5), (8.0, -0.3), (10.0, 0.4), (14.0, -0.4), (16.2, 0.4), (19.6, -0.2)]:
-    add(sfx, whoosh(0.9, 300, 5000), t - 0.45, 0.55, pan=p)
+    add(sfx, whoosh(0.9, 250, 1800), t - 0.5, 0.4, pan=p)
 for t in (5.1, 6.7):
     add(sfx, impact(0.3, 1.5), t)
 add(sfx, impact(0.6, 3.0), W("s1_2", 5))                    # "וגם אנחנו שם"
@@ -379,8 +401,8 @@ add(sfx, riser(1.6, 300, 2500), S("s5") - 1.6)
 s5, s6, s7 = S("s5"), S("s6"), S("s7")
 add(sfx, impact(0.75, 3.0), s5)
 groove(s5, s6 - 0.0, [Gm, Bb, F, C], hats16=True, cutoff=3200, padgain=0.12)
-add(sfx, blip(988, 0.35, 0.35), W("s5_2", 4))                  # early trend detected (alert ping)
-add(sfx, blip(1318, 0.35, 0.3), W("s5_2", 4) + 0.16)
+add(sfx, piano(midi(74), 2.0, 0.35), W("s5_2", 4))            # early trend detected (soft piano alert)
+add(sfx, piano(midi(81), 2.0, 0.28), W("s5_2", 4) + 0.18)
 add(sfx, tick(0.35), W("s5_2", 7))
 add(sfx, glitch_dissolve(1.4, 0.25), W("s5_3", 3))            # long record -> summary
 add(sfx, shimmer(2.2, 86, 0.09), W("s5_3", 3) + 1.3)
