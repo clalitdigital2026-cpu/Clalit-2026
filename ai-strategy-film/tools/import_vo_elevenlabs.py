@@ -49,7 +49,7 @@ def trim(x, thr_db=-45):
     y = x[a:b].copy()
     f = int(0.008 * SR)
     y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f)
-    return y
+    return y, a
 
 
 def stt(path):
@@ -74,7 +74,8 @@ for sc in cfg["scenes"]:
     cuts = [0] + [quietest(x, e - 0.03, s + 0.03) for e, s in splits["scenes"][sc["id"]]] + [len(x)]
     assert len(cuts) - 1 == len(sc["vo"]), f'{sc["id"]}: {len(cuts) - 1} pieces for {len(sc["vo"])} lines'
     for i, line in enumerate(sc["vo"]):
-        y = trim(x[cuts[i]:cuts[i + 1]])
+        y, off = trim(x[cuts[i]:cuts[i + 1]])
+        take_start = (cuts[i] + off) / SR  # where this line starts inside the scene take
         wav = VO / f'{line["id"]}.wav'
         sf.write(wav, y, SR, subtype="PCM_24")
         old_mp3 = VO / f'{line["id"]}.mp3'
@@ -82,7 +83,7 @@ for sc in cfg["scenes"]:
             old_mp3.unlink()  # xAI take, superseded
         res = stt(wav)
         sim = difflib.SequenceMatcher(None, norm(line["text"]), norm(res.get("text", ""))).ratio()
-        manifest[line["id"]] = {"hash": f'elevenlabs:{splits["voice_id"]}', "text": line["text"], "duration": round(len(y) / SR, 3),
+        manifest[line["id"]] = {"hash": f'elevenlabs:{splits["voice_id"]}', "text": line["text"], "duration": round(len(y) / SR, 3), "take_start": round(take_start, 3),
                                 "stt": res.get("text"), "stt_similarity": round(sim, 3), "words": res.get("words", [])}
         flag = "" if sim > 0.9 else "   <-- CHECK"
         print(f'{line["id"]}: {len(y) / SR:.2f}s sim={sim:.2f}{flag}  | {res.get("text")}')

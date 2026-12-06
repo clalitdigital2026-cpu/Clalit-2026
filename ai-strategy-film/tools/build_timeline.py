@@ -19,7 +19,7 @@ for sc in cfg["scenes"]:
     dur = sc["durationSeconds"]
     cur = t + sc.get("leadIn", 0.6)
     lines = []
-    for line in sc["vo"]:
+    for li, line in enumerate(sc["vo"]):
         m = man[line["id"]]
         words = []
         # STT timestamps are relative to the untrimmed mp3; shift so first word starts at 0.
@@ -39,7 +39,12 @@ for sc in cfg["scenes"]:
         item = {"id": line["id"], "scene": sc["id"], "text": line["text"], "start": round(cur, 3),
                 "duration": m["duration"], "end": round(cur + m["duration"], 3), "words": words}
         vo.append(item); lines.append(item)
-        cur += m["duration"] + line.get("pauseAfter", 0.4)
+        if line.get("joinNext") and li + 1 < len(sc["vo"]) and "take_start" in m:
+            # keep the narrator's natural gap from the scene take (lines read as one continuous phrase)
+            nxt = man[sc["vo"][li + 1]["id"]]
+            cur += nxt["take_start"] - m["take_start"]
+        else:
+            cur += m["duration"] + line.get("pauseAfter", 0.4)
     if cur - t > dur + 0.05:
         print(f"WARNING {sc['id']}: VO needs {cur - t:.2f}s but scene is {dur}s")
     scenes.append({"id": sc["id"], "title": sc["title"], "start": round(t, 3), "end": round(t + dur, 3),
