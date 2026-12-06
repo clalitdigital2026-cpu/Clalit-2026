@@ -1,0 +1,30 @@
+{
+ "id": "2026-12-06-ai-fixes",
+ "description": "Corrections to 4 AI chatbot questions requested by the team",
+ "updates": [
+  {
+   "id": "ai-18",
+   "set": {
+    "correct": "זימון תורים"
+   }
+  },
+  {
+   "id": "ai-22",
+   "set": {
+    "correct": "חמש השפות הנפוצות בישראל"
+   }
+  },
+  {
+   "id": "ai-25",
+   "set": {
+    "correct": "יישלח את בקשת האישור לצורך הפקת המסמך"
+   }
+  },
+  {
+   "id": "ai-34",
+   "set": {
+    "text": "מה תפקידו של האורקסטרייטור בבקשה לאישור מצב הבריאות?"
+   }
+  }
+ ]
+}

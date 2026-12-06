@@ -1,7 +1,8 @@
 // Applies content files from content/imports/*.json to Firestore (free Spark layout: bank/* documents).
 // Each file runs ONCE: a marker document imports/{id} is written after it succeeds, so later admin edits
 // are never overwritten by re-deploys. Credentials: Application Default Credentials (set by the CI auth step).
-// File format: { id, categories?: Category[], deleteQuestionsInCategories?: string[], questions?: Question[] }
+// File format: { id, categories?: Category[], deleteQuestionsInCategories?: string[], questions?: Question[],
+//               updates?: { id, set: Partial<Question> }[] }  (updates merge fields into existing questions)
 const fs = require('fs');
 const path = require('path');
 const { initializeApp, applicationDefault } = require('../functions/node_modules/firebase-admin/lib/app');
@@ -33,12 +34,16 @@ const db = getFirestore();
       }
       for (const c of imp.categories ?? []) cItems[c.id] = { ...(cItems[c.id] ?? {}), ...c, isDemo: false };
       for (const q of imp.questions ?? []) qItems[q.id] = { ...q, createdAt: now, updatedAt: now };
+      for (const u of imp.updates ?? []) {
+        if (!qItems[u.id]) throw new Error(`update: question ${u.id} not found`);
+        qItems[u.id] = { ...qItems[u.id], ...u.set, updatedAt: now };
+      }
       const size = Buffer.byteLength(JSON.stringify(qItems));
       if (size > 950000) throw new Error(`question bank would be ${size} bytes (limit ~1MB)`);
       tx.set(qRef, { items: qItems });
       tx.set(cRef, { items: cItems });
-      tx.set(marker, { appliedAt: now, file: f, removed, added: (imp.questions ?? []).length, categories: (imp.categories ?? []).map((c) => c.id) });
-      console.log(`apply ${imp.id}: removed ${removed} questions, added ${(imp.questions ?? []).length}, categories ${(imp.categories ?? []).length}`);
+      tx.set(marker, { appliedAt: now, file: f, removed, added: (imp.questions ?? []).length, updated: (imp.updates ?? []).length, categories: (imp.categories ?? []).map((c) => c.id) });
+      console.log(`apply ${imp.id}: removed ${removed} questions, added ${(imp.questions ?? []).length}, updated ${(imp.updates ?? []).length}, categories ${(imp.categories ?? []).length}`);
     });
   }
 })().catch((e) => { console.error('IMPORT FAILED:', e.message); process.exit(1); });
