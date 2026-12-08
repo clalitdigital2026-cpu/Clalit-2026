@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-08-site-fixes",
+ "description": "Website category: remove site-31; polished correct answers for site-13, site-15, site-19",
+ "deleteQuestions": [
+  "site-31"
+ ],
+ "updates": [
+  {
+   "id": "site-13",
+   "set": {
+    "correct": "שילובו במסע משתמש אחוד של כללית ומושלם"
+   }
+  },
+  {
+   "id": "site-15",
+   "set": {
+    "correct": "רופאים מנתחים וספקי השירות של מושלם"
+   }
+  },
+  {
+   "id": "site-19",
+   "set": {
+    "correct": "מעבר ממידע לפעולה במקום אחד, במסע משתמש אחוד"
+   }
+  }
+ ]
+}

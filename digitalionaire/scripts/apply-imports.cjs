@@ -2,7 +2,8 @@
 // Each file runs ONCE: a marker document imports/{id} is written after it succeeds, so later admin edits
 // are never overwritten by re-deploys. Credentials: Application Default Credentials (set by the CI auth step).
 // File format: { id, categories?: Category[], deleteQuestionsInCategories?: string[], questions?: Question[],
-//               updates?: { id, set: Partial<Question> }[] }  (updates merge fields into existing questions)
+//               updates?: { id, set: Partial<Question> }[],  deleteQuestions?: string[] }
+//               (updates merge fields into existing questions; deleteQuestions removes by id)
 const fs = require('fs');
 const path = require('path');
 const { initializeApp, applicationDefault } = require('../functions/node_modules/firebase-admin/lib/app');
@@ -34,6 +35,10 @@ const db = getFirestore();
       }
       for (const c of imp.categories ?? []) cItems[c.id] = { ...(cItems[c.id] ?? {}), ...c, isDemo: false };
       for (const q of imp.questions ?? []) qItems[q.id] = { ...q, createdAt: now, updatedAt: now };
+      for (const id of imp.deleteQuestions ?? []) {
+        if (!qItems[id]) throw new Error(`delete: question ${id} not found`);
+        delete qItems[id]; removed++;
+      }
       for (const u of imp.updates ?? []) {
         if (!qItems[u.id]) throw new Error(`update: question ${u.id} not found`);
         qItems[u.id] = { ...qItems[u.id], ...u.set, updatedAt: now };
