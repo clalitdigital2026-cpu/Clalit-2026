@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""v3 POC audio: places the narration on the music's beat map, adds SFX, ducks and masters.
+
+Inputs  (public/v3):  music/open_B.mp3, music/finale_A.mp3 (ElevenLabs Music), vo/*.mp3 + vo/words.json
+                      (ElevenLabs eleven_v4, voice Nimrod), sfx/*.mp3 (ElevenLabs SFX)
+Outputs: public/v3/audio/poc{1,2}_mix.wav (+ _vo/_music/_sfx stems) and src/v3/timing.json
+         (word times, beat grid and hit points in POC time, consumed by the Remotion compositions).
+"""
+import json, subprocess
+from pathlib import Path
+import numpy as np
+import soundfile as sf
+
+ROOT = Path(__file__).resolve().parents[2]
+P = ROOT / "public" / "v3"
+OUT = P / "audio"; OUT.mkdir(exist_ok=True)
+SR = 48000
+words = json.loads((P / "vo" / "words.json").read_text())
+
+
+def load(path):
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"])
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+
+def place(buf, clip, t, gain=1.0):
+    i = int(round(t * SR))
+    if i < 0:
+        clip, i = clip[-i:], 0
+    n = min(len(clip), len(buf) - i)
+    if n > 0:
+        buf[i:i + n] += clip[:n] * gain
+
+
+def seg(x, a, b, fade=0.012):
+    y = x[int(a * SR):int(b * SR)].copy()
+    f = int(fade * SR)
+    y[:f] *= np.linspace(0, 1, f)[:, None]; y[-f:] *= np.linspace(1, 0, f)[:, None]
+    return y
+
+
+def db(v):
+    return 10 ** (v / 20)
+
+
+def envelope(x, win=0.05):
+    m = np.abs(x).max(axis=1)
+    w = int(win * SR)
+    return np.convolve(m, np.ones(w) / w, "same")
+
+
+def duck(music, vo, depth_db=-7.5, att=0.06, rel=0.35):
+    env = envelope(vo)
+    on = (env > 0.01).astype(np.float32)
+    # smooth gate -> gain curve
+    out = np.zeros_like(on); g = 0.0
+    a, r = 1 / (att * SR), 1 / (rel * SR)
+    for i in range(0, len(on), 48):  # 1 ms steps
+        tgt = on[i]
+        g = min(1, g + a * 48) if tgt > g else max(0, g - r * 48)
+        out[i:i + 48] = g
+    gain = 1 + (db(depth_db) - 1) * out
+    return music * gain[:, None]
+
+
+def vo_chain(x):
+    # gentle presence: high-pass 90 Hz + 3 kHz lift, light compression (ffmpeg)
+    tmp_in, tmp_out = OUT / "_vo_in.wav", OUT / "_vo_out.wav"
+    sf.write(tmp_in, x, SR)
+    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(tmp_in), "-af",
+                           "highpass=f=90,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=250:t=q:w=1:g=-2,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2",
+                           str(tmp_out)])
+    y, _ = sf.read(tmp_out, dtype="float32"); tmp_in.unlink(); tmp_out.unlink()
+    return y
+
+
+def master(stems, name, dur):
+    mix = sum(stems.values())
+    sf.write(OUT / f"{name}_premaster.wav", mix, SR)
+    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(OUT / f"{name}_premaster.wav"), "-af",
+                           "loudnorm=I=-14:TP=-1.0:LRA=11:linear=true,aresample=48000", "-t", f"{dur}", str(OUT / f"{name}_mix.wav")])
+    (OUT / f"{name}_premaster.wav").unlink()
+    for k, v in stems.items():
+        sf.write(OUT / f"{name}_{k}.wav", v, SR)
+
+
+def word_times(take, offset, parts=None):
+    """parts: list of (first_idx, last_idx, offset) to re-space sections of one take"""
+    res = []
+    for i, (w, a, b) in enumerate(words[take]["words"]):
+        off = offset
+        if parts:
+            for i0, i1, o in parts:
+                if i0 <= i <= i1:
+                    off = o
+        res.append({"w": w, "s": round(a + off, 3), "e": round(b + off, 3)})
+    return res
+
+
+sfx = {k: load(P / "sfx" / f"{k}.mp3") for k in ["whoosh", "glitch", "impact", "logo_reveal"]}
+timing = {}
+
+# ---------------------------------------------------------------- POC 1: opening, 0:00-0:15.5
+D1 = 15.5
+music = load(P / "music" / "open_B.mp3")
+beat0, BEAT = 0.49, 0.4644  # beat grid from librosa (129.2 BPM); downbeat every 4 beats
+m = np.zeros((int(D1 * SR), 2), np.float32)
+place(m, music[: int(16.0 * SR)], 0)
+m[int(15.0 * SR):] *= np.linspace(1, 0.0, len(m) - int(15.0 * SR))[:, None] ** 0.5
+VO1 = 1.2
+vo_src = load(P / "vo" / words["s1"]["file"])
+vo = np.zeros_like(m)
+place(vo, vo_chain(seg(vo_src, 0.0, 11.62)), VO1)
+w1 = word_times("s1", VO1)
+cuts1 = [0.49, 2.35, 3.28, 4.21, 5.6, 6.99, 8.36, 9.78, 10.7, 11.4, 12.85, 14.42]
+s = np.zeros_like(m)
+place(s, sfx["impact"], 0.47, db(-6))
+for t in [2.35, 4.21, 5.6, 9.78, 11.4, 12.85]:
+    place(s, sfx["whoosh"], t - 0.35, db(-12))
+for t in [3.28, 8.36, 14.42]:
+    place(s, sfx["glitch"], t - 0.05, db(-14))
+place(s, sfx["impact"], 15.33, db(-4))
+master({"music": duck(m, vo) * db(-3), "vo": vo * db(1.5), "sfx": s}, "poc1", D1)
+timing["poc1"] = {"duration": D1, "words": w1, "cuts": cuts1, "beats": [round(beat0 + k * BEAT, 3) for k in range(34)], "hit": 15.35}
+
+# ---------------------------------------------------------------- POC 2: human ending + finale
+# music: finale_A from 0.8 s; beat-aligned splice 20.828 -> 24.52 (8 beats) so the final chord lands ~5 s after the last word
+SKIP, SPL_A, SPL_B = 0.8, 20.828, 24.52
+music = load(P / "music" / "finale_A.mp3")
+a = seg(music, SKIP, SPL_A + 0.03, 0.005)
+b = seg(music, SPL_B - 0.03, 30.0, 0.005)
+xf = int(0.06 * SR)
+mus = np.concatenate([a[:-xf], a[-xf:] * np.linspace(1, 0, xf)[:, None] + b[:xf] * np.linspace(0, 1, xf)[:, None], b[xf:]])
+D2 = round(len(mus) / SR, 2)
+m = mus
+T = lambda mt: mt - SKIP  # music time -> POC time (before splice)
+vo_src = load(P / "vo" / words["s7"]["file"])
+vo = np.zeros_like(m)
+# three phrases of one take; offsets put "יש אדם" just after the music drop and "מובילה" on the rebuild hit
+O1, O2, O3 = T(1.28), T(1.34), T(1.58)
+place(vo, vo_chain(seg(vo_src, 0.0, 6.36)), O1)
+place(vo, vo_chain(seg(vo_src, 6.36, 9.95)), O2 + 6.36)
+place(vo, vo_chain(seg(vo_src, 9.95, 19.2)), O3 + 9.95)
+w2 = word_times("s7", O1, parts=[(15, 22, O2), (23, 99, O3)])
+s = np.zeros_like(m)
+place(s, sfx["glitch"], 1.80, db(-15)); place(s, sfx["whoosh"], 2.85, db(-13)); place(s, sfx["glitch"], 3.90, db(-15)); place(s, sfx["whoosh"], 4.80, db(-13))
+place(s, sfx["impact"], T(7.45), db(-8))
+place(s, sfx["logo_reveal"], T(16.67) - 0.9, db(-5))
+master({"music": duck(m, vo, depth_db=-6) * db(-2.5), "vo": vo * db(1.5), "sfx": s}, "poc2", D2)
+timing["poc2"] = {"duration": D2, "words": w2, "drop": round(T(7.45), 3), "rebuild": round(T(16.67), 3),
+                  "splice": round(T(SPL_A), 3), "beats": [round(T(1.881) + k * 0.4644, 3) for k in range(60)]}
+
+(ROOT / "src" / "v3").mkdir(exist_ok=True)
+(ROOT / "src" / "v3" / "timing.json").write_text(json.dumps(timing, ensure_ascii=False, indent=1))
+for k in ["poc1", "poc2"]:
+    print(k, timing[k]["duration"], " ".join(f'{w["w"]}@{w["s"]}' for w in timing[k]["words"]))

@@ -13,9 +13,10 @@ import json, os, sys, time, urllib.request, concurrent.futures as cf
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "public" / "grok"
+OUT = Path(os.environ.get("GROK_OUT", ROOT / "public" / "grok"))
 OUT.mkdir(parents=True, exist_ok=True)
-LOG = ROOT / "prompts" / "grok_log.jsonl"
+SPEC = Path(os.environ.get("GROK_SPEC", ROOT / "prompts" / "shots.json"))
+LOG = SPEC.parent / "grok_log.jsonl"
 KEY = os.environ.get("XAI_API_KEY", "proxy-injected")
 API = "https://api.x.ai/v1"
 H = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
@@ -69,7 +70,7 @@ def run_shot(shot, style):
 def main():
     if sys.argv[1:2] == ["--poll"]:
         print(poll(sys.argv[2], sys.argv[3])[:2]); return
-    spec = json.loads((ROOT / "prompts" / "shots.json").read_text())
+    spec = json.loads(SPEC.read_text())
     style = spec["globalStyle"]
     only = set(sys.argv[1:])
     todo = [s for s in spec["shots"] if (s["id"] in only) or (not only and not (OUT / f'{s["id"]}.mp4').exists())]

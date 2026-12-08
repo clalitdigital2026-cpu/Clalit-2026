@@ -10,6 +10,9 @@ import {S5} from './scenes/S5';
 import {S6} from './scenes/S6';
 import {S7} from './scenes/S7';
 import {loadFonts} from './theme';
+import {POC1} from './v3/POC1';
+import {POC2} from './v3/POC2';
+import v3timing from './v3/timing.json';
 
 loadFonts();
 const scenes = {s1: S1, s2: S2, s3: S3, s4: S4, s5: S5, s6: S6, s7: S7};
@@ -17,6 +20,10 @@ const scenes = {s1: S1, s2: S2, s3: S3, s4: S4, s5: S5, s6: S6, s7: S7};
 export const Root: React.FC = () => (
 	<>
 		<Composition id="ClalitAIFilm" component={Film} durationInFrames={TL.durationInFrames} fps={FPS} width={1920} height={1080} />
+		<Folder name="v3">
+			<Composition id="V3-POC1" component={POC1} durationInFrames={Math.round(v3timing.poc1.duration * FPS)} fps={FPS} width={1920} height={1080} />
+			<Composition id="V3-POC2" component={POC2} durationInFrames={Math.round(v3timing.poc2.duration * FPS)} fps={FPS} width={1920} height={1080} />
+		</Folder>
 		<Folder name="Scenes">
 			{TL.scenes.map((s) => {
 				const Comp = scenes[s.id as keyof typeof scenes];
