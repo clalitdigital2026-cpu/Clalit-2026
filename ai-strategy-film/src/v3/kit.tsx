@@ -111,7 +111,7 @@ const gradText: React.CSSProperties = {
 };
 
 /** Huge title that slams in (scale + blur + chromatic split) and blows out toward camera. */
-export const Slam: React.FC<{lines: {text: string; size: number; weight?: number; accent?: string[]}[]; tin: number; tout: number; y?: number; gap?: number}> = ({lines, tin, tout, y = 540, gap = 0}) => {
+export const Slam: React.FC<{lines: {text: string; size: number; weight?: number; accent?: string[]; ltr?: boolean}[]; tin: number; tout: number; y?: number; gap?: number}> = ({lines, tin, tout, y = 540, gap = 0}) => {
 	const t = useT();
 	if (t < tin || t > tout + 0.05) return null;
 	const k = ramp(t, tin, tin + 0.32, ease);
@@ -122,7 +122,7 @@ export const Slam: React.FC<{lines: {text: string; size: number; weight?: number
 		<AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', direction: 'rtl'}}>
 			<div style={{position: 'absolute', top: y, left: 0, right: 0, transform: `translateY(-50%) scale(${s})`, opacity: ramp(t, tin, tin + 0.12) * (1 - out), filter: `blur(${((1 - k) * 16 + out * 12).toFixed(2)}px)`, textAlign: 'center', fontFamily: FONT}}>
 				{lines.map((l, i) => (
-					<div key={i} style={{fontSize: l.size, fontWeight: l.weight ?? 900, lineHeight: 1.02, letterSpacing: -2, marginTop: i ? gap : 0, color: C.ice, textShadow: `${split}px 0 0 rgba(0,174,239,0.55), ${-split}px 0 0 rgba(0,166,81,0.55), 0 10px 60px rgba(0,0,0,0.6)`}}>
+					<div key={i} style={{direction: l.ltr ? 'ltr' : 'rtl', fontSize: l.size, fontWeight: l.weight ?? 900, lineHeight: 1.02, letterSpacing: -2, marginTop: i ? gap : 0, color: C.ice, textShadow: `${split}px 0 0 rgba(0,174,239,0.55), ${-split}px 0 0 rgba(0,166,81,0.55), 0 10px 60px rgba(0,0,0,0.6)`}}>
 						{l.text.split(' ').map((w, j) => (
 							<span key={j} style={{display: 'inline-block', marginLeft: l.size * 0.22, unicodeBidi: 'isolate', ...(l.accent?.some((a) => w.includes(a)) ? {...gradText, textShadow: 'none', filter: 'drop-shadow(0 0 30px rgba(0,200,240,0.45))'} : {})}}>
 								{w}

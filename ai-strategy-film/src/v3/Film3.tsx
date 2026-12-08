@@ -1,0 +1,29 @@
+/* v3 full film: POC1 (opening) -> Body (S2-S7a) -> POC2 (human ending + finale), one master mix. */
+import React from 'react';
+import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
+import {FPS} from '../cues';
+import {Grain, Vignette} from '../components/Overlays';
+import {Body} from './Body';
+import film from './film.json';
+import {POC1} from './POC1';
+import {POC2} from './POC2';
+
+export const Film3: React.FC = () => (
+	<AbsoluteFill style={{background: '#000'}}>
+		<Sequence durationInFrames={Math.round(film.body * FPS)}>
+			<POC1 audio={false} />
+		</Sequence>
+		<Sequence from={Math.round(film.body * FPS)} durationInFrames={Math.round((film.poc2 - film.body) * FPS)} layout="none">
+			{/* Body works in absolute film time: undo the Sequence offset */}
+			<Sequence from={-Math.round(film.body * FPS)} layout="none">
+				<Body />
+				<Vignette strength={0.5} />
+				<Grain opacity={0.05} />
+			</Sequence>
+		</Sequence>
+		<Sequence from={Math.round(film.poc2 * FPS)}>
+			<POC2 audio={false} />
+		</Sequence>
+		<Audio src={staticFile('v3/audio/film_mix.wav')} />
+	</AbsoluteFill>
+);

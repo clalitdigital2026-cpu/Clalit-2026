@@ -11,7 +11,7 @@ const T = timing.poc1;
 const w = (i: number) => T.words[i].s; // spoken-word time
 const [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11] = T.cuts;
 
-export const POC1: React.FC = () => (
+export const POC1: React.FC<{audio?: boolean}> = ({audio = true}) => (
 	<AbsoluteFill style={{background: '#000'}}>
 		{/* cold open: a single line of light ignites, then the bass hit cuts to the planet */}
 		<StreamAccent tin={0} tout={0.6} path={[[1980, 560], [1400, 520], [600, 560], [-60, 520]]} />
@@ -57,6 +57,6 @@ export const POC1: React.FC = () => (
 
 		<Vignette strength={0.55} />
 		<Grain opacity={0.05} />
-		<Audio src={staticFile('v3/audio/poc1_mix.wav')} />
+		{audio && <Audio src={staticFile('v3/audio/poc1_mix.wav')} />}
 	</AbsoluteFill>
 );

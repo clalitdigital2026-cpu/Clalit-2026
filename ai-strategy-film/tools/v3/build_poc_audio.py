@@ -124,8 +124,8 @@ master({"music": duck(m, vo) * db(-3), "vo": vo * db(1.5), "sfx": s}, "poc1", D1
 timing["poc1"] = {"duration": D1, "words": w1, "cuts": cuts1, "beats": [round(beat0 + k * BEAT, 3) for k in range(34)], "hit": 15.35}
 
 # ---------------------------------------------------------------- POC 2: human ending + finale
-# music: finale_A from 0.8 s; beat-aligned splice 20.828 -> 24.52 (8 beats) so the final chord lands ~5 s after the last word
-SKIP, SPL_A, SPL_B = 0.8, 20.828, 24.52
+# music: finale_A from 0.8 s; beat-aligned splice 20.828 -> 25.449 (10 beats) so the end card holds ~3.5 s on the final chord
+SKIP, SPL_A, SPL_B = 0.8, 20.828, 25.449
 music = load(P / "music" / "finale_A.mp3")
 a = seg(music, SKIP, SPL_A + 0.03, 0.005)
 b = seg(music, SPL_B - 0.03, 30.0, 0.005)

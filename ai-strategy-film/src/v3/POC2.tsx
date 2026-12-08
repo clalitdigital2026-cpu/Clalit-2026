@@ -55,7 +55,7 @@ const LogoMove: React.FC = () => {
 	);
 };
 
-export const POC2: React.FC = () => (
+export const POC2: React.FC<{audio?: boolean}> = ({audio = true}) => (
 	<AbsoluteFill style={{background: '#000'}}>
 		{/* "כי בסופו של דבר" - the stream accelerates */}
 		<Between a={0} b={w(4)}>
@@ -97,6 +97,6 @@ export const POC2: React.FC = () => (
 		<Vignette strength={0.5} />
 		<Grain opacity={0.05} />
 		<Black tin={END - 0.05} tout={END + 1} />
-		<Audio src={staticFile('v3/audio/poc2_mix.wav')} />
+		{audio && <Audio src={staticFile('v3/audio/poc2_mix.wav')} />}
 	</AbsoluteFill>
 );
