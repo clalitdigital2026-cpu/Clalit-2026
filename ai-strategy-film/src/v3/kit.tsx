@@ -28,6 +28,8 @@ export type ClipProps = {
 	punch?: number; // scale kick on the cut (beat accent)
 	tail?: number;
 	irisAt?: [number, number];
+	fadeDur?: number; // length of the 'fade' entrance (default 0.5s)
+	glowIn?: number; // v3.2: enter over-exposed and settle (emerging out of light)
 };
 const GRADE: Record<string, string> = {
 	cool: 'saturate(1.02) contrast(1.1) brightness(0.98)',
@@ -52,7 +54,7 @@ const ClipInner: React.FC<ClipProps> = (p) => {
 		tx = w * 40;
 		blur += w * 28;
 	}
-	if (e === 'fade') opacity = ramp(t, 0, 0.5);
+	if (e === 'fade') opacity = p.fadeDur ? ramp(t, 0, p.fadeDur, easeInOut) : ramp(t, 0, 0.5);
 	if (e === 'iris') {
 		const [cx, cy] = p.irisAt ?? [50, 50];
 		clip = `circle(${mix(0, 120, ramp(t, 0, 0.55, easeInOut))}% at ${cx}% ${cy}%)`;
@@ -78,7 +80,7 @@ const ClipInner: React.FC<ClipProps> = (p) => {
 	);
 	return (
 		<AbsoluteFill style={{opacity, clipPath: clip, overflow: 'hidden', background: '#000'}}>
-			<AbsoluteFill style={{transform: `translate(${px + tx}%, ${py}%) scale(${z})`, filter: `${GRADE[p.grade ?? 'cool']} blur(${blur.toFixed(2)}px) brightness(${1 - (p.dim ?? 0)})`}}>
+			<AbsoluteFill style={{transform: `translate(${px + tx}%, ${py}%) scale(${z})`, filter: `${GRADE[p.grade ?? 'cool']} blur(${blur.toFixed(2)}px) brightness(${((1 - (p.dim ?? 0)) * (1 + (p.glowIn ?? 0) * (1 - ramp(t, 0, (p.fadeDur ?? 0.5) * 1.6, easeInOut)))).toFixed(3)})`}}>
 				{video}
 			</AbsoluteFill>
 			{glitch &&

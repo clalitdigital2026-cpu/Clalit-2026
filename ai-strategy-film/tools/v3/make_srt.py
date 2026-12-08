@@ -12,7 +12,13 @@ for i, w in enumerate(words):
     nxt = words[i + 1] if i + 1 < len(words) else None
     text = " ".join(x["w"] for x in cur)
     end = w["w"][-1] in ".?!" or (w["w"][-1] == ":" and len(text) > 30)
-    if nxt is None or (end and len(text) > 8) or (nxt["s"] - w["e"] > 0.45) or (len(text) > 60 and nxt["w"][-1] not in ".?!") or (w["w"][-1] == "," and len(text) > 34):
+    # v3.2: a short tail that ends the sentence ("..., בעולם כולו!") stays in the same cue
+    tail = []
+    for x in words[i + 1:i + 3]:
+        tail.append(x)
+        if x["w"][-1] in ".?!": break
+    short_tail = bool(tail) and tail[-1]["w"][-1] in ".?!" and len(tail) <= 2 and len(text) + sum(len(x["w"]) + 1 for x in tail) <= 60
+    if nxt is None or (end and len(text) > 8) or (nxt["s"] - w["e"] > 0.45) or (len(text) > 60 and nxt["w"][-1] not in ".?!") or (w["w"][-1] == "," and len(text) > 34 and not short_tail):
         cues.append((cur[0]["s"], w["e"], text)); cur = []
 def ts(t):
     ms = int(round(t * 1000)); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)

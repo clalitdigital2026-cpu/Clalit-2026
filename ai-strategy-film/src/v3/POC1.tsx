@@ -20,8 +20,9 @@ export const POC1: React.FC<{audio?: boolean}> = ({audio = true}) => (
 		<Sequence from={Math.round(c0 * FPS)} durationInFrames={Math.round((c1 - c0) * FPS)} layout="none">
 			<Scrim amount={0.45} />
 		</Sequence>
-		<Slam tin={c0 + 0.12} tout={w(5) - 0.15} y={520} lines={[{text: 'מהפכת ה-AI', size: 200, accent: ['AI']}, {text: 'ברפואה', size: 140, weight: 300}]} />
-		<Line words={['כללי', 'המשחק', 'משתנים']} times={[w(5), w(6), w(6) + 0.35]} tout={c1 - 0.05} size={120} accent={['משתנים']} />
+		<Slam tin={c0 + 0.12} tout={w(3) - 0.15} y={520} lines={[{text: 'מהפכת ה-AI', size: 200, accent: ['AI']}, {text: 'ברפואה', size: 140, weight: 300}]} />
+		{/* v3.2: one sentence on screen, as spoken */}
+		<Line words={['משנה', 'את', 'כללי', 'המשחק', 'בעולם', 'כולו']} times={[w(3), w(4), w(5), w(6), w(7), w(8)]} tout={c1 - 0.05} size={104} accent={['בעולם', 'כולו']} />
 
 		{/* Clalit: bright, real, human */}
 		<Clip src="p1_corridor" from={c1} to={c2} startAt={0.4} rate={1.0} zoom={[1.02, 1.1]} grade="bright" />

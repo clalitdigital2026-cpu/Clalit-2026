@@ -97,18 +97,15 @@ const S3: React.FC = () => {
 			<Exploded tin={fb[6] - 0.3} tout={E('fillB', 16) + 0.6} labelT={[fb[10] - 0.1, fb[13] - 0.1, fb[16] - 0.1]} />
 			<WhiteFlash at={fb[6] - 0.3} dur={0.2} peak={0.5} />
 			{/* back to the three capabilities: 01 done, camera travels to 02 */}
-			<Pillars tin={E('fillB', 16) + 0.55} tout={73.0} ignite={[60.0, 60.1, 60.2]} keys={[{t: 0, focus: 0}, {t: 72.0, focus: 1}]} done={[E('fillB', 16) + 1.0, 99999, 99999]} />
+			{/* v3.2: held longer (client: too short to read) -> 01 ✓, then the camera glides to 02 on "בואו נדבר על היכולת השנייה" */}
+			<Pillars tin={E('fillB', 16) + 0.55} tout={W('s4', 5) - 0.05} ignite={[60.0, 60.1, 60.2]} keys={[{t: 0, focus: 0}, {t: W('s4', 0) - 0.35, focus: 1}]} done={[E('fillB', 16) + 1.0, 99999, 99999]} />
+			<Line words={['היכולת', 'השנייה']} times={[W('s4', 3), W('s4', 4)]} tout={W('s4', 5) - 0.08} size={84} weight={300} y={150} />
 		</>
 	);
 };
 
 const S4: React.FC = () => (
 	<>
-		<Clip src="f4_campus" from={73.0} to={W('s4', 5) - 0.05} startAt={0.4} rate={1.0} zoom={[1.0, 1.12]} enter="flash" />
-		<Win a={W('s4', 0) - 0.2} b={W('s4', 5)}>
-			<Scrim where="bottom" amount={0.7} />
-		</Win>
-		<Line words={['היכולת', 'השנייה']} times={[W('s4', 3), W('s4', 4)]} tout={W('s4', 5) - 0.08} size={92} weight={300} y={880} />
 		{/* "הדאטה." on the b59.5 hit */}
 		<Clip src="f4_lake" from={W('s4', 5) - 0.05} to={78.9} startAt={0.5} rate={1.0} zoom={[1.04, 1.16]} enter="flash" punch={0.12} />
 		<Win a={W('s4', 5) - 0.05} b={78.9}>

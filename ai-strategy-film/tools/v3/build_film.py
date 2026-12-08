@@ -51,7 +51,7 @@ def seg(x, a, b, fade=0.012):
 db = lambda v: 10 ** (v / 20)
 
 
-def duck(music, vo, depth_db=-7.0, att=0.06, rel=0.35):
+def duck(music, vo, depth_db=-12.0, att=0.05, rel=0.6):
     m = np.abs(vo).max(axis=1)
     w = int(0.05 * SR)
     env = np.convolve(m, np.ones(w) / w, "same")
@@ -69,6 +69,16 @@ def vo_chain(x):
     sf.write(tin, x, SR)
     subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(tin), "-af",
                            "highpass=f=90,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=250:t=q:w=1:g=-2,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2", str(tout)])
+    y, _ = sf.read(tout, dtype="float32"); tin.unlink(); tout.unlink()
+    return y
+
+
+def voice_space(x):
+    """v3.2: carve the speech band out of the music (client: music masked the narration)"""
+    tin, tout = OUT / "_mi.wav", OUT / "_mo.wav"
+    sf.write(tin, x, SR)
+    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(tin), "-af",
+                           "equalizer=f=2200:t=q:w=1.0:g=-5,equalizer=f=900:t=q:w=1.2:g=-2.5", str(tout)])
     y, _ = sf.read(tout, dtype="float32"); tin.unlink(); tout.unlink()
     return y
 
@@ -120,7 +130,7 @@ for b in [28.75, 33.45, 59.45, 89.55]:
 Wd = lambda k, i: film_words[k][i]["s"]
 Ed = lambda k, i: film_words[k][i]["e"]
 whoosh = [Wd("s2", 6), Wd("s2", 9) - 0.15, Wd("fillA", 0) - 0.5, Wd("fillA", 9) - 0.6, Wd("fillA", 19) - 0.6, 41.95,
-          Wd("s3", 10), Wd("s3", 15), Wd("s3", 18), Wd("fillB", 6) - 0.3, Ed("fillB", 16) + 0.55, 73.0,
+          Wd("s3", 10), Wd("s3", 15), Wd("s3", 18), Wd("fillB", 6) - 0.3, Ed("fillB", 16) + 0.55, Wd("s4", 0) - 0.35,
           78.9, 85.9, Wd("fillC", 0), Wd("fillC", 13), 111.2, 116.95, Wd("s6", 4) + 0.2,
           Wd("s6", 18), Wd("s6", 32), Wd("s7a", 6), Wd("s7a", 9), Wd("s7a", 13)]
 glitch = [Wd("s3", 15), 82.1, 88.9, Wd("s5", 5), Wd("s5", 9), 114.35, Wd("s6", 0), Wd("s6", 9),
@@ -135,7 +145,7 @@ bm[fo1:] *= 0
 fin = load(P / "music" / "finale_A.mp3")[: int(0.8 * SR)]          # finale_A's first 0.8 s (POC2 starts at 0.8): pre-roll
 fin = fin * np.linspace(0, 1, len(fin))[:, None]
 place(bm, fin, POC2 - 0.8, db(-2.5))
-music += duck(bm, bvo) * db(-3.5)
+music += duck(voice_space(bm), bvo) * db(-5.5)
 vo += bvo * db(1.5)
 sfx += bs
 

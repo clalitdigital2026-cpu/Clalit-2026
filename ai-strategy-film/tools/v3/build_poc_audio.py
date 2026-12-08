@@ -49,7 +49,7 @@ def envelope(x, win=0.05):
     return np.convolve(m, np.ones(w) / w, "same")
 
 
-def duck(music, vo, depth_db=-7.5, att=0.06, rel=0.35):
+def duck(music, vo, depth_db=-12.0, att=0.05, rel=0.6):
     env = envelope(vo)
     on = (env > 0.01).astype(np.float32)
     # smooth gate -> gain curve
@@ -71,6 +71,16 @@ def vo_chain(x):
                            "highpass=f=90,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=250:t=q:w=1:g=-2,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2",
                            str(tmp_out)])
     y, _ = sf.read(tmp_out, dtype="float32"); tmp_in.unlink(); tmp_out.unlink()
+    return y
+
+
+def voice_space(x):
+    """v3.2: carve the speech band out of the music (client: music masked the narration)"""
+    tin, tout = OUT / "_mi.wav", OUT / "_mo.wav"
+    sf.write(tin, x, SR)
+    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(tin), "-af",
+                           "equalizer=f=2200:t=q:w=1.0:g=-5,equalizer=f=900:t=q:w=1.2:g=-2.5", str(tout)])
+    y, _ = sf.read(tout, dtype="float32"); tin.unlink(); tout.unlink()
     return y
 
 
@@ -109,18 +119,25 @@ place(m, music[: int(16.0 * SR)], 0)
 m[int(15.0 * SR):] *= np.linspace(1, 0.0, len(m) - int(15.0 * SR))[:, None] ** 0.5
 VO1 = 1.2
 vo_src = load(P / "vo" / words["s1"]["file"])
+# v3.2: "...משנה את כללי המשחק בעולם כולו" must read as one sentence (client): close 0.2 s of the pause after
+# "המשחק," and bring "בעולם כולו!" down to the level of the rest of the line
+CUT_A, CUT_B = 2.78, 2.98
+s1 = np.concatenate([vo_src[: int(CUT_A * SR)], vo_src[int(CUT_B * SR):]])
+g = np.ones(len(s1)); a0, a1 = int(2.86 * SR), int(4.0 * SR)
+g[a0:a1] = db(-4); g[a0 - 480:a0] = np.linspace(1, db(-4), 480); g[a1:a1 + 2400] = np.linspace(db(-4), 1, 2400)
+s1 = s1 * g[:, None]
 vo = np.zeros_like(m)
-place(vo, vo_chain(seg(vo_src, 0.0, 11.62)), VO1)
-w1 = word_times("s1", VO1)
+place(vo, vo_chain(seg(s1, 0.0, 11.42)), VO1)
+w1 = word_times("s1", VO1, parts=[(7, 99, VO1 - (CUT_B - CUT_A))])
 # v3.1: calmer opening (client: too many cuts). Five images instead of twelve.
-cuts1 = [0.49, 4.21, 8.36, 10.0, 12.0]
+cuts1 = [0.49, 5.45, 8.36, 10.0, 12.0]   # v3.2: earth holds through "בעולם כולו"
 s = np.zeros_like(m)
 place(s, sfx["impact"], 0.47, db(-6))
-for t in [4.21, 10.0, 12.0]:
+for t in [5.45, 10.0, 12.0]:
     place(s, sfx["whoosh"], t - 0.35, db(-13))
 place(s, sfx["glitch"], 8.36 - 0.05, db(-17))
 place(s, sfx["impact"], 15.33, db(-4))
-master({"music": duck(m, vo) * db(-3), "vo": vo * db(1.5), "sfx": s}, "poc1", D1)
+master({"music": duck(voice_space(m), vo) * db(-5), "vo": vo * db(1.5), "sfx": s}, "poc1", D1)
 timing["poc1"] = {"duration": D1, "words": w1, "cuts": cuts1, "beats": [round(beat0 + k * BEAT, 3) for k in range(34)], "hit": 15.35}
 
 # ---------------------------------------------------------------- POC 2: human ending + finale
@@ -146,6 +163,7 @@ s = np.zeros_like(m)
 place(s, sfx["glitch"], 1.80, db(-15)); place(s, sfx["whoosh"], 2.85, db(-13)); place(s, sfx["glitch"], 3.90, db(-15)); place(s, sfx["whoosh"], 4.80, db(-13))
 place(s, sfx["impact"], T(7.45), db(-20))          # v3.1: barely there, the drop should feel smooth
 place(s, sfx["logo_reveal"], T(16.67) - 0.9, db(-12))
+place(s, sfx["logo_reveal"], T(16.67) + 2.08 - 0.9, db(-17))   # v3.2: shimmer as the burst locks into the logo
 
 
 def env_db(n, pts):
@@ -158,7 +176,7 @@ def env_db(n, pts):
 DR, RB = T(7.45), T(16.67)
 m = m * env_db(len(m), [(0, 0), (DR - 0.4, 0), (DR - 0.05, -7), (DR + 1.2, -5), (DR + 2.5, 0),
                          (RB - 4.5, 0), (RB - 3.0, 3), (RB - 0.3, 3), (RB, -9), (RB + 3.5, -3), (99, -3)])
-master({"music": duck(m, vo, depth_db=-6) * db(-2.5), "vo": vo * db(1.5), "sfx": s}, "poc2", D2)
+master({"music": duck(voice_space(m), vo, depth_db=-11) * db(-4), "vo": vo * db(1.5), "sfx": s}, "poc2", D2)
 timing["poc2"] = {"duration": D2, "words": w2, "drop": round(T(7.45), 3), "rebuild": round(T(16.67), 3),
                   "splice": round(T(SPL_A), 3), "beats": [round(T(1.881) + k * 0.4644, 3) for k in range(60)]}
 
