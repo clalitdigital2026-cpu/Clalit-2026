@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-08-site-08-languages",
+ "description": "site-08: current languages + content in more languages",
+ "updates": [
+  {
+   "id": "site-08",
+   "set": {
+    "correct": "עברית וערבית, ואפשר כבר להזין תוכן בשפות נוספות"
+   }
+  }
+ ]
+}
