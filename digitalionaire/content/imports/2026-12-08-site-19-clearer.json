@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-08-site-19-clearer",
+ "description": "site-19: clearer correct answer",
+ "updates": [
+  {
+   "id": "site-19",
+   "set": {
+    "correct": "מסע משתמש אחיד, ומעבר קל מצריכת מידע לפעולה"
+   }
+  }
+ ]
+}
