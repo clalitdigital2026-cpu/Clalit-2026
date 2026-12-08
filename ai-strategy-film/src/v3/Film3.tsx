@@ -7,6 +7,7 @@ import {Body} from './Body';
 import film from './film.json';
 import {POC1} from './POC1';
 import {POC2} from './POC2';
+import {StreamAccent} from './kit';
 
 export const Film3: React.FC = () => (
 	<AbsoluteFill style={{background: '#000'}}>
@@ -24,6 +25,8 @@ export const Film3: React.FC = () => (
 		<Sequence from={Math.round(film.poc2 * FPS)}>
 			<POC2 audio={false} />
 		</Sequence>
+		{/* v3.1: the stream crosses the seam so the hand-off into the finale reads as one movement, not an ending */}
+		<StreamAccent tin={film.poc2 - 0.7} tout={film.poc2 + 0.9} path={[[-80, 700], [600, 900], [1300, 250], [2000, 300]]} seed={31} />
 		<Audio src={staticFile('v3/audio/film_mix.wav')} />
 	</AbsoluteFill>
 );

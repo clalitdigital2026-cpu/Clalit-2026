@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 film = json.loads((ROOT / "src/v3/film.json").read_text())
-words = sorted((w for sc in ["s1", "s2", "s3", "s4", "s5", "s6", "s7a", "s7"] for w in film["words"][sc]), key=lambda w: w["s"])
+words = sorted((w for sc in film["words"] for w in film["words"][sc]), key=lambda w: w["s"])
 cues, cur = [], []
 for i, w in enumerate(words):
     cur.append(w)
     nxt = words[i + 1] if i + 1 < len(words) else None
     text = " ".join(x["w"] for x in cur)
-    end = w["w"][-1] in ".?!:"
+    end = w["w"][-1] in ".?!" or (w["w"][-1] == ":" and len(text) > 30)
     if nxt is None or (end and len(text) > 8) or (nxt["s"] - w["e"] > 0.45) or (len(text) > 60 and nxt["w"][-1] not in ".?!") or (w["w"][-1] == "," and len(text) > 34):
         cues.append((cur[0]["s"], w["e"], text)); cur = []
 def ts(t):

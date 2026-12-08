@@ -90,33 +90,51 @@ place(bm, body, BODY)
 bvo = np.zeros_like(music)
 fx = {k: load(P / "sfx" / f"{k}.mp3") for k in ["whoosh", "glitch", "impact", "logo_reveal"]}
 
-# (scene, take start, take end, offset in body time)  -> one take can be split into phrases
+# (take, take start, take end, offset in body time[, words key])  -> one take can be split into phrases
+# fillA/B/C: bridging lines written from the deck's own copy (client asked to fill long silences).
 PLACE = [
-    ("s2", 0.0, 7.4, 1.0),
-    ("s3", 0.0, 3.05, 29.0 - 2.213),        # "אז מאיפה מתחילים? מהתשתית!"  -> מהתשתית on the b29.0 hit
+    ("s2", 0.0, 7.4, 0.6),
+    ("fillA", 0.0, 18.7, 23.75 - BODY),     # the three capabilities, from the deck cards
+    ("s3q", 0.0, 2.9, 29.0 - 1.76, "s3"),   # calmer take: "אז מאיפה מתחילים? מהתשתית."  -> מהתשתית on the b29.0 hit
     ("s3", 3.05, 14.2, 33.5 - 3.84),        # "הקמנו את ה-AI Factory..."   -> AI on the b33.5 hit
+    ("fillB", 0.0, 9.8, 61.2 - BODY),       # Nimbus + the AI Factory layers (deck slide 5)
     ("s4", 0.0, 20.5, 59.55 - 1.84),        # "...הדאטה." on the b59.5 hit
+    ("fillC", 0.0, 10.0, 93.9 - BODY),      # research environments + privacy (deck slide 6)
     ("s5", 0.0, 14.3, 89.6 - 0.073),
-    ("s6", 0.0, 21.6, 128.4 - 21.44),       # ends just before the b129 restart
+    ("s6", 0.0, 21.5, 128.4 - 21.28 - 1.4),  # new take: "כְּלֵי AI" (plural); ends ~2 s before the b129 restart
     ("s7a", 0.0, 7.3, 129.3 - 0.081),
 ]
 film_words = {}
-for sc, a, b, off in PLACE:
+for sc, a, b, off, *key in PLACE:
     src = load(P / "vo" / words[sc]["file"])
-    place(bvo, vo_chain(seg(src, a, b)), BODY + off + a)
-    for w, s, e in words[sc]["words"]:
-        if a <= s < b:
-            film_words.setdefault(sc, []).append({"w": w, "s": round(BODY + off + s, 3), "e": round(BODY + off + e, 3)})
+    place(bvo, vo_chain(seg(src, a, min(b, len(src) / SR))), BODY + off + a)
+    for w, s_, e in words[sc]["words"]:
+        if a <= s_ < b:
+            film_words.setdefault(key[0] if key else sc, []).append({"w": w, "s": round(BODY + off + s_, 3), "e": round(BODY + off + e, 3)})
 
 bs = np.zeros_like(music)
 B = lambda b: BODY + b
 for b in [28.75, 33.45, 59.45, 89.55]:
     place(bs, fx["impact"], B(b) - 0.02, db(-9))
-for b in [5.3, 8.5, 12.0, 15.5, 19.0, 26.0, 36.0, 37.3, 39.6, 40.8, 58.6, 60.3, 63.3, 70.3, 79.0, 92.3, 94.2, 97.6, 100.3, 107.3, 109.6, 115.8, 122.8, 130.9]:
-    place(bs, fx["whoosh"], B(b) - 0.35, db(-14))
-for b in [2.4, 38.6, 66.5, 73.5, 88.7, 90.5, 95.4, 111.4, 117.9, 118.9, 124.8, 125.5, 129.25]:
-    place(bs, fx["glitch"], B(b) - 0.04, db(-17))
-bm[int((POC2 - 0.4) * SR):] *= 0  # score already rung out; make sure nothing overlaps the finale
+# transition SFX follow the picture's cuts (Body.tsx), which follow the narration
+Wd = lambda k, i: film_words[k][i]["s"]
+Ed = lambda k, i: film_words[k][i]["e"]
+whoosh = [Wd("s2", 6), Wd("s2", 9) - 0.15, Wd("fillA", 0) - 0.5, Wd("fillA", 9) - 0.6, Wd("fillA", 19) - 0.6, 41.95,
+          Wd("s3", 10), Wd("s3", 15), Wd("s3", 18), Wd("fillB", 6) - 0.3, Ed("fillB", 16) + 0.55, 73.0,
+          78.9, 85.9, Wd("fillC", 0), Wd("fillC", 13), 111.2, 116.95, Wd("s6", 4) + 0.2,
+          Wd("s6", 18), Wd("s6", 32), Wd("s7a", 6), Wd("s7a", 9), Wd("s7a", 13)]
+glitch = [Wd("s3", 15), 82.1, 88.9, Wd("s5", 5), Wd("s5", 9), 114.35, Wd("s6", 0), Wd("s6", 9),
+          Wd("s6", 23), Wd("s6", 25), Wd("s6", 37), Wd("s6", 39), Wd("s7a", 0)]
+for t in whoosh:
+    place(bs, fx["whoosh"], t - 0.35, db(-15))
+for t in glitch:
+    place(bs, fx["glitch"], t - 0.04, db(-18))
+fo0, fo1 = int((POC2 - 1.2) * SR), int((POC2 + 0.8) * SR)       # body score fades out across the seam (no hard cut)
+bm[fo0:fo1] *= np.linspace(1, 0, fo1 - fo0)[:, None] ** 1.5
+bm[fo1:] *= 0
+fin = load(P / "music" / "finale_A.mp3")[: int(0.8 * SR)]          # finale_A's first 0.8 s (POC2 starts at 0.8): pre-roll
+fin = fin * np.linspace(0, 1, len(fin))[:, None]
+place(bm, fin, POC2 - 0.8, db(-2.5))
 music += duck(bm, bvo) * db(-3.5)
 vo += bvo * db(1.5)
 sfx += bs

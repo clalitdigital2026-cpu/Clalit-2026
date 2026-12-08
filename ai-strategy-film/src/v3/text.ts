@@ -31,6 +31,8 @@ export const TXT = {
 		stages: ['RAW DATA', 'PROCESSING', 'INSIGHTS'],
 		chips: ['אבחנות', 'טיפול תרופתי', 'המלצות מעקב', 'סיכום מובנה'],
 		research: 'סביבות מחקר ופיתוח',
+		researchSub: 'סביבות מאובטחות למדעני נתונים, לפיתוח מהיר של פתרונות קליניים',
+		security: 'תקני אבטחה ופרטיות מחמירים',
 	},
 	models: {
 		eyebrow: '03 מודלים',

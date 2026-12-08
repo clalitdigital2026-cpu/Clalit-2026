@@ -276,7 +276,7 @@ export const CloudDiagram: React.FC<{tin: number; tout: number; cloudT: number[]
 };
 
 /** S3: exploded view of the AI Factory stack (isometric plates separate, layers named from the deck) */
-export const Exploded: React.FC<{tin: number; tout: number}> = ({tin, tout}) => {
+export const Exploded: React.FC<{tin: number; tout: number; labelT?: number[]}> = ({tin, tout, labelT}) => {
 	const t = useT();
 	const layers = TXT.infra.layers;
 	const draw = useCallback(
@@ -310,6 +310,7 @@ export const Exploded: React.FC<{tin: number; tout: number}> = ({tin, tout}) => 
 	if (!vis(t, tin, tout)) return null;
 	const a = life(t, tin, tout);
 	const ex = ramp(t, tin + 0.5, tin + 1.6, easeInOut);
+	const lt = (i: number) => labelT?.[i] ?? tin + 1.2 + i * 0.25;
 	return (
 		<AbsoluteFill>
 			<DarkBg tin={tin} tout={tout} />
@@ -318,9 +319,9 @@ export const Exploded: React.FC<{tin: number; tout: number}> = ({tin, tout}) => 
 			{layers.map((l, i) => {
 				const y = 600 + 140 - (i * 2) * mix(26, 95, ex) - 20;
 				return (
-					<div key={l} style={{position: 'absolute', top: y, right: 150, direction: 'rtl', fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 18, opacity: ramp(t, tin + 1.2 + i * 0.25, tin + 1.6 + i * 0.25) * a}}>
+					<div key={l} style={{position: 'absolute', top: y, right: 150, direction: 'rtl', fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 18, opacity: ramp(t, lt(i), lt(i) + 0.4) * a}}>
 						<div style={{fontSize: 40, fontWeight: 700, color: C.ice, whiteSpace: 'nowrap'}}>{l}</div>
-						<div style={{width: 420 * ramp(t, tin + 1.2 + i * 0.25, tin + 1.7 + i * 0.25, ease), height: 2, background: GRAD}} />
+						<div style={{width: 420 * ramp(t, lt(i), lt(i) + 0.5, ease), height: 2, background: GRAD}} />
 					</div>
 				);
 			})}

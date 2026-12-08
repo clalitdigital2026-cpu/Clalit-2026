@@ -1,7 +1,7 @@
 # CLALIT AI 2026 | THE REVOLUTION IS HERE (גרסה 3)
 
 סרט אסטרטגיית AI של חטיבת מערכות מידע ודיגיטל, לפי `סטוריבורד_חדש_27.pptx`.
-2:57 (177.1 שניות), ‏1920x1080, ‏30fps, ‏H.264, ‏AAC 320k, מיקס ב-‎-14 LUFS ו-‎-1 dBTP.
+גרסה 3.1 (תיקונים לפי משוב, ראו סעיף 0 בספר הקריאייטיב). 2:57 (177.1 שניות), ‏1920x1080, ‏30fps, ‏H.264, ‏AAC 320k, מיקס ב-‎-14 LUFS ו-‎-1 dBTP.
 
 ## תוצרים
 
@@ -13,8 +13,8 @@
 | מוזיקה בלבד | `public/v3/audio/film_music.wav` (קבצי המקור: `public/v3/music/`) |
 | אפקטים בלבד | `public/v3/audio/film_sfx.wav` (קבצי המקור: `public/v3/sfx/`) |
 | מיקס סופי | `public/v3/audio/film_mix.wav` |
-| קטעי Grok | `public/v3/grok/` (38 שוטים) |
-| פרומפטים | `v3/prompts/shots.json`, יומן בקשות `v3/prompts/grok_log.jsonl` |
+| קטעי Grok | `public/v3/grok/` (39 שוטים) |
+| פרומפטים | וידאו: `v3/prompts/shots.json` (יומן: `v3/prompts/grok_log.jsonl`), קריינות: `v3/prompts/vo_prompts.md` |
 | טקסטים על המסך (קובץ מרכזי) | `src/v3/text.ts` |
 | זמני מילים ומבנה | `src/v3/film.json` (נוצר אוטומטית), `src/v3/timing.json` |
 | ספר קריאייטיב, הערות הדק, רשימת שוטים | `v3/CREATIVE_BIBLE_v3.md` |

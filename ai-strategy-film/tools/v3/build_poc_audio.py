@@ -112,13 +112,13 @@ vo_src = load(P / "vo" / words["s1"]["file"])
 vo = np.zeros_like(m)
 place(vo, vo_chain(seg(vo_src, 0.0, 11.62)), VO1)
 w1 = word_times("s1", VO1)
-cuts1 = [0.49, 2.35, 3.28, 4.21, 5.6, 6.99, 8.36, 9.78, 10.7, 11.4, 12.85, 14.42]
+# v3.1: calmer opening (client: too many cuts). Five images instead of twelve.
+cuts1 = [0.49, 4.21, 8.36, 10.0, 12.0]
 s = np.zeros_like(m)
 place(s, sfx["impact"], 0.47, db(-6))
-for t in [2.35, 4.21, 5.6, 9.78, 11.4, 12.85]:
-    place(s, sfx["whoosh"], t - 0.35, db(-12))
-for t in [3.28, 8.36, 14.42]:
-    place(s, sfx["glitch"], t - 0.05, db(-14))
+for t in [4.21, 10.0, 12.0]:
+    place(s, sfx["whoosh"], t - 0.35, db(-13))
+place(s, sfx["glitch"], 8.36 - 0.05, db(-17))
 place(s, sfx["impact"], 15.33, db(-4))
 master({"music": duck(m, vo) * db(-3), "vo": vo * db(1.5), "sfx": s}, "poc1", D1)
 timing["poc1"] = {"duration": D1, "words": w1, "cuts": cuts1, "beats": [round(beat0 + k * BEAT, 3) for k in range(34)], "hit": 15.35}
@@ -137,15 +137,27 @@ T = lambda mt: mt - SKIP  # music time -> POC time (before splice)
 vo_src = load(P / "vo" / words["s7"]["file"])
 vo = np.zeros_like(m)
 # three phrases of one take; offsets put "יש אדם" just after the music drop and "מובילה" on the rebuild hit
-O1, O2, O3 = T(1.28), T(1.34), T(1.58)
+O1, O2, O3 = T(1.28), T(1.34) - 0.3, T(1.58)   # v3.1: "יש אדם" 0.3 s tighter after the drop
 place(vo, vo_chain(seg(vo_src, 0.0, 6.36)), O1)
 place(vo, vo_chain(seg(vo_src, 6.36, 9.95)), O2 + 6.36)
 place(vo, vo_chain(seg(vo_src, 9.95, 19.2)), O3 + 9.95)
 w2 = word_times("s7", O1, parts=[(15, 22, O2), (23, 99, O3)])
 s = np.zeros_like(m)
 place(s, sfx["glitch"], 1.80, db(-15)); place(s, sfx["whoosh"], 2.85, db(-13)); place(s, sfx["glitch"], 3.90, db(-15)); place(s, sfx["whoosh"], 4.80, db(-13))
-place(s, sfx["impact"], T(7.45), db(-8))
-place(s, sfx["logo_reveal"], T(16.67) - 0.9, db(-5))
+place(s, sfx["impact"], T(7.45), db(-20))          # v3.1: barely there, the drop should feel smooth
+place(s, sfx["logo_reveal"], T(16.67) - 0.9, db(-12))
+
+
+def env_db(n, pts):
+    """piecewise-linear gain curve in dB over (time, dB) points"""
+    t = np.arange(n) / SR
+    return (10 ** (np.interp(t, [p[0] for p in pts], [p[1] for p in pts]) / 20))[:, None]
+
+
+# v3.1: soften the drop into "יש אדם" and let the music come back gradually instead of slamming in
+DR, RB = T(7.45), T(16.67)
+m = m * env_db(len(m), [(0, 0), (DR - 0.4, 0), (DR - 0.05, -7), (DR + 1.2, -5), (DR + 2.5, 0),
+                         (RB - 4.5, 0), (RB - 3.0, 3), (RB - 0.3, 3), (RB, -9), (RB + 3.5, -3), (99, -3)])
 master({"music": duck(m, vo, depth_db=-6) * db(-2.5), "vo": vo * db(1.5), "sfx": s}, "poc2", D2)
 timing["poc2"] = {"duration": D2, "words": w2, "drop": round(T(7.45), 3), "rebuild": round(T(16.67), 3),
                   "splice": round(T(SPL_A), 3), "beats": [round(T(1.881) + k * 0.4644, 3) for k in range(60)]}
