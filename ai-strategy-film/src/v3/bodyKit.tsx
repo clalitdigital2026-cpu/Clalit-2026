@@ -7,6 +7,7 @@ import {C, FONT} from '../theme';
 import {CanvasLayer, brandRGB, glowDot, mulberry, rgba} from '../components/Canvas';
 import {useT} from './kit';
 import {TXT} from './text';
+import {WORLD_COL} from './worlds';
 
 const GRAD = `linear-gradient(270deg, ${C.green}, ${C.cyan} 70%, ${C.electric})`;
 const gradText: React.CSSProperties = {color: 'transparent', backgroundImage: GRAD, WebkitBackgroundClip: 'text', backgroundClip: 'text'};
@@ -93,6 +94,8 @@ const drawData = (ctx: CanvasRenderingContext2D, cx: number, by: number, a: numb
 	for (const yy of [by, by - 320]) { ctx.beginPath(); ctx.ellipse(cx, yy, 150, 38, 0, 0, Math.PI * 2); ctx.stroke(); }
 };
 const drawModels = (ctx: CanvasRenderingContext2D, cx: number, by: number, a: number, t: number, glow: number, r: () => number) => {
+	// v3.3: models are amber-gold (their world colour)
+	const am = (k: number): [number, number, number] => [mix(247, 255, k), mix(186, 226, k), mix(62, 150, k)];
 	const pts: [number, number][] = [];
 	for (let i = 0; i < 70; i++) {
 		const ang = r() * Math.PI * 2 + t * 0.6 * (r() > 0.5 ? 1 : -1), h = r();
@@ -102,9 +105,9 @@ const drawModels = (ctx: CanvasRenderingContext2D, cx: number, by: number, a: nu
 	for (let i = 0; i < pts.length; i++)
 		for (let j = i + 1; j < pts.length; j++) {
 			const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
-			if (d < 70) { ctx.strokeStyle = rgba(brandRGB(0.8), (1 - d / 70) * 0.5 * a); ctx.beginPath(); ctx.moveTo(...pts[i]); ctx.lineTo(...pts[j]); ctx.stroke(); }
+			if (d < 70) { ctx.strokeStyle = rgba(am(0.3), (1 - d / 70) * 0.5 * a); ctx.beginPath(); ctx.moveTo(...pts[i]); ctx.lineTo(...pts[j]); ctx.stroke(); }
 		}
-	pts.forEach((p, i) => glowDot(ctx, p[0], p[1], 2.4, brandRGB(((i * 7) % 10) / 10), a * (0.6 + 0.4 * glow * Math.max(0, Math.sin(t * 7 + i)))));
+	pts.forEach((p, i) => glowDot(ctx, p[0], p[1], 2.4, am(((i * 7) % 10) / 10), a * (0.6 + 0.4 * glow * Math.max(0, Math.sin(t * 7 + i)))));
 };
 
 export const Pillars: React.FC<{tin: number; tout: number; ignite: number[]; keys: PillarKey[]; done?: number[]; focusPair?: [number, number]; dive?: {t: number; idx: number}; cards?: {t0: number; t1: number; idx: number; title: string; sub: string}[]}> = ({tin, tout, ignite, keys, done = [99999, 99999, 99999], focusPair, dive, cards = []}) => {
@@ -119,14 +122,14 @@ export const Pillars: React.FC<{tin: number; tout: number; ignite: number[]; key
 				const g = ramp(tt, ignite[i], ignite[i] + 0.25) * (1 - ramp(tt, ignite[i] + 0.25, ignite[i] + 1.2));
 				const base = 720;
 				const halo = ctx.createRadialGradient(PX[i], base - 160, 0, PX[i], base - 160, 330);
-				halo.addColorStop(0, rgba(brandRGB(i / 2), 0.22 * a + 0.4 * g));
+				halo.addColorStop(0, rgba(WORLD_COL[i], 0.22 * a + 0.4 * g));
 				halo.addColorStop(1, 'rgba(0,0,0,0)');
 				ctx.fillStyle = halo; ctx.fillRect(PX[i] - 330, base - 490, 660, 660);
 				if (i === 0) drawInfra(ctx, PX[i], base, a, tt, g);
 				if (i === 1) drawData(ctx, PX[i], base, a, tt, g, mulberry(11));
 				if (i === 2) drawModels(ctx, PX[i], base, a, tt, g, mulberry(23));
 				// floor ring
-				ctx.strokeStyle = rgba(brandRGB(i / 2), 0.6 * a);
+				ctx.strokeStyle = rgba(WORLD_COL[i], 0.6 * a);
 				ctx.lineWidth = 2.5;
 				ctx.beginPath(); ctx.ellipse(PX[i], base + 60, 190, 44, 0, 0, Math.PI * 2); ctx.stroke();
 			}
@@ -161,7 +164,7 @@ export const Pillars: React.FC<{tin: number; tout: number; ignite: number[]; key
 					const dim = focusPair && t > focusPair[0] && !focusPair.includes(i) ? 0.45 : 1;
 					return (
 						<div key={i} style={{position: 'absolute', left: PX[i] - 200, width: 400, top: 800, textAlign: 'center', direction: 'rtl', fontFamily: FONT, opacity: la * dim}}>
-							<div style={{fontSize: 34, fontWeight: 300, color: C.cyan, letterSpacing: 4}}>0{i + 1}</div>
+							<div style={{fontSize: 34, fontWeight: 300, color: rgba(WORLD_COL[i], 1), letterSpacing: 4}}>0{i + 1}</div>
 							<div style={{fontSize: 60, fontWeight: 800, color: C.ice}}>
 								{NAMES[i]}
 								{t > done[i] && <span style={{...gradText, marginRight: 14, opacity: ramp(t, done[i], done[i] + 0.4)}}>✓</span>}

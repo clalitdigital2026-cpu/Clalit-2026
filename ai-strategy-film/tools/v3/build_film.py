@@ -129,7 +129,7 @@ for b in [28.75, 33.45, 59.45, 89.55]:
 # transition SFX follow the picture's cuts (Body.tsx), which follow the narration
 Wd = lambda k, i: film_words[k][i]["s"]
 Ed = lambda k, i: film_words[k][i]["e"]
-whoosh = [Wd("s2", 6), Wd("s2", 9) - 0.15, Wd("fillA", 0) - 0.5, Wd("fillA", 9) - 0.6, Wd("fillA", 19) - 0.6, 41.95,
+whoosh = [Wd("s2", 6), Wd("s2", 9) - 0.15, Wd("fillA", 0) - 0.5, Wd("fillA", 9) - 0.6, Wd("fillA", 19) - 0.6, Wd("fillA", 26) - 0.6, 41.95,
           Wd("s3", 10), Wd("s3", 15), Wd("s3", 18), Wd("fillB", 6) - 0.3, Ed("fillB", 16) + 0.55, Wd("s4", 0) - 0.35,
           78.9, 85.9, Wd("fillC", 0), Wd("fillC", 13), 111.2, 116.95, Wd("s6", 4) + 0.2,
           Wd("s6", 18), Wd("s6", 32), Wd("s7a", 6), Wd("s7a", 9), Wd("s7a", 13)]

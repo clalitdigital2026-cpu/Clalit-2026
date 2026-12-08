@@ -4,10 +4,11 @@
  * Gemini / Copilot / Kiro / Antigravity = "בהטמעה" (in rollout); the AI Factory and the clouds are existing. */
 import React from 'react';
 import {AbsoluteFill, Sequence} from 'remotion';
-import {FPS} from '../cues';
+import {FPS, ease, mix, ramp} from '../cues';
 import film from './film.json';
 import {Clip, GlitchTitle, Line, NeuralSphere, Scrim, Slam, StreamAccent, WhiteFlash, useT} from './kit';
 import {TXT} from './text';
+import {CapabilityWorld} from './worlds';
 import {Badge, CloudDiagram, DarkBg, DocToInsight, Exploded, Label, Lanes, LayerStack, Pillars, Pipeline, Prediction, ToolPair, ToolReveal, VisitSummary} from './bodyKit';
 
 type Sc = keyof typeof film.words;
@@ -23,6 +24,13 @@ const Win: React.FC<{a: number; b: number; children: React.ReactNode}> = ({a, b,
 const CARDS = TXT.pillars.cards;
 const V = TXT.value;
 
+/** v3.3: pull the camera back out of the last world onto the three pillars */
+const PullBack: React.FC<{a: number; children: React.ReactNode}> = ({a, children}) => {
+	const t = useT();
+	const k = ramp(t, a, a + 0.7, ease);
+	return <AbsoluteFill style={{transform: `scale(${mix(2.2, 1, k)})`, filter: `blur(${((1 - k) * 12).toFixed(2)}px)`}}>{children}</AbsoluteFill>;
+};
+
 const S2: React.FC = () => {
 	const ig = [W('s2', 9), W('s2', 10), W('s2', 11)];
 	const fa = film.words.fillA.map((x) => x.s); // bridging narration: the deck's capability cards
@@ -35,25 +43,15 @@ const S2: React.FC = () => {
 			{/* "שלוש יכולות עיקריות" */}
 			<Slam tin={W('s2', 6) - 0.05} tout={ig[0] - 0.1} y={430} lines={[{text: '3', size: 360, accent: ['3']}]} />
 			<Line words={['יכולות', 'עיקריות']} times={[W('s2', 7), W('s2', 8)]} tout={ig[0] - 0.1} size={96} weight={300} y={720} />
-			{/* the three capabilities as objects; camera visits each with the deck copy, then frames the focus pair */}
-			<Pillars
-				tin={ig[0] - 0.15}
-				tout={41.95}
-				ignite={ig}
-				keys={[
-					{t: 0, focus: -1},
-					{t: fa[0] - 0.5, focus: 0},
-					{t: fa[9] - 0.6, focus: 1},
-					{t: fa[19] - 0.6, focus: 2},
-					{t: fa[26] - 0.6, focus: -1},
-				]}
-				focusPair={[fa[26], 41.95]}
-				cards={[
-					{t0: fa[0] - 0.1, t1: fa[9] - 0.7, idx: 0, ...CARDS[0]},
-					{t0: fa[9] - 0.1, t1: fa[19] - 0.7, idx: 1, ...CARDS[1]},
-					{t0: fa[19] - 0.1, t1: fa[26] - 0.7, idx: 2, ...CARDS[2]},
-				]}
-			/>
+			{/* the three capabilities as objects, then (v3.3) the camera dives into each one: its own colour world,
+			    one card + micro-animation per item the narrator names; then it pulls back out to the focus pair */}
+			<Pillars tin={ig[0] - 0.15} tout={fa[0] - 0.35} ignite={ig} keys={[{t: 0, focus: -1}, {t: fa[0] - 1.45, focus: 0}]} dive={{t: fa[0] - 0.35, idx: 0}} />
+			<CapabilityWorld idx={0} tin={fa[0] - 0.4} tout={fa[9] - 0.45} items={[{t: fa[2]}, {t: fa[5]}, {t: fa[6]}]} />
+			<CapabilityWorld idx={1} tin={fa[9] - 0.45} tout={fa[19] - 0.45} items={[{t: fa[11], badge: true}, {t: fa[15]}, {t: fa[17], badge: true}]} synthetic />
+			<CapabilityWorld idx={2} tin={fa[19] - 0.45} tout={fa[26] - 0.45} items={[{t: fa[20]}, {t: fa[22]}, {t: fa[23]}]} />
+			<PullBack a={fa[26] - 0.45}>
+				<Pillars tin={fa[26] - 0.45} tout={41.95} ignite={[fa[26] - 1.5, fa[26] - 1.5, fa[26] - 1.5]} keys={[{t: 0, focus: -1}]} focusPair={[fa[26], 41.95]} />
+			</PullBack>
 			{/* "אז מאיפה מתחילים?" */}
 			<Clip src="f2_engineer" from={41.95} to={W('s3', 3)} startAt={0.5} rate={1.0} zoom={[1.02, 1.14]} enter="whip" />
 			<Win a={W('s3', 0) - 0.3} b={W('s3', 3)}>

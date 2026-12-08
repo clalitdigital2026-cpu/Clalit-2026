@@ -14,6 +14,12 @@ export const TXT = {
 			{title: 'המודלים', sub: 'מודלי שפה וחיזוי לדיוק תהליכים קליניים'},
 		],
 	},
+	// v3.3 capability worlds (S2): one card per item the narrator names, from the deck cards
+	worlds: [
+		{title: 'תשתיות מחשוב', items: ['פלטפורמות AI מתקדמות', 'ענן', 'עוצמת עיבוד ייעודית']},
+		{title: 'דאטה איכותי', items: ['מידע רפואי בזמן אמת', 'אגמי נתונים', 'עיבוד טקסט']},
+		{title: 'המודלים', items: ['מודלי שפה', 'חיזוי', 'דיוק תהליכים קליניים']},
+	],
 	infra: {
 		factory: 'AI Factory',
 		dgx: 'שרתי DGX',
