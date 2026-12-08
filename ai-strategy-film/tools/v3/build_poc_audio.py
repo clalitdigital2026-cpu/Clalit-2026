@@ -119,16 +119,16 @@ place(m, music[: int(16.0 * SR)], 0)
 m[int(15.0 * SR):] *= np.linspace(1, 0.0, len(m) - int(15.0 * SR))[:, None] ** 0.5
 VO1 = 1.2
 vo_src = load(P / "vo" / words["s1"]["file"])
-# v3.2: "...משנה את כללי המשחק בעולם כולו" must read as one sentence (client): close 0.2 s of the pause after
-# "המשחק," and bring "בעולם כולו!" down to the level of the rest of the line
-CUT_A, CUT_B = 2.78, 2.98
-s1 = np.concatenate([vo_src[: int(CUT_A * SR)], vo_src[int(CUT_B * SR):]])
-g = np.ones(len(s1)); a0, a1 = int(2.86 * SR), int(4.0 * SR)
-g[a0:a1] = db(-4); g[a0 - 480:a0] = np.linspace(1, db(-4), 480); g[a1:a1 + 2400] = np.linspace(db(-4), 1, 2400)
-s1 = s1 * g[:, None]
+# v3.4: the first sentence is a new single take (s1a.mp3: "...משנה את כללי המשחק בעולם כולו!" in one breath,
+# client: it must not sound spliced). The rest of S1 ("ובכללית...") stays the original take, at the same time.
+NEW_AT, OLD_FROM, OLD_SHIFT = 1.3, 4.42, 1.0   # POC times: new take starts at 1.3; old "ובכללית" (src 4.539) lands at 5.539
+s1a = load(P / "vo" / "s1a.mp3")
+s1 = np.zeros((int((11.62 + OLD_SHIFT - VO1) * SR), 2), np.float32)
+place(s1, seg(s1a, 0.0, 4.05, fade=0.06), NEW_AT - VO1, db(-2.2))           # matched to the old take's speech level
+place(s1, seg(vo_src, OLD_FROM, 11.62), OLD_FROM + OLD_SHIFT - VO1)
 vo = np.zeros_like(m)
-place(vo, vo_chain(seg(s1, 0.0, 11.42)), VO1)
-w1 = word_times("s1", VO1, parts=[(7, 99, VO1 - (CUT_B - CUT_A))])
+place(vo, vo_chain(s1), VO1)
+w1 = word_times("s1a", NEW_AT) + word_times("s1", OLD_SHIFT)[9:]
 # v3.1: calmer opening (client: too many cuts). Five images instead of twelve.
 cuts1 = [0.49, 5.45, 8.36, 10.0, 12.0]   # v3.2: earth holds through "בעולם כולו"
 s = np.zeros_like(m)

@@ -2,6 +2,12 @@
 
 Audio tags in brackets are delivery directions, not spoken. Niqqud marks pronunciation only.
 
+## v3.4: new opening sentence (client: "בעולם כולו" must not sound spliced)
+
+| file | used for | prompt |
+|---|---|---|
+| `s1a.mp3` | S1, first sentence only (the rest of S1 is still `s1_take_from_test.mp3`) | [energetic, charismatic, one continuous flowing sentence, no pause] מַהְפֶּכֶת הבינה המלאכותית משנה את כללי המשחק בעולם כולו! |
+
 ## v3.1 additions (client feedback: fill the long silences, calmer "מהתשתית", plural "כלי AI")
 
 | file | used for | prompt |
