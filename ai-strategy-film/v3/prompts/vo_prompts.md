@@ -6,7 +6,7 @@ Audio tags in brackets are delivery directions, not spoken. Niqqud marks pronunc
 
 | file | used for | prompt |
 |---|---|---|
-| `s1a.mp3` | S1, first sentence only (the rest of S1 is still `s1_take_from_test.mp3`) | [energetic, charismatic, one continuous flowing sentence, no pause] מַהְפֵּכַת הבינה המלאכותית משנה את כללי המשחק בעולם כולו! |
+| `s1a.mp3` | S1, first sentence only (the rest of S1 is still `s1_take_from_test.mp3`) | [energetic, charismatic, one continuous flowing sentence, no pause] מַהְפֵּכָת הבינה המלאכותית משנה את כללי המשחק בעולם כולו! |
 
 ## v3.1 additions (client feedback: fill the long silences, calmer "מהתשתית", plural "כלי AI")
 
