@@ -62,3 +62,7 @@ The static build needs no secrets. Future integrations:
 - No accounts, community reviews, moderation or admin UI in the static build (the schema supports them). Saved items, notes and DNA stay in the browser.
 - noshscore.com and overpass-api.de were not reachable from the build environment, so the existing Noshscore database and OSM data are not imported yet.
 - Web Share and downloads are blocked inside the hosted viewer. DNA cards render as images you long-press to save, plus a copyable link.
+
+## Private preview
+
+`index.html` carries `noindex, nofollow` robots tags so search engines don't list the site. Remove them only when the site is ready to launch publicly.
