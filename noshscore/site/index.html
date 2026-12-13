@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noshscore. — New York is your menu</title>
+<meta name="claude:search" content="Noshscore is a kosher restaurant discovery site for New York City and its suburbs, with an interactive 3D miniature city map, a culinary personality quiz with live sliders, a 3D skyline of restaurant matches, a spinning restaurant roulette with a yellow taxi, and curated food trails. Warm cream editorial design with tomato red accents, like a boutique travel guide or food magazine.">
+<meta name="description" content="New York is your menu. Discover kosher restaurants across NYC, New Jersey, Long Island and Rockland with Nosh City, Nosh DNA, Skyline, Roulette and Trails.">
+<meta property="og:title" content="noshscore. — New York is your menu">
+<meta property="og:description" content="Find food that gets you. A new way to discover kosher food in New York.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/app-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="#home" aria-label="noshscore home"><img src="img/logo-nav.webp" alt="noshscore." width="168" height="56"></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#explore" data-nav="explore">Explore</a>
+      <a href="#city" data-nav="city">Nosh City</a>
+      <a href="#skyline" data-nav="skyline">Skyline</a>
+      <a href="#dna" data-nav="dna">Nosh DNA</a>
+      <a href="#trails" data-nav="trails">Trails</a>
+    </nav>
+    <div class="top-act">
+      <a class="ghost-link" href="#my-nosh" data-nav="my-nosh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved <span class="count" id="saved-count"></span></a>
+      <button class="ghost-link" id="signin-btn" type="button">Sign in</button>
+      <a class="btn btn-red" href="#dna">Find my nosh</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="More experiences" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="demo-strip" id="demo-strip"><span class="d">Example build: restaurant listings come from public web guides and haven't been checked with certifying agencies yet.</span><span class="m">Example build · listings not yet verified.</span> <a href="#data-sources">How we got the data</a></div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="loading" id="boot"><span class="dot"></span> Finding something delicious…</div>
+</main>
+
+<nav class="bottom-nav" aria-label="Mobile">
+  <a href="#home" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+  <a href="#city" data-nav="city"><svg viewBox="0 0 24 24"><path d="M3 21V10l5-3v14M8 21V4l7 3v14M15 21v-9l6 2v7M2 21h20"/></svg>City</a>
+  <a href="#dna" data-nav="dna"><svg viewBox="0 0 24 24"><path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12M9 7h6M9 17h6"/></svg>DNA</a>
+  <a href="#explore" data-nav="explore"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>Explore</a>
+  <a href="#my-nosh" data-nav="my-nosh"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved</a>
+</nav>
+
+<div class="sheet" id="menu-sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="More experiences">
+    <button class="x" data-close type="button" aria-label="Close">×</button>
+    <p class="kicker">More to nosh on</p>
+    <div class="menu-grid">
+      <a href="#explore"><b>Explore</b><span>Search every spot</span></a>
+      <a href="#city"><b>Nosh City</b><span>The 3D miniature map</span></a>
+      <a href="#skyline"><b>Skyline</b><span>Good taste rises</span></a>
+      <a href="#dna"><b>Nosh DNA</b><span>Your appetite's personality</span></a>
+      <a href="#roulette"><b>Roulette</b><span>Let fate pick your plate</span></a>
+      <a href="#trails"><b>Trails</b><span>Culinary adventures</span></a>
+      <a href="#shabbat"><b>Shabbat</b><span>Get Shabbat ready</span></a>
+      <a href="#my-nosh"><b>My Nosh</b><span>Your little black book</span></a>
+      <a href="#methodology"><b>Methodology</b><span>Scores &amp; matching</span></a>
+      <a href="#data-sources"><b>Data sources</b><span>Where it all comes from</span></a>
+      <a href="#about"><b>About</b><span>Who we are</span></a>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="dialog" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <button class="x" data-close type="button" aria-label="Close">×</button>
+    <div id="dialog-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/OrbitControls.js"></script>
+<script src="js/core.js"></script>
+<script src="js/city.js"></script>
+<script src="js/skyline.js"></script>
+<script src="js/pages.js"></script>
+</body>
+</html>
