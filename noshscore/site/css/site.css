@@ -760,3 +760,10 @@ html{overflow-x:clip}
 }
 .wheel{filter:none}
 .wheel-wrap{border-radius:50%;box-shadow:0 18px 34px -10px rgba(36,44,41,.28)}
+
+/* menu: personal card */
+.me-card{display:flex;align-items:center;gap:14px;background:var(--tomato);color:#fff;border-radius:18px;padding:14px 18px;text-decoration:none;margin:4px 0 18px}
+.me-card svg{width:30px;height:30px;flex:none;fill:#fff}
+.me-card b{font-family:var(--serif);font-size:22px;display:block}
+.me-card small{font-size:13px;opacity:.9}
+.me-card i{margin-left:auto;font-style:normal;font-size:22px}

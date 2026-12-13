@@ -344,6 +344,7 @@ function dna(param){
     <div class="pcard-col">
       <div id="persona">${personaInner(p)}</div>
       <div class="row" style="margin-top:16px"><a class="btn btn-red" href="#explore" id="dna-find">Find restaurants that get me</a><button class="btn" type="button" id="dna-share">Share my Nosh DNA</button></div>
+      <p class="small muted" style="margin-top:12px">Your Nosh DNA is saved automatically to <a href="#my-nosh"><b>My Nosh</b></a>, next to your saved spots.</p>
     </div>
   </div></section>
   <section class="band band-white"><div class="wrap">
@@ -811,9 +812,9 @@ function myNosh(){
   const favHoods = Object.entries(saved.reduce((m,r)=>(m[r.neighborhood]=(m[r.neighborhood]||0)+1,m),{})).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const recs = topMatches(4, r=>!S.saved.includes(r.slug));
   const notes = Object.entries(S.notes).filter(([s,v])=>v && S.bySlug[s]);
-  return `${head('My Nosh', 'Your little black book of great food.', 'Good taste deserves to be remembered. Everything here is saved on this device — sign-in to sync across devices is coming.')}
+  return `${head('My Nosh', 'Your Nosh DNA and your little black book, in one place.', 'Good taste deserves to be remembered. Everything here is saved on this device — sign-in to sync across devices is coming.')}
   <section class="wrap" style="padding-bottom:70px;display:grid;gap:28px">
-    <div class="persona">${personaInner(p)}</div>
+    <div><p class="kicker">Your Nosh DNA</p><div class="persona">${personaInner(p)}</div></div>
     <div class="row"><a class="btn btn-green" href="#dna">Tune my Nosh DNA</a><a class="btn" href="#skyline">See my personal skyline</a>${S.saved.length>=2?'<a class="btn" href="#t-mine">My trail</a>':''}</div>
     <div><h2 style="font-size:34px;margin-bottom:16px">Places to go.</h2>${saved.length?`<div class="grid">${saved.map(r=>N.card(r)).join('')}</div>`:`<div class="empty"><h3>Your list is hungry.</h3><p class="muted" style="margin-bottom:16px">Tap the heart on any spot to save it for your next nosh.</p><a class="btn btn-red" href="#explore">Find something delicious</a></div>`}</div>
     ${S.savedTrails.length?`<div><h2 style="font-size:30px;margin-bottom:16px">Saved trails</h2><div class="trail-cards">${S.savedTrails.map(trailById).filter(Boolean).map(trailCard).join('')}</div></div>`:''}
