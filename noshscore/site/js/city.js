@@ -108,8 +108,57 @@ M.mount = (root, opts={}) => {
   });
   st.svg.addEventListener('click', e => { if(opts.onRegionTap) return; const m = e.target.closest('.mk'); if(m){ e.stopPropagation(); M.select(m.dataset.slug, true); return; } if(!e.target.closest('.rg') && st.region) M.selectRegion(''); });
   st.svg.addEventListener('keydown', e => { const m = e.target.closest('.mk'); if(m && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); M.select(m.dataset.slug, true); } });
+  st.cur = {s:1, tx:0, ty:0};
+  if(!opts.mini) gestures();
   return M;
 };
+
+/* ---------- pinch / pan / wheel zoom, kept inside the map ---------- */
+const ZMAX = 8;
+function clampCam(c){ c.s = Math.max(1, Math.min(ZMAX, c.s)); c.tx = Math.min(0, Math.max(W - W*c.s, c.tx)); c.ty = Math.min(0, Math.max(H - H*c.s, c.ty)); return c; }
+function applyCam(c, animate){
+  clampCam(c); st.cur = c;
+  st.svg.classList.toggle('dragging', !animate);
+  st.cam.style.transform = `translate(${c.tx}px, ${c.ty}px) scale(${c.s})`;
+  st.svg.style.setProperty('--z', c.s);
+  st.svg.style.touchAction = c.s > 1.01 ? 'none' : 'pan-y';
+  st.root.classList.toggle('map-zoomed', c.s > 1.01);
+}
+function settle(){ // after a gesture: re-lay markers for the new zoom so they stay tappable
+  st.svg.classList.remove('dragging');
+  if(Math.abs(st.zoom - st.cur.s) > .05){ st.zoom = st.cur.s; drawMarks(); if(st.sel) st.svg.querySelectorAll('.mk').forEach(m => m.classList.toggle('sel', m.dataset.slug===st.sel)); }
+}
+const toSvg = (x, y) => { const b = st.svg.getBoundingClientRect(), k = b.width / W; return [(x - b.left)/k, (y - b.top)/k]; };
+function zoomAt(ux, uy, s, animate){ const c = st.cur, wx = (ux - c.tx)/c.s, wy = (uy - c.ty)/c.s; applyCam({s, tx: ux - wx*Math.max(1,Math.min(ZMAX,s)), ty: uy - wy*Math.max(1,Math.min(ZMAX,s))}, animate); }
+M.zoomBy = f => { if(!st) return; zoomAt(W/2, H/2, st.cur.s*f, true); clearTimeout(st.zt); st.zt = setTimeout(settle, 450); };
+M.resetView = () => { if(!st) return; if(st.region) M.selectRegion(st.region, true); else { applyCam({s:1,tx:0,ty:0}, true); setTimeout(settle, 450); } };
+function gestures(){
+  const svg = st.svg; svg.style.touchAction = 'pan-y';
+  let pts = new Map(), g = null, moved = false;
+  const start = () => {
+    const a = [...pts.values()];
+    if(a.length >= 2){ const [p,q] = a; const m = toSvg((p.x+q.x)/2, (p.y+q.y)/2); g = {mode:'pinch', d:Math.hypot(p.x-q.x, p.y-q.y), s:st.cur.s, wx:(m[0]-st.cur.tx)/st.cur.s, wy:(m[1]-st.cur.ty)/st.cur.s}; }
+    else if(a.length === 1 && st.cur.s > 1.01){ const p = a[0]; g = {mode:'pan', x:p.x, y:p.y, tx:st.cur.tx, ty:st.cur.ty}; }
+    else g = null;
+  };
+  svg.addEventListener('pointerdown', e => { if(e.pointerType==='mouse' && e.button!==0) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if(pts.size===1) moved = false; start(); });
+  svg.addEventListener('pointermove', e => {
+    if(!pts.has(e.pointerId)) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if(!g) return;
+    const a = [...pts.values()];
+    if(g.mode==='pinch' && a.length>=2){ const [p,q]=a, d=Math.hypot(p.x-q.x,p.y-q.y), m=toSvg((p.x+q.x)/2,(p.y+q.y)/2), s=Math.max(1,Math.min(ZMAX, g.s*d/g.d)); applyCam({s, tx:m[0]-g.wx*s, ty:m[1]-g.wy*s}); moved = true; }
+    else if(g.mode==='pan'){ const k = svg.getBoundingClientRect().width / W, dx=(e.clientX-g.x)/k, dy=(e.clientY-g.y)/k; if(Math.abs(dx)+Math.abs(dy) > 4) moved = true; if(moved){ applyCam({s:st.cur.s, tx:g.tx+dx, ty:g.ty+dy}); if(e.pointerType==='mouse') svg.style.cursor='grabbing'; } }
+  });
+  const end = e => { if(!pts.delete(e.pointerId)) return; svg.style.cursor=''; if(pts.size){ start(); } else { g = null; settle(); } };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); svg.addEventListener('pointerleave', e => { if(e.pointerType==='mouse') end(e); });
+  // a drag or pinch should not count as a tap on a region or restaurant
+  svg.addEventListener('click', e => { if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  // two-finger touches: stop the page from scrolling or zooming while pinching the map
+  svg.addEventListener('touchmove', e => { if(e.touches.length > 1 || st.cur.s > 1.01) e.preventDefault(); }, {passive:false});
+  svg.addEventListener('touchstart', e => { if(e.touches.length > 1) e.preventDefault(); }, {passive:false});
+  svg.addEventListener('gesturestart', e => e.preventDefault());
+  // trackpad pinch (ctrl+wheel) and ctrl/cmd + scroll zoom the map, plain scrolling still scrolls the page
+  svg.addEventListener('wheel', e => { if(!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const [ux,uy] = toSvg(e.clientX, e.clientY); zoomAt(ux, uy, st.cur.s * Math.exp(-e.deltaY*.01)); clearTimeout(st.zt); st.zt = setTimeout(settle, 200); }, {passive:false});
+}
 const pxPerUnit = () => (st.svg.getBoundingClientRect().width || 360) / W;
 
 function layout(region){
@@ -129,8 +178,13 @@ function layout(region){
   return {pos, rad, list};
 }
 function drawMarks(){
-  const g = st.svg.querySelector('.marks'); if(!st.region){ g.innerHTML=''; st.pos={}; return; }
-  const {pos, rad, list} = layout(st.region); st.pos = pos; st.rad = rad;
+  const g = st.svg.querySelector('.marks');
+  const regs = st.region ? [st.region] : (st.zoom > 1.6 ? [...new Set(S.data.map(r=>r.region))] : []);
+  st.svg.classList.toggle('zin', !st.region && st.zoom > 1.6);
+  if(!regs.length){ g.innerHTML=''; st.pos={}; return; }
+  let pos = {}, rad = 0, list = [];
+  regs.forEach(rg => { const L = layout(rg); Object.assign(pos, L.pos); rad = L.rad; list = list.concat(L.list); });
+  st.pos = pos; st.rad = rad;
   const fn = st.filter || (()=>true);
   const cc = {meat:'#C0392B', dairy:'#4F86B5', pareve:'#6E9E57'};
   g.innerHTML = list.map((r,i) => { const [x,y]=pos[r.slug], on=fn(r), c=cc[r.kosher_category]||'#9A958C';
@@ -148,8 +202,7 @@ function camTo(region){
   let s=1, tx=0, ty=0;
   if(region){ const [x0,y0,x1,y1] = bbox(REG[region].pts), bw=x1-x0, bh=y1-y0;
     s = Math.max(1, Math.min(4.2, Math.min(W/bw, H/bh)*.62)); const cx=(x0+x1)/2, cy=(y0+y1)/2; tx = W/2 - cx*s; ty = H/2 - cy*s; }
-  st.zoom = s; st.cam.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
-  st.svg.style.setProperty('--z', s);
+  st.zoom = s; applyCam({s, tx, ty}, true);
 }
 M.selectRegion = (name, silent) => {
   if(!st) return; st.region = name || ''; st.sel = null;

@@ -10,6 +10,81 @@ const goExplore = patch => { S.filters = Object.assign({}, DEF_F, {sort:S.filter
 const trailById = id => N.TRAILS.find(t=>t.id===id);
 const trailStops = t => t.stops.map(s=>S.bySlug[s]).filter(Boolean);
 
+/* ---------- search autocomplete ---------- */
+const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’'`]/g,'').replace(/[^a-z0-9&$ ]+/g,' ').replace(/\s+/g,' ').trim();
+let SUG = null;
+function sugIndex(){
+  if(SUG) return SUG;
+  const by = (k) => S.data.reduce((m,r)=>(m[r[k]]=(m[r[k]]||0)+1,m),{});
+  const hoods = by('neighborhood'), regs = by('region');
+  SUG = [
+    ...S.data.map(r=>({kind:'Restaurant', label:r.name, sub:`${r.neighborhood} · ${r.cuisine_types.slice(0,2).join(', ')}`, img:N.cut(r), go:'r-'+r.slug, w:3, alt:norm(r.cuisine_types.join(' '))})),
+    ...Object.entries(regs).map(([n,c])=>({kind:'Area', label:n, sub:`${c} spot${c>1?'s':''}`, f:{region:n}, w:5})),
+    ...Object.entries(hoods).filter(([n])=>!regs[n]).map(([n,c])=>({kind:'Neighborhood', label:n, sub:`${c} spot${c>1?'s':''}`, f:{q:n}, w:4})),
+    ...N.CRAVINGS.map(c=>({c, k:count(c.t)})).filter(x=>x.k).map(({c,k})=>({kind:'Craving', label:c.label, sub:`${c.quip} · ${k} spot${k>1?'s':''}`, img:'img/'+(N.CUT[c.id]||'cut-knish')+'.webp', f:{cuisine:c.id}, w:6, cid:c.id})),
+    ...['meat','dairy','pareve'].map(k=>({kind:'Kosher', label:N.CAT_LABEL[k], sub:`${count(r=>r.kosher_category===k)} spots`, f:{cat:k}, w:2})),
+  ].map(x=>Object.assign(x,{n:norm(x.label)}));
+  return SUG;
+}
+function suggest(q){
+  const nq = norm(q); if(!nq) return [];
+  const toks = nq.split(' ').filter(t=>t && !['in','the','a','and','of','near','at','for','kosher'].includes(t));
+  if(!toks.length) return [];
+  const score = x => { const words = x.n.split(' ');
+    if(x.n.startsWith(nq)) return 100 + x.w;
+    if(toks.every(t=>words.some(w=>w.startsWith(t)))) return 70 + x.w;
+    if(toks.every(t=>x.n.includes(t))) return 40 + x.w;
+    if(x.alt && toks.every(t=>x.alt.includes(t))) return 20 + x.w;
+    return 0; };
+  const out = sugIndex().map(x=>[x,score(x)]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]||a[0].label.length-b[0].label.length).map(a=>a[0]);
+  // combos like “Pizza in Brooklyn”: a craving token plus an area or neighborhood token
+  if(toks.length>1){
+    const idx = sugIndex(), cr = idx.filter(x=>x.kind==='Craving'), pl = idx.filter(x=>x.kind==='Area'||x.kind==='Neighborhood');
+    const hit = (x,t) => x.n.split(' ').some(w=>w.startsWith(t));
+    for(const c of cr) for(const p of pl){ if(!toks.every(t=>hit(c,t)||hit(p,t)) || !toks.some(t=>hit(c,t)) || !toks.some(t=>hit(p,t))) continue;
+      const crav = N.CRAVINGS.find(z=>z.id===c.cid), k = S.data.filter(r=>crav.t(r) && (p.kind==='Area'?r.region===p.label:r.neighborhood===p.label)).length;
+      if(k) out.unshift({kind:'Combo', label:`${c.label} in ${p.label}`, sub:`${k} spot${k>1?'s':''}`, img:c.img, f:Object.assign({cuisine:c.cid}, p.kind==='Area'?{region:p.label}:{q:p.label})}); }
+  }
+  return out.slice(0,7);
+}
+const hl = (label, q) => { const toks = norm(q).split(' ').filter(t=>t.length); let h = esc(label);
+  toks.sort((a,b)=>b.length-a.length).forEach(t=>{ h = h.replace(new RegExp('(^|[^a-z])('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'), (m,a,b)=>a+'<mark>'+b+'</mark>'); }); return h; };
+function pickSuggestion(x){
+  if(x.go){ location.hash = x.go; return; }
+  S.filters = Object.assign({}, DEF_F, {sort:S.filters.sort||'match'}, x.f); N.persist();
+  if(location.hash === '#explore') render(); else location.hash = 'explore';
+}
+N.autocomplete = (input) => {
+  const form = input.closest('form'); form.classList.add('ac-host');
+  const id = input.id + '-ac', list = document.createElement('ul');
+  list.id = id; list.className = 'ac'; list.setAttribute('role','listbox'); list.hidden = true; form.appendChild(list);
+  input.setAttribute('role','combobox'); input.setAttribute('aria-autocomplete','list'); input.setAttribute('aria-controls', id); input.setAttribute('aria-expanded','false');
+  let items = [], act = -1;
+  const close = () => { list.hidden = true; act = -1; input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); };
+  const paint = () => { list.querySelectorAll('li').forEach((li,i)=>{ li.setAttribute('aria-selected', i===act); if(i===act){ input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({block:'nearest'}); } }); };
+  const open = () => {
+    items = suggest(input.value); act = -1;
+    if(!items.length){ list.innerHTML = input.value.trim().length>1 ? `<li class="ac-none" role="presentation">No matches yet. Try a craving, like “bagels”.</li>` : ''; list.hidden = !list.innerHTML; input.setAttribute('aria-expanded', !list.hidden); return; }
+    list.innerHTML = items.map((x,i)=>`<li id="${id}-${i}" role="option" data-i="${i}">${x.img?`<img src="${x.img}" alt="">`:`<span class="ac-ic">${x.kind==='Kosher'?'K':'⌖'}</span>`}<span class="ac-t"><b>${hl(x.label, input.value)}</b><small>${esc(x.sub)}</small></span><em>${x.kind==='Combo'?'Search':x.kind}</em></li>`).join('');
+    list.hidden = false; input.setAttribute('aria-expanded','true');
+  };
+  input.addEventListener('input', open);
+  input.addEventListener('focus', () => { if(innerWidth < 820) setTimeout(()=>input.scrollIntoView({block:'start', behavior:N.reduced?'auto':'smooth'}), 250); if(input.value.trim()) open(); });
+  input.addEventListener('keydown', e => {
+    if(list.hidden && (e.key==='ArrowDown')){ open(); return; }
+    if(list.hidden) return;
+    if(e.key==='ArrowDown'){ e.preventDefault(); act = Math.min(items.length-1, act+1); paint(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); act = Math.max(-1, act-1); paint(); }
+    else if(e.key==='Tab' && items.length && !e.shiftKey){ const x = items[Math.max(0,act)]; if(norm(x.label)!==norm(input.value)){ e.preventDefault(); input.value = x.label; open(); } }
+    else if(e.key==='Enter' && act>=0){ e.preventDefault(); const x=items[act]; close(); pickSuggestion(x); }
+    else if(e.key==='Escape'){ close(); }
+  });
+  list.addEventListener('pointerdown', e => e.preventDefault()); // keep focus so the tap registers
+  list.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if(!li) return; const x = items[+li.dataset.i]; close(); input.blur(); pickSuggestion(x); });
+  input.addEventListener('blur', () => setTimeout(close, 120));
+  form.addEventListener('submit', close);
+};
+
 /* ---------- shared bits ---------- */
 const footer = () => `
 <footer class="foot"><div class="wrap foot-grid">
@@ -188,6 +263,7 @@ ${footer()}`;
 function homeStreet(){ const el=$('#home-street'); if(!el) return; const top=topMatches(innerWidth<720?5:6); N.Street.render(el, top.map(r=>({r, v:N.match(r), label:'≈'+N.match(r)+'%', sub:r.cuisine_types[0]})), {onPick:s=>location.hash='r-'+s}); }
 function mountHome(){
   $('#home-search').onsubmit = e => { e.preventDefault(); goExplore({q:$('#hq').value}); };
+  N.autocomplete($('#hq'));
   $$('[data-region-go]').forEach(b=>b.onclick=()=>{ S.pendingRegion=b.dataset.regionGo; location.hash='city'; });
   N.Map.mount($('#home-map'), {mini:true, onRegionTap:n=>{ S.pendingRegion=n; location.hash='city'; }});
   homeStreet();
@@ -354,7 +430,8 @@ function city(){
     <div class="city2">
       <div class="mapbox" id="map-stage">${N.Map.svg()}
         <div class="map-ui"><button class="pill" type="button" id="m-back" hidden>← Whole city</button><button class="pill" type="button" id="c-near">Near me</button></div>
-        <span class="map-note hand">Illustrated. Not to scale. Very much to taste.</span>
+        <span class="map-note hand">Pinch to zoom. Not to scale. Very much to taste.</span>
+        <div class="zoom-ctl" role="group" aria-label="Map zoom"><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-out" aria-label="Zoom out">−</button></div>
         <div id="map-pop"></div><div id="taxi-ui"></div>
       </div>
       <aside class="hood-panel" id="hood-panel" aria-live="polite"></aside>
@@ -398,6 +475,7 @@ function mountCity(){
   });
   $('#map-stage').addEventListener('click', e => { if(e.target.closest('[data-close-pop]')){ $('#map-pop').innerHTML=''; e.stopPropagation(); } }, true);
   $('#m-back').onclick = () => M.selectRegion('');
+  $('#z-in').onclick = () => M.zoomBy(1.6); $('#z-out').onclick = () => M.zoomBy(1/1.6);
   $$('[data-ccat]').forEach(b=>b.onclick=()=>{ F.cat=b.dataset.ccat; $$('[data-ccat]').forEach(x=>x.setAttribute('aria-pressed', x===b)); refilter(); });
   $$('[data-ct]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ct; F[k] = k==='minMatch' ? (F.minMatch?0:75) : !F[k]; b.setAttribute('aria-pressed', !!F[k]); refilter(); if(k==='open' && F.open && !S.data.some(r=>N.openState(r)?.open)) N.toast('Opening hours are only known for a few spots so far.'); });
   $('#c-near').onclick = () => nearMe(p => { let best=null, bd=1e9; S.data.forEach(r=>{ const d=N.km(r,p); if(d<bd){bd=d;best=r;} }); if(best){ M.select(best.slug); N.toast(`Closest in our sample: ${best.name}, about ${bd.toFixed(1)} km away.`); } });
@@ -526,6 +604,7 @@ function mountExplore(){
     $('#ex-here') && ($('#ex-here').onclick = () => nearMe(p=>{ f.here=p; run(); }));
   };
   $('#ex-form').onsubmit = e => { e.preventDefault(); f.q=$('#ex-q').value; run(); };
+  N.autocomplete($('#ex-q'));
   let deb; $('#ex-q').oninput = e => { clearTimeout(deb); deb=setTimeout(()=>{ f.q=e.target.value; run(); }, 180); };
   $('#ex-region').onchange = e => { f.region=e.target.value; run(); };
   $('#ex-cuisine').onchange = e => { f.cuisine=e.target.value; run(); };

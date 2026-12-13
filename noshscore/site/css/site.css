@@ -727,3 +727,23 @@ svg.nmap{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-
 .mapbox svg.nmap{max-height:min(78vh,780px)}
 .pc-art{aspect-ratio:16/9}
 .sky-card .pop-art{aspect-ratio:2/1}
+.nmap.dragging .cam{transition:none}
+.zoom-ctl{position:absolute;right:10px;top:50px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.zoom-ctl button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);font:700 22px/1 var(--sans);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.zoom-ctl button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.mapbox.map-zoomed svg.nmap{cursor:grab}
+/* autocomplete */
+.ac-host{position:relative;z-index:25}
+.hero2{overflow:visible;overflow-x:clip}
+.ac{position:absolute;left:0;right:0;top:calc(100% + 8px);margin:0;padding:6px;list-style:none;background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);max-height:min(60vh,420px);overflow:auto;z-index:30;text-align:left}
+.ac li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border-radius:14px;cursor:pointer}
+.ac li[aria-selected=true],.ac li:hover{background:#F6E2A6}
+.ac img{width:40px;height:34px;object-fit:contain}
+.ac-ic{width:34px;height:34px;border-radius:50%;background:#D6E6C4;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:15px;margin:auto}
+.ac-t b{display:block;font:600 16.5px/1.2 var(--serif)}
+.ac-t b mark{background:none;color:var(--tomato);font-weight:700}
+.ac-t small{display:block;color:var(--gray);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);border:1px solid var(--sand);border-radius:999px;padding:2px 7px}
+.ac .ac-none{display:block;cursor:default;color:var(--gray);font-size:14px}
+.ac .ac-none:hover{background:none}
+.nmap.zin .pin,.nmap.zin .ricon,.nmap.zin .rlabel{opacity:0}
