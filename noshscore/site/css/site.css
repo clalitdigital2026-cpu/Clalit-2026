@@ -747,3 +747,16 @@ svg.nmap{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-
 .ac .ac-none{display:block;cursor:default;color:var(--gray);font-size:14px}
 .ac .ac-none:hover{background:none}
 .nmap.zin .pin,.nmap.zin .ricon,.nmap.zin .rlabel{opacity:0}
+/* roulette: button on top, wheel can never widen the page */
+html{overflow-x:clip}
+.wheel-wrap{overflow-x:clip;overflow-y:visible}
+#wheel-holder{overflow-x:clip;padding-top:6px}
+.spin-bar{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:16px;text-align:center}
+.spin-bar .btn{font-size:17px;padding:14px 34px;box-shadow:3px 3px 0 var(--ink);border-color:var(--ink)}
+#reveal{margin-top:18px;scroll-margin-top:80px}
+@media (max-width:820px){
+  .roul-main .wheel-wrap{width:min(100%,320px)}
+  .spin-bar{position:sticky;top:var(--hdr,89px);z-index:15;background:rgba(248,241,227,.95);padding:8px 0;margin-inline:calc(-1 * clamp(16px,4vw,40px))}
+}
+.wheel{filter:none}
+.wheel-wrap{border-radius:50%;box-shadow:0 18px 34px -10px rgba(36,44,41,.28)}

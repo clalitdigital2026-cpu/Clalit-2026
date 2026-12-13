@@ -703,12 +703,13 @@ function rSegs(list){ const segs=[]; for(const id of WHEEL_GROUPS){ const c=N.CR
 function roulette(){
   const f = S.rf;
   return `${head('Nosh Roulette', 'Can’t decide?', '<span class="serif" style="font-style:italic;font-size:1.25em;color:var(--ink)">Let fate pick your plate.</span> Because nobody wants another twenty-minute conversation about where to eat.')}
-  <section class="wrap" style="padding-bottom:70px"><div class="split" style="align-items:start">
-    <div>
+  <section class="wrap" style="padding-bottom:70px"><div class="split roul-grid" style="align-items:start">
+    <div class="roul-main">
+      <div class="spin-bar"><button class="btn btn-red" type="button" id="spin">Spin the Nosh Wheel</button><span class="small muted" id="r-elig-top"></span></div>
       <div id="wheel-holder"></div>
-      <div style="text-align:center;margin-top:22px"><button class="btn btn-red" type="button" id="spin" style="font-size:17px;padding:14px 30px">Spin the Nosh Wheel</button></div>
+      <div id="reveal" aria-live="polite"></div>
     </div>
-    <div>
+    <div class="roul-rules">
       <div class="panel" style="margin-bottom:18px"><h2 style="font-size:26px">House rules</h2><p class="small muted" style="margin-bottom:12px">The wheel only lands on real spots that pass every rule.</p>
         <div class="filters" style="margin:0">
           <select class="select" id="rf-region" aria-label="Region"><option value="">Anywhere</option>${N.REGIONS.filter(r=>count(x=>x.region===r)).map(r=>`<option ${f.region===r?'selected':''}>${r}</option>`).join('')}</select>
@@ -719,13 +720,12 @@ function roulette(){
           <button class="pill" type="button" data-rt="minMatch" aria-pressed="${f.minMatch>0}">DNA match 70%+</button>
           <button class="pill" type="button" data-rt="useDna" aria-pressed="${f.useDna}">Lean toward my DNA</button>
         </div><p class="small muted" style="margin-top:10px" id="r-elig"></p></div>
-      <div id="reveal" aria-live="polite"></div>
     </div>
   </div></section>${footer()}`;
 }
 function mountRoulette(){
   let rot = 0, spinning = false, segs = [];
-  const draw = () => { const l = rEligible(); segs = rSegs(l); const labels = [...segs.map(s=>s.label), 'Surprise']; $('#wheel-holder').innerHTML = wheelSvg(labels, 'wheel'); $('#wheel').style.transform=`rotate(${rot}deg)`; $('#r-elig').textContent = `${l.length} eligible spot${l.length===1?'':'s'}.`; $('#spin').disabled = !l.length;
+  const draw = () => { const l = rEligible(); segs = rSegs(l); const labels = [...segs.map(s=>s.label), 'Surprise']; $('#wheel-holder').innerHTML = wheelSvg(labels, 'wheel'); $('#wheel').style.transform=`rotate(${rot}deg)`; $('#r-elig').textContent = `${l.length} eligible spot${l.length===1?'':'s'}.`; $('#r-elig-top').textContent = `${l.length} real spot${l.length===1?'':'s'} on the wheel`; $('#spin').disabled = !l.length;
     if(!l.length) $('#reveal').innerHTML = `<div class="empty"><h3>Your filters are a little too picky.</h3><p class="muted">No spot passes every rule${S.rf.open?' — and very few places have published hours yet':''}. Loosen one and spin again.</p></div>`; };
   const set = () => { N.persist(); draw(); };
   $('#rf-region').onchange = e => { S.rf.region=e.target.value; set(); };
@@ -743,7 +743,7 @@ function mountRoulette(){
     const n = segs.length+1, segAngle = 360/n, target = 360 - (si+.5)*segAngle + (Math.random()-.5)*segAngle*.6;
     rot = rot - (rot%360) + 360*5 + target;
     const wheel = $('#wheel'); wheel.style.transitionDuration = N.reduced ? '0s' : '4.6s'; wheel.style.transform = `rotate(${rot}deg)`;
-    setTimeout(() => { spinning=false; reveal(r, si===segs.length ? 'Surprise' : segs[si].label); }, N.reduced ? 50 : 4700);
+    setTimeout(() => { spinning=false; reveal(r, si===segs.length ? 'Surprise' : segs[si].label); if(innerWidth<820) $('#reveal').scrollIntoView({behavior:N.reduced?'auto':'smooth', block:'start'}); }, N.reduced ? 50 : 4700);
   };
   $('#reveal').addEventListener('click', e => { const b=e.target.closest('[data-act]'); if(!b) return; const s=b.dataset.slug;
     if(b.dataset.act==='again') $('#spin').click();
