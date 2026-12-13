@@ -1,6 +1,6 @@
 # noshscore. — New York is your menu
 
-A kosher restaurant discovery site for New York City, New Jersey, Long Island and Rockland, built around five connected experiences: **Nosh City** (an interactive 3D miniature of New York), **Nosh DNA** (a live culinary-personality matcher), **Nosh Skyline** (3D rankings), **Nosh Roulette** (with a yellow-taxi ride), and **Nosh Trails**.
+A kosher restaurant discovery site for New York City, New Jersey, Long Island and Rockland, built around five connected experiences: **Nosh City** (a hand-drawn, clickable SVG map of New York), **Nosh DNA** (a live culinary-personality matcher), **Nosh Skyline** (an illustrated street where taller means better), **Nosh Roulette** (with a yellow-taxi ride), and **Nosh Trails**.
 
 This is an **example build**. The restaurant data comes from public web listings and is labeled as unverified throughout the UI.
 
@@ -19,14 +19,13 @@ Hash routes: `#home #city #skyline #dna #explore #roulette #trails #t-<slug> #r-
 
 | Path | What |
 |---|---|
-| `site/index.html`, `site/css/site.css` | Shell and design system (Fraunces + Manrope; cream / tomato red / sage / Hudson blue) |
+| `site/index.html`, `site/css/site.css` | Shell and design system (Fraunces, Manrope and Caveat, served locally from `site/fonts/` under the OFL; cream / tomato red / sage / turquoise / mustard, ink outlines and offset “comic” shadows) |
 | `site/js/core.js` | State, persistence (localStorage, guest mode), matching algorithm, archetypes, geography, components |
-| `site/js/city.js` | Nosh City in Three.js: orthographic camera, instanced buildings, restaurant storefronts, taxis, boats, time-of-day lighting, trails, taxi ride |
-| `site/js/skyline.js` | Nosh Skyline in Three.js: animated building heights on an honest 0–100 scale, grouping, dimming |
+| `site/js/city.js` | Nosh City: an illustrated SVG map (no WebGL). Hand-drawn region shapes, tap-to-zoom, restaurant markers grouped by neighborhood, taxi ride, trail routes |
+| `site/js/skyline.js` | Nosh Skyline: an illustrated street of CSS buildings. Height = score on a zero-based scale; buildings grow, shrink and slide to their new rank; a crown marks the tallest in view |
 | `site/js/pages.js` | All pages and the router |
-| `site/js/vendor/` | three.js r147 + OrbitControls (MIT), vendored |
 | `site/data/restaurants.json` | Generated dataset |
-| `site/img/` | Logo assets (original, transparent, nav, favicon, app icon), plus illustrative food photos and archetype illustrations generated for this build |
+| `site/img/` | Logo assets (original, transparent, nav, favicon, app icon), plus illustrative food photos, cut-out food images (`cut-*`), ink illustrations (`ill-*`), slider illustrations (`sl-*`) and archetype illustrations, all generated for this build and labeled as illustrative |
 | `pipeline/seed_listings.json` | Sources and raw listings collected from public web pages |
 | `pipeline/build_dataset.py` | Normalize → slug → dedupe → estimate DNA (with confidence) → attach sources → write JSON |
 | `pipeline/osm_ingest.py` | OpenStreetMap / Overpass importer (ODbL). Needs network access to `overpass-api.de` |

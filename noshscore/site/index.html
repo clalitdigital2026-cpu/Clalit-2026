@@ -4,15 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>noshscore. — New York is your menu</title>
-<meta name="claude:search" content="Noshscore is a kosher restaurant discovery site for New York City and its suburbs, with an interactive 3D miniature city map, a culinary personality quiz with live sliders, a 3D skyline of restaurant matches, a spinning restaurant roulette with a yellow taxi, and curated food trails. Warm cream editorial design with tomato red accents, like a boutique travel guide or food magazine.">
+<meta name="claude:search" content="Noshscore is a kosher restaurant discovery site for New York City and its suburbs, with a hand-drawn illustrated city map, a playful culinary personality quiz with illustrated sliders, an illustrated street of restaurant buildings that grow with their score, a spinning restaurant roulette with a yellow taxi, and curated food trails. Warm cream food-magazine design with cut-out food photography, ink illustrations, a yellow taxi and tomato red accents.">
 <meta name="description" content="New York is your menu. Discover kosher restaurants across NYC, New Jersey, Long Island and Rockland with Nosh City, Nosh DNA, Skyline, Roulette and Trails.">
 <meta property="og:title" content="noshscore. — New York is your menu">
 <meta property="og:description" content="Find food that gets you. A new way to discover kosher food in New York.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/app-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -55,8 +53,8 @@
     <p class="kicker">More to nosh on</p>
     <div class="menu-grid">
       <a href="#explore"><b>Explore</b><span>Search every spot</span></a>
-      <a href="#city"><b>Nosh City</b><span>The 3D miniature map</span></a>
-      <a href="#skyline"><b>Skyline</b><span>Good taste rises</span></a>
+      <a href="#city"><b>Nosh City</b><span>The illustrated map</span></a>
+      <a href="#skyline"><b>Skyline</b><span>Who’s on top?</span></a>
       <a href="#dna"><b>Nosh DNA</b><span>Your appetite's personality</span></a>
       <a href="#roulette"><b>Roulette</b><span>Let fate pick your plate</span></a>
       <a href="#trails"><b>Trails</b><span>Culinary adventures</span></a>
@@ -79,8 +77,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" hidden></div>
 
-<script src="js/vendor/three.min.js"></script>
-<script src="js/vendor/OrbitControls.js"></script>
 <script src="js/core.js"></script>
 <script src="js/city.js"></script>
 <script src="js/skyline.js"></script>

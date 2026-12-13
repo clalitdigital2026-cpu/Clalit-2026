@@ -62,81 +62,110 @@ const preview = r => { const o=N.openState(r); return `
   </div>`; };
 
 /* ======================= HOME ======================= */
+const HERO_CHIPS = ['pizza','bagels','burgers','sushi','steak','falafel'];
+const cutFor = id => 'img/' + (N.CUT[id] || 'cut-knish') + '.webp';
+const doodles = {
+  star:(x,y,s=1,c='#D7472D')=>`<path d="M${x} ${y-9*s}l${2.4*s} ${6.6*s} ${6.6*s} ${2.4*s}-${6.6*s} ${2.4*s}-${2.4*s} ${6.6*s}-${2.4*s}-${6.6*s}-${6.6*s}-${2.4*s} ${6.6*s}-${2.4*s}z" fill="${c}"/>`,
+};
+const pop = r => `<div class="pop" role="dialog" aria-label="${esc(r.name)}">
+  <button class="x" type="button" data-close-pop aria-label="Close">×</button>
+  <div class="pop-art"><img src="${N.cut(r)}" alt=""></div>
+  <div class="pop-in"><h3>${esc(r.name)}</h3><div class="meta">${esc(r.neighborhood)} · ${esc(r.cuisine_types.slice(0,2).join(', '))} · ${esc(r.price_range)} <span class="small">(est.)</span></div>
+  <div class="tags">${N.catTag(r)}${N.certTag(r)}${N.openTag(r)}</div>
+  <div class="scores" style="padding:0">${N.nsBadge(r)}${N.dnaBadge(r)}${N.extBadge(r)}</div>
+  <div class="row"><a class="btn btn-red btn-sm" href="#r-${esc(r.slug)}">Step inside</a><a class="btn btn-sm" href="${N.dirUrl(r)}" target="_blank" rel="noopener">Directions</a><button class="btn btn-sm" type="button" data-save="${esc(r.slug)}" aria-pressed="${S.saved.includes(r.slug)}">Save</button></div></div>
+</div>`;
+
+function heroCollage(){
+  return `<div class="collage" aria-hidden="true">
+    <svg class="cl-sky" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet"><path d="M0 200V150h18v-22h14v22h10V96h8V80h4v16h8v54h12v-40l14-10 14 10v40h10V120h22v30h8V60l6-14 6 14v90h12v-26h16v26h10v-48h6v-8h10v8h6v48h12v-22h18v22h14V112h20v38h20V140h20v60z" fill="none" stroke="#242C29" stroke-width="1.6" stroke-linejoin="round" opacity=".28"/>
+      <g opacity=".35" stroke="#242C29" stroke-width="1.4" fill="none"><path d="M350 112 q10 -12 20 0z"/><rect x="350" y="112" width="20" height="14"/><path d="M352 126 l-3 14 M368 126 l3 14"/></g></svg>
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <img class="ci c-pastrami" src="img/cut-pastrami.webp" alt="">
+    <img class="ci c-pizza" src="img/cut-pizza.webp" alt="">
+    <img class="ci c-bagel" src="img/cut-bagel.webp" alt="">
+    <img class="ci c-taxi" src="img/ill-taxi.webp" alt="">
+    <svg class="cl-doodle" viewBox="0 0 400 360" preserveAspectRatio="none">
+      ${doodles.star(352,40,1.1)}${doodles.star(40,250,.8,'#E9B949')}${doodles.star(214,22,.7)}${doodles.star(372,250,.7,'#E9B949')}
+      <path d="M128 58 C 150 40, 170 46, 178 70" fill="none" stroke="#D7472D" stroke-width="2.4" stroke-linecap="round"/><path d="M170 62 l9 9 3 -12" fill="none" stroke="#D7472D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M300 292 C 320 300, 330 290, 336 276" fill="none" stroke="#D7472D" stroke-width="2.4" stroke-linecap="round"/><path d="M328 282 l8 -8 5 10" fill="none" stroke="#D7472D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M60 330 q 20 -10 40 0 t 40 0 t 40 0" fill="none" stroke="#242C29" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+    </svg>
+    <span class="note n1">extra pickle?<br>obviously.</span>
+    <span class="note n2">fold it like<br>a local</span>
+    <span class="note n3">schmear<br>goes here →</span>
+    <span class="sticker"><b>${S.data.length}</b> kosher spots<br>in this sample</span>
+  </div>`;
+}
 function home(){
-  const n = S.data.length, regions = new Set(S.data.map(r=>r.region)).size, cuisines = N.CRAVINGS.filter(c=>count(c.t)).length;
-  const p = N.archetype(), mine = topMatches(4), sky = topMatches(18);
-  const ny = N.nyNow(), friday = ny.day==='fri' || ny.day==='thu';
-  const tod = ny.hour>=5&&ny.hour<11 ? 'Good morning, New York. Let’s nosh.' : ny.hour<16 ? 'Lunch looks good on you.' : ny.hour<21 ? 'Make tonight delicious.' : 'Still hungry? New York gets it.';
-  const schlep = topMatches(8, r=>r.region!=='Manhattan').filter((r,i,a)=>a.findIndex(x=>x.region===r.region)===i).slice(0,4);
-  const hoods = Object.entries(S.data.reduce((m,r)=>(m[r.neighborhood]=(m[r.neighborhood]||0)+1,m),{})).sort((a,b)=>b[1]-a[1]);
+  const p = N.archetype(), mine = topMatches(8);
   const fri = N.nextFriday(), cl = new Date(N.sunset(fri, 40.7128, -74.006) - 18*60000);
-  const segs = ['Pizza','Sushi','Burgers','Steak','Deli','Falafel','Surprise'];
+  const hoods = Object.entries(S.data.reduce((m,r)=>(m[r.neighborhood]=(m[r.neighborhood]||0)+1,m),{})).sort((a,b)=>b[1]-a[1]);
+  const trail = N.TRAILS.find(t=>trailStops(t).length>=3) || N.TRAILS[0], tst = trailStops(trail).slice(0,4);
+  const cr = N.CRAVINGS.map(c=>({c, k:count(c.t)})).filter(x=>x.k).slice(0,8);
+  const tints = ['#F3C9B3','#F6E2A6','#D6E6C4','#BFE2DE','#F4D7AE','#E9D5E8','#F3C9B3','#D6E6C4'];
   return `
-<section class="hero"><div class="wrap hero-grid">
-  <div class="hero-copy">
-    <p class="kicker">The kosher side of New York</p>
-    <h1 class="display">New York is <em>your</em> menu.</h1>
-    <p class="lede">Kosher spots from Manhattan to Monsey. Endless cravings. One delicious city.</p>
-    <form class="search" id="home-search" role="search"><label class="sr" for="hq">Search restaurants</label><input id="hq" name="q" placeholder="Pizza in Brooklyn? Steak in Manhattan?" autocomplete="off"><button class="btn btn-red" type="submit">Search</button></form>
-    <div class="pills quick" aria-label="Quick filters">
-      <button class="pill" data-quick="near">Near me</button><button class="pill" data-quick="open">Open now</button><button class="pill" data-quick="meat">Meat</button><button class="pill" data-quick="dairy">Dairy</button><button class="pill" data-quick="pareve">Pareve</button><button class="pill" data-quick="rated">Top rated</button>
-    </div>
-    <div class="hero-ctas"><a class="btn btn-ink" href="#city">Explore Nosh City</a><a class="btn" href="#dna">Discover my Nosh DNA</a></div>
-    <div class="stats"><div><b>${n}</b><span>spots in this example set</span></div><div><b>${regions}</b><span>regions</span></div><div><b>${cuisines}</b><span>cravings covered</span></div></div>
-    <p class="small muted" style="margin-top:14px">${tod} Your next great bite is just around the corner.</p>
+<section class="hero2"><div class="wrap hero2-grid">
+  <div class="h-top">
+    <p class="eyebrow">Hey, hungry New Yorker.</p>
+    <h1 class="display2">Big city.<br>Big appetite.<br><em>Big nosh energy.</em></h1>
   </div>
-  <div class="hero-stage" id="hero-stage"><img class="poster" src="img/hero-city.webp" alt="A miniature architectural model of Manhattan and Brooklyn"><div class="live" id="hero-live" style="position:absolute;inset:0"></div><span class="stage-note">Live 3D model · click to enter</span></div>
+  ${heroCollage()}
+  <div class="h-find">
+    <p class="h-lede">The delicious side of New York. All kosher, all yours to explore.</p>
+    <form class="search search2" id="home-search" role="search"><label class="sr" for="hq">What are you craving?</label><input id="hq" name="q" placeholder="What are you craving?" autocomplete="off"><button class="btn btn-red" type="submit">Find my next bite</button></form>
+    <div class="fchips" aria-label="Popular cravings">${HERO_CHIPS.map(id=>{ const c=N.CRAVINGS.find(x=>x.id===id); return `<button class="fchip" type="button" data-craving="${id}"><span class="fc-img"><img src="${cutFor(id)}" alt=""></span><span>${esc(c.label)}</span></button>`; }).join('')}</div>
+    <div class="h-ctas"><a class="btn btn-ink" href="#dna">Discover my Nosh DNA</a><a class="link-hand" href="#city">or wander the map →</a></div>
+  </div>
 </div></section>
 
-<section class="band"><div class="wrap split">
-  <div><p class="kicker">Nosh City</p><h2 style="font-size:clamp(32px,4.6vw,52px)">Every neighborhood has a flavor.</h2><p class="lede" style="margin:14px 0 22px">A handcrafted miniature of New York you can spin, zoom and fly through — with every spot in our database on the map.</p>
-    <div class="pills" style="margin-bottom:22px">${N.GEO.regions.map(r=>({r, c:count(x=>x.region===r.name)})).filter(x=>x.c).map(x=>`<button class="pill" data-region-go="${esc(x.r.name)}">${esc(x.r.name)} <span class="muted">${x.c}</span></button>`).join('')}</div>
+<section class="band crave-band"><div class="wrap">
+  <div class="sec-head"><div><p class="kicker">Start with whatever makes your mouth water</p><h2>What’s your craving?</h2></div><a class="btn btn-red" href="#explore">Find my next bite</a></div>
+  <div class="feast">${cr.map((x,i)=>`<button class="dish" type="button" data-craving="${x.c.id}" style="--t:${tints[i%tints.length]}"><img src="${cutFor(x.c.id)}" alt="" loading="lazy"><b>${esc(x.c.label)}</b><span class="hand">${esc(x.c.quip)}</span><small>${x.k} spot${x.k>1?'s':''}</small></button>`).join('')}</div>
+  <div class="pills" style="margin-top:22px"><span class="small muted" style="align-self:center;margin-right:4px">Or pick an occasion:</span>${OCCASIONS.map(o=>`<button class="pill" data-occasion="${o.id}">${esc(o.label)}</button>`).join('')}</div>
+</div></section>
+
+<section class="band band-water2"><div class="wrap split">
+  <div><p class="kicker">Nosh City</p><h2 class="h2big">Every neighborhood has a flavor.</h2><p class="lede" style="margin:12px 0 18px">Pick a neighborhood. Find your flavor. A hand-drawn map of New York with every spot in our sample tucked inside.</p>
+    <div class="pills" style="margin-bottom:20px">${Object.keys(N.Map.REG).map(n=>({n, c:count(x=>x.region===n)})).filter(x=>x.c).map(x=>`<button class="pill" data-region-go="${esc(x.n)}">${esc(x.n)} <span class="muted">${x.c}</span></button>`).join('')}</div>
     <a class="btn btn-red" href="#city">Explore the city</a></div>
-  <div class="frame" style="padding:10px;background:#DDEEEC">${N.map2d(S.data,{full:true})}</div>
+  <div class="mapcard" id="home-map">${N.Map.svg({mini:true})}<span class="hand map-tip">tap a neighborhood ↓</span></div>
 </div></section>
 
-<section class="band band-sage"><div class="wrap split r">
-  <div><p class="kicker">Nosh DNA</p><h2 style="font-size:clamp(32px,4.6vw,52px)">What’s your Nosh DNA?</h2><p class="lede" style="margin:14px 0 18px">Move a dial. Watch your personality — and your restaurant matches — change instantly.</p>
-    <div class="dials" id="mini-dials">${[0,2,4].map(i=>dial(i,true)).join('')}</div>
-    <div class="row" style="margin-top:18px"><a class="btn btn-green" href="#dna">Find food that gets me</a><span class="small muted">Two more dials inside.</span></div></div>
-  <div class="persona" id="mini-persona">${personaInner(p, true)}</div>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <div class="sec-head"><div><p class="kicker">Rated by us. Matched to you.</p><h2>Your perfect bites.</h2><p class="lede">Ranked by your Nosh DNA. ${S.dnaTouched?'':'Set your dials for sharper matches.'}</p></div><a class="btn" href="#explore">See all matches</a></div>
-  <div class="grid" id="home-mine">${mine.map(r=>N.card(r)).join('')}</div>
-</div></section>
-
-<section class="band band-white"><div class="wrap split">
-  <div><p class="kicker">Nosh Skyline</p><h2 style="font-size:clamp(32px,4.6vw,52px)">Good taste rises to the top.</h2><p class="lede" style="margin:14px 0 22px">Every restaurant becomes a miniature building. The better it fits you, the taller it stands.</p><a class="btn btn-ink" href="#skyline">Explore the skyline</a></div>
-  <div><div class="mini-sky" id="mini-sky" aria-label="Mini skyline of your top matches">${sky.map((r,i)=>`<div class="b${i===0?' top':''}" style="height:${N.match(r)}%" title="${esc(r.name)} ≈${N.match(r)}%">${i<3?`<span>${esc(r.name.split(' ')[0])}</span>`:''}</div>`).join('')}</div><p class="small muted" style="margin-top:8px">Height = your estimated DNA match, on a 0–100 scale.</p></div>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <div class="sec-head"><div><p class="kicker">Start with whatever makes your mouth water</p><h2>What’s your craving?</h2></div></div>
-  ${cravingTiles()}
-</div></section>
-
-<section class="band band-stone"><div class="wrap">
-  <div class="sec-head"><div><p class="kicker">Some meals are worth going a little further for</p><h2>Worth the schlep.</h2></div><div class="pills">${N.COLLECTIONS.filter(c=>count(c.t)).slice(0,6).map(c=>`<a class="pill" href="#c-${c.id}">${esc(c.title)}</a>`).join('')}</div></div>
-  <div class="grid">${schlep.map(r=>N.card(r)).join('')}</div>
-  <h3 style="font-size:28px;margin:46px 0 16px">Find your kind of nosh.</h3>
-  <div class="pills">${OCCASIONS.map(o=>`<button class="pill" data-occasion="${o.id}">${esc(o.label)}</button>`).join('')}</div>
+<section class="band band-sage"><div class="wrap">
+  <div class="vs-head"><p class="kicker">Nosh DNA</p><h2 class="h2big">Fancy pants or street-food legend?</h2><p class="lede" style="margin:10px auto 0">Slide it. Watch your appetite’s personality change.</p></div>
+  <div class="vs" id="vs" style="--v:${S.dna[0]}">
+    <figure class="vs-side lo"><img src="img/ill-street.webp" alt="A street-food lover eating a pizza slice"><figcaption>Street-food legend</figcaption></figure>
+    <span class="vs-badge">vs</span>
+    <figure class="vs-side hi"><img src="img/ill-fancy.webp" alt="A fine-dining fan with a glass and a fork"><figcaption>Fancy pants</figcaption></figure>
+  </div>
+  <div class="vs-dial"><label class="sr" for="vs-range">Street Food to Fine Dining</label><input type="range" min="0" max="100" value="${S.dna[0]}" id="vs-range" style="--p:${S.dna[0]}%"><div class="ends"><span>Street Food</span><span>Fine Dining</span></div>
+    <p class="vs-out" aria-live="polite">You’re <b id="vs-name">${esc(p.name)}</b> <span class="hand" id="vs-quip">${esc(quip(0, S.dna[0]))}</span></p></div>
+  <p style="text-align:center;margin-top:18px"><a class="btn btn-green" href="#dna">Find my Nosh DNA</a></p>
 </div></section>
 
 <section class="band"><div class="wrap split r">
-  <div><p class="kicker">Nosh Roulette</p><h2 style="font-size:clamp(36px,5vw,60px)">Can’t decide?</h2><p class="serif" style="font-size:28px;font-style:italic;margin:6px 0 12px">Let fate pick your plate.</p><p class="lede" style="margin-bottom:22px">Because nobody wants another twenty-minute conversation about where to eat.</p><a class="btn btn-red" href="#roulette">Spin the Nosh Wheel</a></div>
-  <div style="max-width:380px;margin:0 auto;width:100%">${wheelSvg(segs, 'home-wheel')}</div>
+  <div><p class="kicker">Nosh Skyline</p><h2 class="h2big">Good taste rises.</h2><p class="lede" style="margin:12px 0 20px">Every restaurant is a building. The better it scores for you, the taller it stands. The tallest one gets the crown.</p><a class="btn btn-ink" href="#skyline">See who’s on top</a></div>
+  <div><div id="home-street" class="street-wrap compact"></div><p class="small muted" style="margin-top:6px">Height = your estimated taste match (0–100). Tap a building to step inside.</p></div>
 </div></section>
 
-<section class="band band-water"><div class="wrap split">
-  <div class="frame" style="aspect-ratio:3/2"><img src="img/taxi.webp" alt="A miniature yellow New York taxi in front of a brownstone model" loading="lazy"></div>
-  <div><p class="kicker">Hop in</p><h2 style="font-size:clamp(32px,4.6vw,52px)">Take me somewhere delicious.</h2><p class="lede" style="margin:14px 0 22px">We’ll pick your best match and send a miniature yellow taxi across Nosh City to get you there. It’s the scenic route — for real directions, we’ll hand you off to your maps app.</p><button class="btn btn-ink" data-taxi-best>Next stop: something delicious</button></div>
+<section class="band band-white"><div class="wrap">
+  <div class="sec-head"><div><p class="kicker">Matched to your taste</p><h2>Your perfect bites.</h2><p class="lede">${S.dnaTouched?'Ranked by your Nosh DNA.':'Ranked by your Nosh DNA. Set your dials for sharper matches.'}</p></div><a class="btn" href="#explore">See all matches</a></div>
+  <div class="hscroll" id="home-mine">${mine.map(r=>N.card(r)).join('')}</div>
 </div></section>
 
-<section class="band"><div class="wrap">
-  <div class="sec-head"><div><p class="kicker">Nosh Trails</p><h2>One city. A thousand bites.</h2><p class="lede">Turn your next meal into a little adventure.</p></div><a class="btn" href="#trails">All trails</a></div>
-  <div class="trail-cards">${N.TRAILS.slice(0,3).map(trailCard).join('')}</div>
+<section class="band roul-band"><div class="wrap split">
+  <div class="wheel-art"><img class="spin-me" id="home-wheel" src="img/ill-wheel.webp" alt="An illustrated food wheel"><img class="taxi-by" src="img/ill-taxi.webp" alt=""></div>
+  <div><p class="kicker">Nosh Roulette</p><h2 class="h2big">Can’t decide? Join the club.</h2><p class="lede" style="margin:12px 0 20px">Spin the wheel and let fate pick your plate. It always lands on a real restaurant from our list.</p><div class="row"><a class="btn btn-red" href="#roulette">Spin the Nosh Wheel</a><button class="btn" data-taxi-best>Take me somewhere delicious</button></div></div>
+</div></section>
+
+<section class="band band-stone"><div class="wrap">
+  <div class="sec-head"><div><p class="kicker">Nosh Trails</p><h2>Come hungry. Leave happy.</h2><p class="lede">${esc(trail.title)} · ${esc(trail.area)}</p></div><a class="btn" href="#trails">All trails</a></div>
+  <div class="route-art">
+    <svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"><path d="M60 150 C 200 30, 300 210, 420 120 S 640 40, 720 140 S 900 190, 960 80" fill="none" stroke="#D7472D" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/></svg>
+    ${tst.map((r,i)=>`<a class="stop s${i}" href="#r-${esc(r.slug)}"><span class="num">${i+1}</span><img src="${N.cut(r)}" alt="" loading="lazy"><b>${esc(r.name)}</b><small>${esc(r.neighborhood)}</small></a>`).join('')}
+  </div>
+  <p style="margin-top:20px"><a class="btn btn-red" href="#t-${trail.id}">Take the delicious route</a></p>
 </div></section>
 
 <section class="band band-white"><div class="wrap">
@@ -144,30 +173,28 @@ function home(){
   <div class="chips-big">${hoods.map(([h,c])=>`<a href="#explore" data-hood="${esc(h)}">${esc(h)} <small>${c} spot${c>1?'s':''}</small></a>`).join('')}</div>
 </div></section>
 
-<section class="band" style="background:linear-gradient(180deg,#F6E3C2,#F8F1E3)"><div class="wrap split">
-  <div><p class="kicker">${friday?'It’s almost Friday':'Shabbat mode'}</p><h2 style="font-size:clamp(32px,4.6vw,52px)">Shabbat is coming. What’s cooking?</h2><p class="lede" style="margin:14px 0 18px">Candle lighting in New York this Friday, ${esc(N.fmtDate(fri))}: <b>${esc(N.fmtTime(cl))}</b> <span class="small">(calculated: sunset − 18 min)</span>. Challah, check.</p><a class="btn btn-red" href="#shabbat">Get Shabbat ready</a></div>
-  <div class="frame" style="aspect-ratio:3/2"><img src="img/shabbat.webp" alt="A miniature Brooklyn street at golden hour with a bakery" loading="lazy"></div>
+<section class="band shab-band"><div class="wrap split">
+  <div><p class="kicker">Shabbat mode</p><h2 class="h2big">Shabbat is coming. What’s cooking?</h2><p class="lede" style="margin:12px 0 18px">Candle lighting in New York this Friday, ${esc(N.fmtDate(fri))}: <b>${esc(N.fmtTime(cl))}</b> <span class="small">(calculated: sunset − 18 min)</span>. Challah, check.</p><a class="btn btn-red" href="#shabbat">Get Shabbat ready</a></div>
+  <div class="challah"><img src="img/cut-challah.webp" alt="A braided challah" loading="lazy"><span class="hand">fresh from the oven<br>(well, almost)</span></div>
 </div></section>
 
 <section class="band band-green"><div class="wrap split">
-  <div><p class="kicker">Good taste is worth sharing</p><h2 style="font-size:clamp(32px,4.6vw,52px)">My friends need to try this.</h2><p class="lede" style="margin:14px 0 22px">Share your Nosh DNA card, a trail you love or your personal skyline. Community reviews are on the way — we’re building moderation first, so every review you read is real.</p>
+  <div><p class="kicker">Good taste is worth sharing</p><h2 class="h2big">My friends need to try this.</h2><p class="lede" style="margin:12px 0 20px">Share your Nosh DNA card or a trail you love. Community reviews are on the way. We’re building moderation first, so every review you read is real.</p>
   <div class="row"><a class="btn btn-red" href="#dna">Make my DNA card</a><a class="btn" style="border-color:#F8F1E3;color:#F8F1E3" href="#trails">Share a trail</a></div></div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${['street-legend','bubbe-approved','fusion-fanatic'].map(id=>`<img src="img/dna-${id}.webp" alt="" style="border-radius:16px;aspect-ratio:4/5;object-fit:cover" loading="lazy">`).join('')}</div>
+  <div class="card-fan">${['street-legend','bubbe-approved','fusion-fanatic'].map((id,i)=>{ const a=N.ARCH.find(x=>x.id===id); return `<div class="mini-pc" style="--i:${i}"><img src="img/dna-${id}.webp" alt="" loading="lazy"><b>${esc(a.name)}</b></div>`; }).join('')}</div>
 </div></section>
 ${footer()}`;
 }
+function homeStreet(){ const el=$('#home-street'); if(!el) return; const top=topMatches(innerWidth<720?5:6); N.Street.render(el, top.map(r=>({r, v:N.match(r), label:'≈'+N.match(r)+'%', sub:r.cuisine_types[0]})), {onPick:s=>location.hash='r-'+s}); }
 function mountHome(){
-  const stage = $('#hero-stage');
-  const boot = () => { if(N.City.mount($('#hero-live'), {mode:'hero'})) setTimeout(()=>stage.classList.add('ready'), 700); };
-  if(innerWidth >= 820 || !N.reduced) setTimeout(boot, 60);
   $('#home-search').onsubmit = e => { e.preventDefault(); goExplore({q:$('#hq').value}); };
-  bindDials($('#mini-dials'), () => {
-    $('#mini-persona').innerHTML = personaInner(N.archetype(), true);
-    const sky = topMatches(18);
-    $('#mini-sky').innerHTML = sky.map((r,i)=>`<div class="b${i===0?' top':''}" style="height:${N.match(r)}%" title="${esc(r.name)}">${i<3?`<span>${esc(r.name.split(' ')[0])}</span>`:''}</div>`).join('');
-    $('#home-mine').innerHTML = topMatches(4).map(r=>N.card(r)).join('');
-  });
   $$('[data-region-go]').forEach(b=>b.onclick=()=>{ S.pendingRegion=b.dataset.regionGo; location.hash='city'; });
+  N.Map.mount($('#home-map'), {mini:true, onRegionTap:n=>{ S.pendingRegion=n; location.hash='city'; }});
+  homeStreet();
+  const vs = $('#vs'), rg = $('#vs-range');
+  rg.oninput = () => { const v=+rg.value; S.dna[0]=v; S.dnaTouched=true; rg.style.setProperty('--p', v+'%'); vs.style.setProperty('--v', v); $('#vs-name').textContent = N.archetype().name; $('#vs-quip').textContent = quip(0,v); N.persist(); };
+  rg.onchange = () => { homeStreet(); $('#home-mine').innerHTML = topMatches(8).map(r=>N.card(r)).join(''); };
+  const w = $('#home-wheel'); w.onclick = () => { w.classList.remove('whirl'); void w.offsetWidth; w.classList.add('whirl'); };
 }
 
 const OCCASIONS = [
@@ -181,35 +208,47 @@ const OCCASIONS = [
   {id:'shabbat', label:'Shabbat ready', go:'shabbat'},
 ];
 
-function cravingTiles(){
-  const layout = ['big','','','wide','','','','','','wide','','','','','',''];
-  return `<div class="cravings">${N.CRAVINGS.map((c,i)=>{ const k=count(c.t); return `<button class="crave ${layout[i]||''} ${k?'':'zero'}" data-craving="${c.id}" type="button"><img src="img/${c.img}.webp" alt="" loading="lazy"><span><b>${esc(c.label)}</b><small>${k?esc(c.quip)+' · '+k+' spot'+(k>1?'s':''):'None in this sample yet'}</small></span></button>`; }).join('')}</div>`;
-}
-
 /* ---------- DNA pieces ---------- */
-function dial(i, mini){
+const QUIPS = [
+  ['Paper napkins, please.','Casual, but make it cute.','Dress code: whatever.','Feeling fancy?','White-tablecloth energy.'],
+  ['The usual, obviously.','Comfort is king.','Open to suggestions.','A little more chutzpah.','Your taste buds are getting adventurous.'],
+  ['Your wallet likes this.','Smart and satisfied.','Treat yourself, a little.','Making it an occasion.','Big spender energy.'],
+  ['Corner table for two.','Cozy, with a side of chatter.','Some buzz, not too much.','Bring the whole crew.','You came to make some noise.'],
+  ['Bubbe would approve.','Classics, with a twist.','Old meets new.','Something unexpected?','Sushi taco, anyone?'],
+];
+function quip(i, v){ return QUIPS[i][v<20?0:v<40?1:v<60?2:v<80?3:4]; }
+const PC = ['#D7472D','#E9B949','#6E9E57','#4FA3A5','#C98663','#8E6BB0'];
+function dial(i){
   const d = N.DIMS[i], v = S.dna[i];
-  return `<div class="dial"><div class="dial-top"><h3>${d.name}</h3><output id="o${mini?'m':''}${i}">${v}</output></div>${mini?'':`<q>${esc(d.q)}</q>`}
-    <label class="sr" for="d${mini?'m':''}${i}">${d.name}: ${d.lo} to ${d.hi}</label>
-    <input type="range" min="0" max="100" value="${v}" id="d${mini?'m':''}${i}" data-dim="${i}" style="--p:${v}%" aria-valuetext="${v} — ${v<40?d.lo:v>60?d.hi:'in between'}">
-    <div class="ends"><span>${d.lo}</span><span>${d.hi}</span></div></div>`;
+  return `<div class="dial2" style="--v:${v}" data-dial="${i}">
+    <div class="d2-head"><h3>${d.name}</h3><span class="d2-quip hand" id="q${i}">${esc(quip(i,v))}</span></div>
+    <div class="d2-row">
+      <figure class="end lo"><img src="img/sl-lo-${i}.webp" alt=""><figcaption>${d.lo}</figcaption></figure>
+      <div class="d2-track"><label class="sr" for="d${i}">${d.name}: ${d.lo} to ${d.hi}</label>
+      <input type="range" min="0" max="100" value="${v}" id="d${i}" data-dim="${i}" style="--p:${v}%" aria-valuetext="${v} — ${v<40?d.lo:v>60?d.hi:'in between'}"></div>
+      <figure class="end hi"><img src="img/sl-hi-${i}.webp" alt=""><figcaption>${d.hi}</figcaption></figure>
+    </div></div>`;
 }
 function personaInner(p, mini){
-  return `<div class="art"><img src="img/dna-${p.id}.webp" alt="Illustration for ${esc(p.name)}"></div>
-  <div class="txt"><p class="kicker" style="margin:0">Your Nosh Personality</p><h2>${esc(p.name)}</h2><p class="q">“${esc(p.quote)}”</p>
-  ${mini ? `<div class="match-list">${topMatches(2).map(r=>N.mrow(r)).join('')}</div>` : `${N.radar(S.dna, 260, p.p)}<p class="small muted">Solid line: you. Dashed: the ${esc(p.name.replace('The ',''))} archetype.</p><div class="tags">${p.likes.map(l=>`<span class="tag">${esc(l)}</span>`).join('')}</div>`}</div>`;
+  const idx = N.ARCH.indexOf(p), t = topMatches(1)[0];
+  return `<article class="pcard" style="--pc:${PC[idx%PC.length]}">
+    <header><span>No. ${String(idx+1).padStart(2,'0')} of 12</span><span>Nosh DNA</span></header>
+    <div class="pc-art"><img src="img/dna-${p.id}.webp" alt="Illustration for ${esc(p.name)}"></div>
+    <div class="pc-body"><p class="kicker" style="margin:0">Your Nosh Personality</p><h2>${esc(p.name)}</h2><p class="q">“${esc(p.quote)}”</p>
+    <div class="tags">${p.likes.map(l=>`<span class="tag">${esc(l)}</span>`).join('')}</div>
+    ${mini ? '' : `<div class="pc-radar">${N.radar(S.dna, 220, p.p)}</div><p class="small muted">Solid: you. Dashed: the ${esc(p.name.replace('The ',''))} archetype.</p>`}
+    ${t?`<p class="pc-top">Top match: <a href="#r-${esc(t.slug)}">${esc(t.name)}</a> <b>≈${N.match(t)}%</b></p>`:''}</div>
+  </article>`;
 }
-const DNA_LINES = [['A little more casual.','Feeling fancy?'],['Comfort is king.','A little more adventurous.'],['Smart spending.','Making it an occasion.'],['Cozy corner it is.','That’s your kind of vibe.'],['Bubbe would be proud.','Something completely unexpected.']];
 function bindDials(root, onChange){
-  let raf, lastLine=0;
+  let raf;
   root.addEventListener('input', e => {
     const el = e.target; if(!el.dataset.dim) return;
-    const i = +el.dataset.dim, v = +el.value, prev = S.dna[i];
+    const i = +el.dataset.dim, v = +el.value;
     S.dna[i] = v; S.dnaTouched = true;
-    el.style.setProperty('--p', v+'%');
+    el.style.setProperty('--p', v+'%'); el.closest('.dial2').style.setProperty('--v', v);
     const d=N.DIMS[i]; el.setAttribute('aria-valuetext', `${v} — ${v<40?d.lo:v>60?d.hi:'in between'}`);
-    const o = root.querySelector('#o'+(el.id.includes('m')?'m':'')+i); if(o) o.textContent = v;
-    if(Date.now()-lastLine>1400 && Math.abs(v-50)>25){ lastLine=Date.now(); const line=$('#dna-line'); if(line) line.textContent = DNA_LINES[i][v>prev?1:0]; }
+    const q = $('#q'+i); const nq = quip(i,v); if(q && q.textContent!==nq){ q.textContent = nq; q.classList.remove('pop-in-anim'); void q.offsetWidth; q.classList.add('pop-in-anim'); }
     cancelAnimationFrame(raf); raf = requestAnimationFrame(()=>{ onChange(i); N.persist(); });
   });
 }
@@ -218,49 +257,50 @@ function bindDials(root, onChange){
 function dna(param){
   if(param){ const v=param.split('-').map(Number); if(v.length===5 && v.every(x=>x>=0&&x<=100)){ S.dna=v; S.dnaTouched=true; N.persist(); } }
   const p = N.archetype();
-  return `${head('Nosh DNA', 'What’s your Nosh DNA?', 'Five dials. Every spot in our database. One very personal appetite.')}
+  return `${head('Nosh DNA', 'What’s your Nosh DNA?', 'Five sliders. Twelve personalities. One very personal appetite. Move them and see who you are.')}
   <div class="dna-sticky" id="dna-sticky" aria-hidden="true"></div>
-  <section class="wrap" style="padding-bottom:50px"><div class="dna-grid">
+  <section class="wrap" style="padding-bottom:40px"><div class="dna-grid">
     <div>
-      <div class="dials" id="dials">${[0,1,2,3,4].map(i=>dial(i)).join('')}
-        <div class="row" style="padding:10px 0 16px;justify-content:space-between"><button class="btn btn-sm" type="button" id="dna-reset">Reset my appetite</button><button class="btn btn-sm btn-ink" type="button" id="dna-random">Surprise my taste buds</button></div>
-      </div>
-      <p class="small muted" style="margin-top:12px" id="dna-line" aria-live="polite">Not a diagnosis. Just delicious.</p>
+      <div class="dials2" id="dials">${[0,1,2,3,4].map(i=>dial(i)).join('')}</div>
+      <div class="row" style="padding:14px 0;justify-content:space-between"><button class="btn btn-sm" type="button" id="dna-reset">Reset my appetite</button><button class="btn btn-sm btn-ink" type="button" id="dna-random">Surprise my taste buds</button></div>
+      <p class="small muted" id="dna-line" aria-live="polite">Not a diagnosis. Just delicious.</p>
     </div>
-    <div>
-      <div class="persona" id="persona">${personaInner(p)}</div>
+    <div class="pcard-col">
+      <div id="persona">${personaInner(p)}</div>
       <div class="row" style="margin-top:16px"><a class="btn btn-red" href="#explore" id="dna-find">Find restaurants that get me</a><button class="btn" type="button" id="dna-share">Share my Nosh DNA</button></div>
     </div>
   </div></section>
   <section class="band band-white"><div class="wrap">
-    <div class="sec-head"><div><p class="kicker">Your own skyline</p><h2>Same city. Different appetites.</h2><p class="lede">Watch New York reshape itself around your taste. Move a dial above — buildings grow and shrink with your match.</p></div></div>
-    <div class="city-layout"><div class="stage" id="dna-sky" style="height:min(64vh,600px)"></div>
-    <div class="side"><h3>Restaurants that get you</h3><div class="match-list" id="dna-matches"></div></div></div>
+    <div class="sec-head"><div><p class="kicker">Your taste. Your skyline.</p><h2>Same city. Different appetites.</h2><p class="lede">Move a slider and watch the street rebuild itself around you.</p></div><a class="btn" href="#skyline">Open the Skyline</a></div>
+    <div id="dna-street" class="street-wrap"></div>
+    <div class="match-list" id="dna-matches" style="margin-top:22px"></div>
     <p class="small muted" style="margin-top:12px">Restaurant profiles are estimated from cuisine type and price level, so matches are approximate (≈).</p>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <div class="sec-head"><div><p class="kicker">Collect them all</p><h2>Twelve ways to nosh.</h2><p class="lede">Tap a card to try on that appetite.</p></div></div>
+    <div class="collect">${N.ARCH.map((a,i)=>`<button type="button" class="cc${a.id===p.id?' me':''}" data-arch="${a.id}" style="--pc:${PC[i%PC.length]}"><span class="no">${String(i+1).padStart(2,'0')}</span><img src="img/dna-${a.id}.webp" alt="" loading="lazy"><b>${esc(a.name)}</b></button>`).join('')}</div>
   </div></section>${footer()}`;
 }
-function renderMatches(el, n=8){ el.innerHTML = topMatches(n).map(r=>N.mrow(r, `<small style="color:#214A42">${esc(N.explain(r))}</small>`)).join(''); }
+function renderMatches(el, n=6){ el.innerHTML = topMatches(n).map(r=>N.mrow(r, `<small style="color:#214A42">${esc(N.explain(r))}</small>`)).join(''); }
+function dnaStreet(){ const top=topMatches(innerWidth<720?6:8); N.Street.render($('#dna-street'), top.map(r=>({r, v:N.match(r), label:'≈'+N.match(r)+'%', sub:r.cuisine_types[0]})), {onPick:s=>location.hash='r-'+s}); }
 function mountDna(){
   let cur = N.archetype().id;
   const upd = () => {
     const p = N.archetype();
-    if(p.id !== cur){ cur = p.id; $('#persona').innerHTML = personaInner(p); $('#dna-line').textContent = pick(['This is so you.','Your taste buds have spoken.','Apparently, you’re a little fancy.','You’ve got excellent nosh instincts.','Your skyline is changing.']); }
-    else { const r=$('#persona .radar'); if(r) r.outerHTML = N.radar(S.dna, 260, p.p); }
-    renderMatches($('#dna-matches')); N.Sky.refresh(); sticky();
+    if(p.id !== cur){ cur = p.id; $('#persona').innerHTML = personaInner(p); $('#persona .pcard').classList.add('flip'); $('#dna-line').textContent = pick(['This is so you.','Your taste buds have spoken.','Apparently, you’re a little fancy.','You’ve got excellent nosh instincts.','Your skyline is changing.']); $$('.cc').forEach(c=>c.classList.toggle('me', c.dataset.arch===p.id)); }
+    else { const r=$('#persona .radar'); if(r) r.outerHTML = N.radar(S.dna, 220, p.p); const t=topMatches(1)[0], tp=$('#persona .pc-top'); if(t&&tp) tp.innerHTML = `Top match: <a href="#r-${esc(t.slug)}">${esc(t.name)}</a> <b>≈${N.match(t)}%</b>`; }
+    renderMatches($('#dna-matches')); dnaStreet(); sticky();
   };
   const sticky = () => { const p=N.archetype(), t=topMatches(1)[0]; $('#dna-sticky').innerHTML = `<img src="img/dna-${p.id}.webp" alt=""><span><small>You’re</small><b>${esc(p.name)}</b></span><span class="pct">${t?esc(t.name.split(' ').slice(0,2).join(' '))+' ≈'+N.match(t)+'%':''}</span>`; };
   sticky();
   bindDials($('#dials'), upd);
-  const setAll = v => { S.dna=v; S.dnaTouched=true; v.forEach((x,i)=>{ const el=$('#d'+i); el.value=x; el.style.setProperty('--p',x+'%'); $('#o'+i).textContent=x; }); N.persist(); upd(); };
+  const setAll = v => { S.dna=v; S.dnaTouched=true; v.forEach((x,i)=>{ const el=$('#d'+i); el.value=x; el.style.setProperty('--p',x+'%'); el.closest('.dial2').style.setProperty('--v',x); $('#q'+i).textContent=quip(i,x); }); N.persist(); upd(); };
   $('#dna-reset').onclick = () => { setAll([50,50,50,50,50]); $('#dna-line').textContent='Fresh start. Your taste, your rules.'; };
   $('#dna-random').onclick = () => { const a=pick(N.ARCH); setAll(a.p.map(x=>N.clamp(Math.round(x+(Math.random()-.5)*24),0,100))); $('#dna-line').textContent='Your appetite is feeling lucky.'; };
+  $$('.cc').forEach(c => c.onclick = () => { const a=N.ARCH.find(x=>x.id===c.dataset.arch); setAll(a.p.slice()); $('#dna-line').textContent=`Trying on ${a.name}. Looks good on you.`; $('#persona').scrollIntoView({behavior:N.reduced?'auto':'smooth', block:'center'}); });
   $('#dna-find').onclick = e => { e.preventDefault(); goExplore({sort:'match'}); };
   $('#dna-share').onclick = shareDna;
-  renderMatches($('#dna-matches'));
-  N.Sky.configure({value:r=>N.match(r), fmt:v=>'≈'+Math.round(v)+'%', topLabel:'Your #1'});
-  N.Sky.onSelect = s => { location.hash = 'r-'+s; };
-  N.Sky.onLayout = null;
-  N.Sky.mount($('#dna-sky'), {compact:true});
+  renderMatches($('#dna-matches')); dnaStreet();
 }
 async function shareDna(){
   const p = N.archetype(), hash = 'dna-'+S.dna.join('-'), url = N.shareUrl(hash);
@@ -274,14 +314,14 @@ async function shareDna(){
     g.fillStyle='#F8F1E3'; g.fillRect(0,0,W,H);
     const story = H>W, artH = story ? 760 : 520;
     if(imgs.art){ const s=Math.max(W/imgs.art.width, artH/imgs.art.height), w=imgs.art.width*s, h=imgs.art.height*s; g.save(); g.beginPath(); g.rect(0,0,W,artH); g.clip(); g.drawImage(imgs.art,(W-w)/2,(artH-h)/2,w,h); g.restore(); }
-    let y = artH + 70;
+    g.fillStyle = PC[N.ARCH.indexOf(p)%PC.length]; g.fillRect(0, artH, W, 14);
+    let y = artH + 80;
     g.fillStyle='#D7472D'; g.font='700 30px Manrope, sans-serif'; g.fillText('MY NOSH DNA', 70, y);
     g.fillStyle='#242C29'; g.font=`600 ${story?92:76}px Fraunces, Georgia, serif`; g.fillText(p.name, 70, y+= story?100:84);
     g.font='italic 400 36px Fraunces, Georgia, serif'; g.fillStyle='#3a403d';
     const words = ('“'+p.quote+'”').split(' '); let line=''; y += 62;
     for(const w of words){ const t=line+w+' '; if(g.measureText(t).width > (story?940:500)){ g.fillText(line, 70, y); line=w+' '; y+=48; } else line=t; } g.fillText(line,70,y);
-    // radar
-    const cx = story ? W/2 : W-200, cy = story ? y+275 : artH+250, R = story?170:125;
+    const cx = story ? W/2 : W-200, cy = story ? y+275 : artH+260, R = story?170:125;
     const ptA = (v,i)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return [cx+R*v/100*Math.cos(a), cy+R*v/100*Math.sin(a)]; };
     g.strokeStyle='#DED6C8'; g.lineWidth=2; [25,50,75,100].forEach(k=>{ g.beginPath(); for(let i=0;i<5;i++){ const [x,yy]=ptA(k,i); i?g.lineTo(x,yy):g.moveTo(x,yy);} g.closePath(); g.stroke(); });
     g.beginPath(); S.dna.forEach((v,i)=>{ const [x,yy]=ptA(v,i); i?g.lineTo(x,yy):g.moveTo(x,yy); }); g.closePath(); g.fillStyle='rgba(215,71,45,.25)'; g.fill(); g.strokeStyle='#D7472D'; g.lineWidth=5; g.stroke();
@@ -294,71 +334,87 @@ async function shareDna(){
   const sq = draw(fmt.square), st = draw(fmt.story);
   $('#dialog-body').innerHTML = `<h2 id="dialog-title" style="font-size:32px;margin-bottom:6px">Your Nosh Personality</h2><p class="muted" style="margin-bottom:16px">Press and hold (or right-click) an image to save it. Then post it wherever your friends nosh.</p>
     <div class="split" style="align-items:start;gap:16px"><figure style="margin:0"><img class="dna-card-cv" src="${sq}" alt="Square share card: ${esc(p.name)}"><figcaption class="small muted">Square · 1080×1080</figcaption></figure><figure style="margin:0"><img class="dna-card-cv" src="${st}" alt="Story share card: ${esc(p.name)}" style="max-height:420px;margin:auto"><figcaption class="small muted">Story · 1080×1920</figcaption></figure></div>
-    <div class="row" style="margin-top:16px"><button class="btn btn-red" type="button" id="copy-dna">Copy my DNA link</button><span class="small muted">The link opens Nosh DNA with your dials set.</span></div>`;
+    <div class="row" style="margin-top:16px"><button class="btn btn-red" type="button" id="copy-dna">Copy my DNA link</button><span class="small muted">The link opens Nosh DNA with your sliders set.</span></div>`;
   $('#copy-dna').onclick = () => N.copy(url, 'Link copied. Your taste buds have spoken.');
 }
 
 /* ======================= NOSH CITY ======================= */
 S.cityF = S.cityF || {region:'', cat:'', open:false, saved:false, minMatch:0};
+const CITY_LINES = ['Pick a neighborhood. Find your flavor.','Let’s get lost. Deliciously.','Cross the bridge. Find a bite.','The city is yours to taste.','Your next nosh is just around the corner.'];
 function city(){
   const F = S.cityF;
-  const regs = N.GEO.regions.map(r=>({n:r.name, c:count(x=>x.region===r.name)})).filter(r=>r.c);
-  return `${head('Nosh City', 'New York is your menu.', 'Pick a neighborhood. Discover your next favorite bite.')}
+  return `${head('Nosh City', 'Pick a neighborhood. Find your flavor.', 'Every neighborhood has a flavor. Tap one on the map to see what’s cooking.')}
   <section class="wrap" style="padding-bottom:60px">
-    <div class="filters" aria-label="Regions">${regs.map(r=>`<button class="pill" data-cr="${esc(r.n)}" aria-pressed="${F.region===r.n}">${esc(r.n)} <span class="${F.region===r.n?'':'muted'}">${r.c}</span></button>`).join('')}</div>
     <div class="filters">
       <div class="seg" role="group" aria-label="Kosher category">${['','meat','dairy','pareve'].map(c=>`<button type="button" data-ccat="${c}" aria-pressed="${F.cat===c}">${c?N.CAT_LABEL[c]:'All'}</button>`).join('')}</div>
       <button class="pill" data-ct="open" aria-pressed="${F.open}">Open now</button>
       <button class="pill" data-ct="saved" aria-pressed="${F.saved}">Saved</button>
-      <button class="pill" data-ct="minMatch" aria-pressed="${F.minMatch>0}">Strong DNA match</button>
-      <span class="small muted" style="margin-left:auto">Light:</span>
-      <div class="seg" role="group" aria-label="Time of day">${['auto','morning','lunch','evening','late'].map(t=>`<button type="button" data-tod="${t}" aria-pressed="${S.tod===t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
+      <button class="pill" data-ct="minMatch" aria-pressed="${F.minMatch>0}">Strong taste match</button>
     </div>
-    <div class="city-layout">
-      <div class="stage" id="city-stage">
-        <div class="hud"><button class="pill" type="button" id="c-home">Whole map</button><button class="pill" type="button" id="c-near">Near me</button><a class="pill" href="#explore" id="c-list">List view</a><button class="pill" type="button" id="c-2d">Geographic map</button></div>
-        <div class="zoom"><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-out" aria-label="Zoom out">−</button><button type="button" id="r-l" aria-label="Rotate left">↺</button><button type="button" id="r-r" aria-label="Rotate right">↻</button></div>
-        <div id="city-preview"></div><div id="taxi-ui"></div>
+    <div class="city2">
+      <div class="mapbox" id="map-stage">${N.Map.svg()}
+        <div class="map-ui"><button class="pill" type="button" id="m-back" hidden>← Whole city</button><button class="pill" type="button" id="c-near">Near me</button></div>
+        <span class="map-note hand">Illustrated. Not to scale. Very much to taste.</span>
+        <div id="map-pop"></div><div id="taxi-ui"></div>
       </div>
-      <aside class="side" aria-label="Restaurants in view"><h3 id="city-count"></h3><p class="small muted" id="city-line" style="margin-bottom:10px"></p><div class="match-list" id="city-list"></div></aside>
+      <aside class="hood-panel" id="hood-panel" aria-live="polite"></aside>
     </div>
-    <p class="small muted" style="margin-top:12px">Stylized miniature: shorelines are simplified and nearby buildings are nudged apart so you can tap them. Use “Get directions” for real navigation. Drag to pan · right-drag or two fingers to rotate · scroll or pinch to zoom.</p>
+    <p class="small muted" style="margin-top:12px">This is a discovery map, not a navigation map: shapes are simplified and spots are grouped by neighborhood. For real streets, use <a href="#explore" id="c-geo">the geographic map</a> or “Directions” on any restaurant.</p>
   </section>${footer()}`;
 }
-function cityPred(){ const F=S.cityF; return r => (!F.region||r.region===F.region) && (!F.cat||r.kosher_category===F.cat) && (!F.open||N.openState(r)?.open) && (!F.saved||S.saved.includes(r.slug)) && (!F.minMatch||N.match(r)>=F.minMatch); }
+function cityPred(){ const F=S.cityF; return r => (!F.cat||r.kosher_category===F.cat) && (!F.open||N.openState(r)?.open) && (!F.saved||S.saved.includes(r.slug)) && (!F.minMatch||N.match(r)>=F.minMatch); }
+function panelHtml(region, hood){
+  const fn = cityPred();
+  if(!region){
+    const regs = Object.entries(N.Map.REG).map(([n,g])=>({n, g, c:count(r=>r.region===n&&fn(r)), all:count(r=>r.region===n)}));
+    return `<p class="kicker">${esc(pick(CITY_LINES))}</p><h2 class="serif" style="font-size:30px;margin-bottom:12px">Where to?</h2>
+      <div class="reg-list">${regs.sort((a,b)=>b.all-a.all).map(x=>`<button type="button" class="reg${x.all?'':' soon'}" data-reg="${esc(x.n)}">${x.all?`<img src="${N.cut(S.data.find(r=>r.region===x.n))}" alt="">`:'<span class="soon-ic">soon</span>'}<span><b>${esc(x.n)}</b><small>${esc(x.g.line)}</small></span><em>${x.all?x.c+' spot'+(x.c===1?'':'s'):'—'}</em></button>`).join('')}</div>`;
+  }
+  const all = S.data.filter(r=>r.region===region), l = all.filter(fn).filter(r=>!hood||r.neighborhood===hood).sort((a,b)=>N.match(b)-N.match(a));
+  const hoods = [...new Set(all.map(r=>r.neighborhood))];
+  const g = N.Map.REG[region];
+  if(!all.length) return `<p class="kicker">Nosh City</p><h2 class="serif" style="font-size:34px">${esc(region)}</h2><p class="hand big-hand">${esc(g.line)}</p><p class="muted" style="margin:10px 0 16px">There are no restaurants from ${esc(region)} in this example sample yet. We only show places we can back up with a public source.</p><button class="btn" type="button" data-reg="">← Back to the whole city</button>`;
+  return `<p class="kicker">Nosh City · ${esc(region)}</p><h2 class="serif" style="font-size:34px">${esc(region)}</h2><p class="hand big-hand">${esc(g.line)}</p>
+    <p class="reg-count"><b>${l.length}</b> spot${l.length===1?'':'s'}${hood?' in '+esc(hood):''}${l.length!==all.length&&!hood?` <span class="muted small">of ${all.length} (filters on)</span>`:''}</p>
+    ${hoods.length>1?`<div class="pills" style="margin:6px 0 12px"><button class="pill" data-hoodf="" aria-pressed="${!hood}">All</button>${hoods.map(h=>`<button class="pill" data-hoodf="${esc(h)}" aria-pressed="${hood===h}">${esc(h)}</button>`).join('')}</div>`:''}
+    <div class="match-list">${l.length ? l.map(r=>N.mrow(r)).join('') : '<p class="muted">Nothing cooking with these filters. Try widening them.</p>'}</div>
+    <div class="row" style="margin-top:14px"><a class="btn btn-sm btn-red" href="#explore" data-reg-explore="${esc(region)}">See them in Explore</a><button class="btn btn-sm" type="button" data-reg="">← Whole city</button></div>`;
+}
 function mountCity(){
-  const C = N.City, F = S.cityF;
-  const ok = C.mount($('#city-stage'), {mode:'full'});
-  const list = () => { const fn=cityPred(), l=S.data.filter(fn).sort((a,b)=>N.match(b)-N.match(a)); $('#city-count').textContent = `${l.length} spot${l.length===1?'':'s'}${F.region?' in '+F.region:''}`; $('#city-list').innerHTML = l.length ? l.map(r=>N.mrow(r)).join('') : `<p class="muted">Nothing cooking here just yet. Try widening your filters.</p>`; C.setFilter && C.setFilter(fn); };
-  $('#city-line').textContent = pick(['The city is yours to taste.','Let’s get lost. Deliciously.','Take the delicious route.','Somewhere delicious is waiting.','A whole city of good decisions.','Around the corner. Beyond expectations.']);
-  const showPreview = slug => { const r=S.bySlug[slug]; if(!r) return; $('#city-preview').innerHTML = preview(r); S.recent = [slug, ...S.recent.filter(s=>s!==slug)].slice(0,12); N.persist(); };
-  C.onSelect = showPreview;
-  C.onRegion = name => { F.region = name; $$('[data-cr]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.cr===name)); list(); };
-  list();
-  $('#city-list').addEventListener('click', e => { const a=e.target.closest('.mrow'); if(!a) return; e.preventDefault(); C.select(a.dataset.slug); showPreview(a.dataset.slug); if(innerWidth<1020) $('#city-stage').scrollIntoView({behavior:N.reduced?'auto':'smooth'}); });
-  $$('[data-cr]').forEach(b=>b.onclick=()=>{ const n=b.dataset.cr; F.region = F.region===n?'':n; $$('[data-cr]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.cr===F.region)); if(F.region) C.flyRegion(F.region); else C.home(); list(); });
-  $$('[data-ccat]').forEach(b=>b.onclick=()=>{ F.cat=b.dataset.ccat; $$('[data-ccat]').forEach(x=>x.setAttribute('aria-pressed', x===b)); list(); });
-  $$('[data-ct]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ct; F[k] = k==='minMatch' ? (F.minMatch?0:75) : !F[k]; b.setAttribute('aria-pressed', !!F[k]); list(); if(k==='open' && F.open && !S.data.some(r=>N.openState(r)?.open)) N.toast('Opening hours are only known for a few spots so far.'); });
-  $$('[data-tod]').forEach(b=>b.onclick=()=>{ C.setTod(b.dataset.tod); $$('[data-tod]').forEach(x=>x.setAttribute('aria-pressed', x===b)); N.toast({morning:'Good morning, New York. Let’s nosh.',lunch:'Lunch looks good on you.',evening:'Make tonight delicious.',late:'Still hungry? New York gets it.',auto:'Following New York time.'}[b.dataset.tod]); });
-  $('#c-home').onclick = () => C.home(); $('#z-in').onclick = () => C.zoomBy(1.5); $('#z-out').onclick = () => C.zoomBy(1/1.5);
-  $('#r-l').onclick = () => C.rotate(.35); $('#r-r').onclick = () => C.rotate(-.35);
-  $('#c-near').onclick = () => nearMe(p => C.focusHere(p.latitude, p.longitude));
-  $('#c-2d').onclick = () => { S.filters = Object.assign({}, DEF_F, {region:F.region, cat:F.cat, open:F.open, view:'map'}); N.persist(); location.hash='explore'; };
-  $('#c-list').onclick = e => { e.preventDefault(); S.filters = Object.assign({}, DEF_F, {region:F.region, cat:F.cat, open:F.open, view:'list'}); N.persist(); location.hash='explore'; };
-  $('#city-stage').addEventListener('click', e => { if(e.target.closest('[data-close-preview]')) $('#city-preview').innerHTML=''; });
-  if(!ok) return;
-  if(S.pendingRegion || S.pendingFocus || S.pendingTrail || S.pendingTaxi) $('#city-stage').scrollIntoView({block:'center'});
-  if(S.pendingRegion){ F.region = S.pendingRegion; S.pendingRegion=null; $$('[data-cr]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.cr===F.region)); list(); setTimeout(()=>C.flyRegion(F.region), 200); }
-  if(S.pendingFocus){ const s=S.pendingFocus; S.pendingFocus=null; setTimeout(()=>{ C.select(s); showPreview(s); }, 200); }
-  C.showTrail(S.pendingTrail || null); S.pendingTrail = null;
+  const F = S.cityF; let hood = '';
+  const panel = $('#hood-panel');
+  const showPop = slug => { const r=S.bySlug[slug]; if(!r) return; $('#map-pop').innerHTML = pop(r); S.recent = [slug, ...S.recent.filter(s=>s!==slug)].slice(0,12); N.persist(); };
+  const draw = () => { const reg = N.Map.region(); panel.innerHTML = panelHtml(reg, hood); $('#m-back').hidden = !reg; };
+  const M = N.Map.mount($('#map-stage'), {
+    onRegion: n => { F.region = n; hood=''; $('#map-pop').innerHTML=''; draw(); if(n && innerWidth<1020) setTimeout(()=>{ const b=$('#map-stage').getBoundingClientRect(); if(b.top<0||b.top>innerHeight*.4) $('#map-stage').scrollIntoView({behavior:N.reduced?'auto':'smooth'}); },50); },
+    onSelect: (s, tap) => showPop(s),
+  });
+  const refilter = () => { M.setFilter(cityPred()); draw(); };
+  panel.addEventListener('click', e => {
+    const rg = e.target.closest('[data-reg]'); if(rg){ M.selectRegion(rg.dataset.reg); if(rg.dataset.reg && innerWidth<1020) $('#map-stage').scrollIntoView({behavior:N.reduced?'auto':'smooth'}); return; }
+    const hf = e.target.closest('[data-hoodf]'); if(hf){ hood = hf.dataset.hoodf; draw(); return; }
+    const ex = e.target.closest('[data-reg-explore]'); if(ex){ e.preventDefault(); S.filters = Object.assign({}, DEF_F, {region:ex.dataset.regExplore, cat:F.cat, open:F.open}); N.persist(); location.hash='explore'; return; }
+    const a = e.target.closest('.mrow'); if(a && innerWidth>=1020){ e.preventDefault(); M.select(a.dataset.slug); }
+  });
+  $('#map-stage').addEventListener('click', e => { if(e.target.closest('[data-close-pop]')){ $('#map-pop').innerHTML=''; e.stopPropagation(); } }, true);
+  $('#m-back').onclick = () => M.selectRegion('');
+  $$('[data-ccat]').forEach(b=>b.onclick=()=>{ F.cat=b.dataset.ccat; $$('[data-ccat]').forEach(x=>x.setAttribute('aria-pressed', x===b)); refilter(); });
+  $$('[data-ct]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ct; F[k] = k==='minMatch' ? (F.minMatch?0:75) : !F[k]; b.setAttribute('aria-pressed', !!F[k]); refilter(); if(k==='open' && F.open && !S.data.some(r=>N.openState(r)?.open)) N.toast('Opening hours are only known for a few spots so far.'); });
+  $('#c-near').onclick = () => nearMe(p => { let best=null, bd=1e9; S.data.forEach(r=>{ const d=N.km(r,p); if(d<bd){bd=d;best=r;} }); if(best){ M.select(best.slug); N.toast(`Closest in our sample: ${best.name}, about ${bd.toFixed(1)} km away.`); } });
+  $('#c-geo').onclick = e => { e.preventDefault(); S.filters = Object.assign({}, DEF_F, {region:F.region, cat:F.cat, open:F.open, view:'map'}); N.persist(); location.hash='explore'; };
+  M.setFilter(cityPred());
+  const pr = S.pendingRegion || (S.pendingFocus||S.pendingTaxi||S.pendingTrail ? '' : F.region); S.pendingRegion = null;
+  M.selectRegion(pr || '');
+  if(pr && innerWidth<1020) setTimeout(()=>$('#map-stage').scrollIntoView({block:'start'}), 30);
+  if(S.pendingFocus){ const s=S.pendingFocus; S.pendingFocus=null; M.select(s); }
+  if(S.pendingTrail){ const t=S.pendingTrail; S.pendingTrail=null; M.showTrail(t); N.toast('Follow the red dots. Come hungry.'); }
   if(S.pendingTaxi){ const s=S.pendingTaxi; S.pendingTaxi=null; const r=S.bySlug[s];
-    $('#taxi-ui').innerHTML = `<div class="taxi-bar" role="status">Hop in. Next stop: ${esc(r.name)} <button class="btn btn-sm" style="background:var(--cream);color:var(--ink)" id="skip-taxi">Skip</button></div>`;
-    $('#skip-taxi').onclick = () => C.skipTaxi();
-    C.taxiTo(s, () => { $('#taxi-ui').innerHTML=''; showPreview(s); N.toast(pick(['You’ve arrived.','That was worth the ride.','Your nosh is waiting.'])); });
+    $('#taxi-ui').innerHTML = `<div class="taxi-bar" role="status">Hop in. Next stop: ${esc(r.name)}</div>`;
+    M.taxiTo(s, () => { $('#taxi-ui').innerHTML=''; N.toast(pick(['You’ve arrived.','That was worth the ride.','Your nosh is waiting.'])); });
   }
 }
 function nearMe(done){
-  const manual = () => N.dialog(`<h2 id="dialog-title" style="font-size:30px;margin-bottom:8px">Where are you?</h2><p class="muted" style="margin-bottom:16px">Pick a neighborhood — we don’t need your exact location.</p><div class="pills">${N.GEO.hoods.map(([h,la,lo])=>`<button class="pill" data-here="${la},${lo}">${esc(h)}</button>`).join('')}</div>`);
+  const manual = () => N.dialog(`<h2 id="dialog-title" style="font-size:30px;margin-bottom:8px">Where are you?</h2><p class="muted" style="margin-bottom:16px">Pick a neighborhood. We don’t need your exact location.</p><div class="pills">${N.GEO.hoods.map(([h,la,lo])=>`<button class="pill" data-here="${la},${lo}">${esc(h)}</button>`).join('')}</div>`);
   const onPick = e => { const b=e.target.closest('[data-here]'); if(!b) return; const [la,lo]=b.dataset.here.split(',').map(Number); N.closeSheets(); document.removeEventListener('click', onPick); done({latitude:la, longitude:lo}); };
   document.addEventListener('click', onPick);
   if(!navigator.geolocation) return manual();
@@ -367,57 +423,70 @@ function nearMe(done){
 }
 
 /* ======================= SKYLINE ======================= */
-S.skyMode = S.skyMode || 'match'; S.skyRegion = S.skyRegion || ''; S.skyCuisine = S.skyCuisine || 'steak';
-const SKY_MODES = [['match','My Match'],['rated','Top Rated'],['external','External ratings'],['hood','By Neighborhood'],['cuisine','By Cuisine'],['open','Open Now']];
+if(!['taste','rated'].includes(S.skyMode)) S.skyMode = 'taste';
+S.skyF = S.skyF || {region:'', cuisine:'', cat:'', price:0};
+S.skyPage = 0;
+const SKY_LINES = ['Good taste rises.','Look who’s on top.','A taste above the rest.','Who’s ruling the neighborhood?','Same city. Different appetites.'];
 function skyline(){
-  return `${head('Nosh Skyline', 'Good taste rises to the top.', 'See how New York’s kosher restaurants stack up. Taller means better — for whatever “better” means in the mode you pick.')}
-  <section class="wrap" style="padding-bottom:60px">
-    <div class="filters"><div class="seg" role="group" aria-label="Skyline mode" style="flex-wrap:wrap">${SKY_MODES.map(([k,l])=>`<button type="button" data-sky="${k}" aria-pressed="${S.skyMode===k}">${l}</button>`).join('')}</div>
-      <label class="sr" for="sky-region">Region</label><select class="select" id="sky-region"><option value="">All regions</option>${N.REGIONS.filter(r=>count(x=>x.region===r)).map(r=>`<option ${S.skyRegion===r?'selected':''}>${r}</option>`).join('')}</select>
-      <label class="sr" for="sky-cuisine">Cuisine</label><select class="select" id="sky-cuisine" ${S.skyMode==='cuisine'?'':'hidden'}>${N.CRAVINGS.filter(c=>count(c.t)).map(c=>`<option value="${c.id}" ${S.skyCuisine===c.id?'selected':''}>${c.label}</option>`).join('')}</select></div>
-    <div class="city-layout">
-      <div class="stage" id="sky-stage"><div id="sky-empty"></div><div id="sky-preview"></div></div>
-      <aside class="side"><h3 id="sky-title"></h3><p class="small muted" id="sky-note" style="margin-bottom:10px"></p><ol class="match-list" id="sky-list" style="padding:0;list-style:none;margin:0"></ol></aside>
+  const f = S.skyF;
+  return `${head('Nosh Skyline', 'Who’s on top?', 'The better the score, the taller the building. Tap one to step inside.')}
+  <section class="wrap" style="padding-bottom:50px">
+    <div class="sky-modes" role="group" aria-label="Skyline mode"><button type="button" data-sky="rated" aria-pressed="${S.skyMode==='rated'}"><b>Top Rated</b><small>Ratings</small></button><button type="button" data-sky="taste" aria-pressed="${S.skyMode==='taste'}"><b>My Taste</b><small>Your Nosh DNA</small></button></div>
+    <div class="filters sky-filters">
+      <label class="sr" for="sf-region">Neighborhood</label><select class="select" id="sf-region"><option value="">All neighborhoods</option>${N.REGIONS.filter(r=>count(x=>x.region===r)).map(r=>`<optgroup label="${r}"><option value="R:${r}" ${f.region==='R:'+r?'selected':''}>All of ${r}</option>${[...new Set(S.data.filter(x=>x.region===r).map(x=>x.neighborhood))].map(h=>`<option value="H:${esc(h)}" ${f.region==='H:'+h?'selected':''}>${esc(h)}</option>`).join('')}</optgroup>`).join('')}</select>
+      <label class="sr" for="sf-cuisine">Cuisine</label><select class="select" id="sf-cuisine"><option value="">All cuisines</option>${N.CRAVINGS.filter(c=>count(c.t)).map(c=>`<option value="${c.id}" ${f.cuisine===c.id?'selected':''}>${c.label}</option>`).join('')}</select>
+      <label class="sr" for="sf-cat">Kosher category</label><select class="select" id="sf-cat"><option value="">Meat, dairy &amp; pareve</option>${['meat','dairy','pareve'].map(c=>`<option value="${c}" ${f.cat===c?'selected':''}>${N.CAT_LABEL[c]}</option>`).join('')}</select>
+      <label class="sr" for="sf-price">Budget</label><select class="select" id="sf-price"><option value="0">Any budget</option>${[1,2,3].map(p=>`<option value="${p}" ${f.price===p?'selected':''}>${'$'.repeat(p)} or less</option>`).join('')}</select>
     </div>
-    <div class="legend" id="sky-legend"></div>
-    <div class="split" style="margin-top:40px;align-items:start">
-      <div class="panel"><p class="kicker">King of the Skyline</p><h2>Who rules the neighborhood?</h2><p class="muted">The golden rooftop crown goes to the highest <b>official NoshScore</b> in a region or category — never to an estimate, an external rating or a match percentage. No official scores have been published in this example dataset yet, so the throne is empty. For now.</p></div>
-      <div class="panel"><p class="kicker">Reading the skyline</p><h2>An honest scale.</h2><p class="muted">Heights start from zero on a 0–100 scale, so small differences look small. Translucent buildings are outside your current filter. External ratings come from the named provider and are never converted into a NoshScore.</p></div>
+    <div class="sky-banner" id="sky-banner"></div>
+    <div class="sky2">
+      <div><div id="street" class="street-wrap"></div>
+        <div class="sky-pager"><button class="pill" type="button" id="sp-prev">← Taller</button><span class="small muted" id="sp-info"></span><button class="pill" type="button" id="sp-next">Next block →</button></div></div>
+      <div id="sky-card" class="sky-card"></div>
+    </div>
+    <div class="split" style="margin-top:36px;align-items:start">
+      <div class="panel"><p class="kicker">The crown</p><h2>King of the block.</h2><p class="muted">The little golden crown sits on the tallest building in your current view. In My Taste it marks your best match. In Top Rated it marks the highest rating shown. It is not an award, and it never turns a public rating into a Noshscore.</p></div>
+      <div class="panel"><p class="kicker">An honest scale</p><h2>Ground floor is zero.</h2><p class="muted">Every building is measured from the sidewalk on the same scale, shown by the ruler on the left. My Taste runs 0–100%. Ratings run 0–5 stars. Small differences look small, on purpose.</p></div>
     </div>
   </section>${footer()}`;
 }
-function skyConfig(){
-  const reg = r => !S.skyRegion || r.region===S.skyRegion;
-  const m = S.skyMode, cz = N.CRAVINGS.find(c=>c.id===S.skyCuisine);
-  const C = {
-    match:{value:r=>reg(r)?N.match(r):null, fmt:v=>'≈'+Math.round(v)+'%', title:'Your match skyline', note:'Height = your estimated DNA match.', topLabel:'Your #1'},
-    rated:{value:r=>reg(r)&&r.official_noshscore!=null?r.official_noshscore*10:null, fmt:v=>(v/10).toFixed(1)+' / 10', title:'Official NoshScore ranking', note:'Only restaurants with an official NoshScore appear here.', topLabel:'King of the Skyline'},
-    external:{value:r=>reg(r)&&r.external_rating!=null?r.external_rating/r.external_rating_scale*100:null, fmt:(v,r)=>`${r.external_rating}/${r.external_rating_scale} ${r.external_rating_provider}`, title:'External ratings', note:'Ratings published by third-party platforms (provider named on each). Not NoshScores, and providers aren’t directly comparable.', topLabel:''},
-    hood:{value:r=>reg(r)?N.match(r):null, fmt:v=>'≈'+Math.round(v)+'%', group:r=>r.region, title:'By region', note:'Rows are regions, ranked by your match.', topLabel:''},
-    cuisine:{value:r=>reg(r)&&cz&&cz.t(r)?N.match(r):null, fmt:v=>'≈'+Math.round(v)+'%', title:(cz?cz.label:'')+' skyline', note:'Restaurants in this category, ranked by your match.', topLabel:'Your #1'},
-    open:{value:r=>reg(r)?N.match(r):null, fmt:v=>'≈'+Math.round(v)+'%', dim:r=>!N.openState(r)?.open, title:'Open now', note:'Solid buildings are open now (New York time). Translucent ones are closed or have no published hours — most spots in this dataset don’t have hours yet.', topLabel:''},
-  }[m];
-  return C;
+function skyList(){
+  const f = S.skyF, cz = N.CRAVINGS.find(c=>c.id===f.cuisine);
+  const pass = r => (!f.region || (f.region.startsWith('R:') ? r.region===f.region.slice(2) : r.neighborhood===f.region.slice(2))) && (!cz||cz.t(r)) && (!f.cat||r.kosher_category===f.cat) && (!f.price||r.price_level<=f.price);
+  const pool = S.data.filter(pass);
+  if(S.skyMode==='taste') return {items: pool.filter(r=>N.match(r)!=null).map(r=>({r, v:N.match(r), label:'≈'+N.match(r)+'%', sub:r.cuisine_types[0]})).sort((a,b)=>b.v-a.v), ticks:[[0,'0%'],[25,'25'],[50,'50'],[75,'75'],[100,'100%']], kind:'taste'};
+  const off = pool.filter(r=>r.official_noshscore!=null);
+  if(off.length) return {items: off.map(r=>({r, v:r.official_noshscore*10, label:r.official_noshscore.toFixed(1)+' NoshScore'})).sort((a,b)=>b.v-a.v), ticks:[[0,'0'],[25,'2.5'],[50,'5'],[75,'7.5'],[100,'10']], kind:'official'};
+  return {items: pool.filter(r=>r.external_rating!=null).map(r=>({r, v:r.external_rating/r.external_rating_scale*100, label:'★ '+r.external_rating, sub:r.external_rating_provider})).sort((a,b)=>b.v-a.v), ticks:[[0,'0★'],[20,'1'],[40,'2'],[60,'3'],[80,'4'],[100,'5★']], kind:'external', total:pool.length};
 }
 function mountSkyline(){
-  const Sky = N.Sky;
-  const apply = () => {
-    const c = skyConfig(); Sky.configure(c);
-    $('#sky-title').textContent = c.title; $('#sky-note').textContent = c.note;
-    $('#sky-legend').innerHTML = `<span><i style="background:#E8C9A1"></i>Building height = ${S.skyMode==='rated'?'official NoshScore':S.skyMode==='external'?'external rating (as % of its scale)':'estimated DNA match'}</span><span><i style="background:#D7472D"></i>Meat awning</span><span><i style="background:#214A42"></i>Dairy awning</span><span><i style="background:#C9B79A"></i>Category unconfirmed</span><span>Scale lines at 0, 25, 50, 75, 100.</span>`;
-    const ranked = Sky.ranked();
-    $('#sky-empty').innerHTML = ranked.length ? '' : `<div class="fallback" style="position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:rgba(244,236,220,.85)"><div><h3 class="serif" style="font-size:30px">${S.skyMode==='rated'?'Not yet rated by Noshscore':'Nothing cooking here just yet.'}</h3><p class="muted" style="max-width:44ch;margin:8px auto 16px">${S.skyMode==='rated'?'Official reviewer scores will rise here once they’re published. Until then, try My Match — it’s all about you anyway.':'Try another region or category.'}</p><button class="btn btn-red" data-sky="match">Show My Match</button></div></div>`;
-    $('#sky-list').innerHTML = ranked.map((x,i)=>`<li><a class="mrow" href="#r-${esc(x.r.slug)}" data-slug="${esc(x.r.slug)}" style="${c.dim&&c.dim(x.r)?'opacity:.55':''}"><img src="${N.img(x.r)}" alt=""><span><b>${i+1}. ${esc(x.r.name)}</b><small>${esc(x.r.neighborhood)}${c.dim&&c.dim(x.r)?' · '+(N.openState(x.r)?'closed now':'hours unknown'):''}</small></span><span class="pct" style="font-size:13px">${esc(c.fmt(x.v,x.r))}</span></a></li>`).join('');
+  let sel = null;
+  const per = () => innerWidth < 720 ? 6 : 8;
+  const apply = (keepSel) => {
+    const L = skyList(), n = L.items.length, pp = per();
+    if(S.skyPage*pp >= n) S.skyPage = 0;
+    const page = L.items.slice(S.skyPage*pp, S.skyPage*pp+pp);
+    $('#sky-banner').innerHTML = S.skyMode==='taste'
+      ? `<p><b class="hand big-hand">${esc(pick(['Your taste. Your skyline.','Same city. Different appetites.','Good taste rises.']))}</b> Height is your estimated Nosh DNA match. <a href="#dna">Tune your DNA</a> and watch the street change.</p>`
+      : L.kind==='official' ? `<p><b class="hand big-hand">A taste above the rest.</b> Height is the official NoshScore.</p>`
+      : `<p><b>No official Noshscores have been published yet.</b> Until they are, Top Rated shows <b>public ratings</b> from the platform named under each building (${[...new Set(L.items.map(x=>x.r.external_rating_provider))].join(', ')||'none here'}). They are not Noshscores, and different platforms aren’t directly comparable. ${L.items.length} of ${L.total} spots in this view have one.</p>`;
+    N.Street.render($('#street'), page, {ticks:L.ticks, onPick:pickB, selected:sel, empty: S.skyMode==='rated' ? 'No ratings on this block yet. Try a wider filter, or switch to My Taste.' : 'Nothing on this block. Try a wider filter.'});
+    $('#sp-info').textContent = n ? `Ranks ${S.skyPage*pp+1}–${Math.min(n,S.skyPage*pp+pp)} of ${n}` : '';
+    $('#sp-prev').hidden = S.skyPage===0; $('#sp-next').hidden = (S.skyPage+1)*pp >= n;
+    if(!keepSel){ sel = page[0]?.r.slug || null; showCard(sel, page[0]); }
   };
-  Sky.onSelect = s => { Sky.select(s); Sky.refresh(); $('#sky-preview').innerHTML = preview(S.bySlug[s]); };
-  Sky.onLayout = null;
-  N.skyApply = () => { $$('.seg [data-sky]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.sky===S.skyMode)); $('#sky-cuisine').hidden = S.skyMode!=='cuisine'; apply(); };
-  $('#sky-region').onchange = e => { S.skyRegion = e.target.value; apply(); };
-  $('#sky-cuisine').onchange = e => { S.skyCuisine = e.target.value; apply(); };
-  $('#sky-stage').addEventListener('click', e => { if(e.target.closest('[data-close-preview]')) $('#sky-preview').innerHTML=''; });
-  $('#sky-list').addEventListener('mouseover', e => { const a=e.target.closest('.mrow'); if(a){ Sky.select(a.dataset.slug); } });
+  const showCard = (slug, it) => { const r=S.bySlug[slug]; $('#sky-card').innerHTML = r ? `<p class="kicker" style="margin-bottom:8px">${it&&$('#street .king')?.dataset.slug===slug?'Wearing the crown on this block':'On this block'}</p>${pop(r).replace('data-close-pop','data-close-card')}` : ''; $$('#street .bld').forEach(b=>b.classList.toggle('sel', b.dataset.slug===slug)); };
+  const pickB = slug => { sel = slug; showCard(slug, {}); if(innerWidth<1020) $('#sky-card').scrollIntoView({behavior:N.reduced?'auto':'smooth', block:'nearest'}); };
+  N.skyApply = () => { $$('.sky-modes [data-sky]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.sky===S.skyMode)); S.skyPage=0; N.persist(); apply(); N.toast(pick(SKY_LINES)); };
+  const f = S.skyF;
+  $('#sf-region').onchange = e => { f.region = e.target.value; S.skyPage=0; apply(); };
+  $('#sf-cuisine').onchange = e => { f.cuisine = e.target.value; S.skyPage=0; apply(); };
+  $('#sf-cat').onchange = e => { f.cat = e.target.value; S.skyPage=0; apply(); };
+  $('#sf-price').onchange = e => { f.price = +e.target.value; S.skyPage=0; apply(); };
+  $('#sp-next').onclick = () => { S.skyPage++; apply(); };
+  $('#sp-prev').onclick = () => { S.skyPage=Math.max(0,S.skyPage-1); apply(); };
+  $('#sky-card').addEventListener('click', e => { if(e.target.closest('[data-close-card]')) $('#sky-card').innerHTML=''; });
   apply();
-  Sky.mount($('#sky-stage'));
 }
 
 /* ======================= EXPLORE ======================= */
@@ -606,7 +675,7 @@ function reveal(r, seg){
   $('#reveal').innerHTML = `<div class="reveal"><p class="kicker">${esc(seg)} · The wheel has spoken.</p>
   <div class="reveal-card"><img src="${N.img(r)}" alt=""><div class="in"><h3 class="serif" style="font-size:28px">${esc(r.name)}</h3><div class="meta">${esc(r.neighborhood)}, ${esc(r.region)} · ${esc(r.cuisine_types.join(', '))} · ${esc(r.price_range)}</div><div class="tags">${N.catTag(r)}${N.certTag(r)}${N.openTag(r)}</div><div class="scores" style="padding:0">${N.nsBadge(r)}${N.dnaBadge(r)}</div></div></div>
   <div class="row" style="margin-top:14px"><button class="btn btn-red" data-act="in" data-slug="${esc(r.slug)}">I’m in!</button><button class="btn" data-act="again">Spin again</button><button class="btn" data-save="${esc(r.slug)}" aria-pressed="${S.saved.includes(r.slug)}">Save for later</button><button class="btn btn-ink" data-act="taxi" data-slug="${esc(r.slug)}">Take me there</button></div>
-  <p class="small muted" style="margin-top:8px">Not feeling it? Spin again. “Take me there” rides the miniature taxi through Nosh City.</p></div>`;
+  <p class="small muted" style="margin-top:8px">Not feeling it? Spin again. “Take me there” sends a little yellow taxi across Nosh City.</p></div>`;
 }
 
 /* ======================= TRAILS ======================= */
@@ -620,13 +689,13 @@ function trailCard(t){ const {st, mins} = trailStats(t); return `<a class="trail
 function trails(){
   const mine = S.saved.map(s=>S.bySlug[s]).filter(Boolean);
   return `${head('Nosh Trails', 'One city. A thousand bites.', 'Turn your next meal into a little adventure. Come hungry.')}
-  <section class="wrap" style="padding-bottom:40px"><div class="frame" style="aspect-ratio:21/8;margin-bottom:40px"><img src="img/trails.webp" alt="A miniature city model with a dotted culinary walking route"></div>
+  <section class="wrap" style="padding-bottom:40px"><div class="trail-hero" aria-hidden="true"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M40 140 C 180 20, 300 190, 430 110 S 650 30, 740 130 S 900 180, 970 70" fill="none" stroke="#D7472D" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/></svg><img src="img/cut-bagel.webp" alt="" style="left:2%;top:40%"><img src="img/cut-pastrami.webp" alt="" style="left:27%;top:30%"><img src="img/cut-pizza.webp" alt="" style="left:50%;top:5%"><img src="img/cut-falafel.webp" alt="" style="left:72%;top:42%"><img src="img/cut-dessert.webp" alt="" style="left:90%;top:0%"><img class="tr-taxi" src="img/ill-taxi.webp" alt=""></div>
   <div class="trail-cards">${N.TRAILS.map(trailCard).join('')}</div></section>
   <section class="band band-sage"><div class="wrap split"><div><p class="kicker">Make a day of it</p><h2 style="font-size:clamp(30px,4vw,46px)">Build your own trail.</h2><p class="lede" style="margin-top:12px">Save two or more spots and we’ll string them into a route — in the order you saved them.</p></div>
   <div>${mine.length>=2?`<div class="match-list" style="margin-bottom:14px">${mine.slice(0,5).map(r=>N.mrow(r)).join('')}</div><a class="btn btn-red" href="#t-mine">Open my trail</a>`:`<p class="muted" style="margin-bottom:14px">You’ve saved ${mine.length} spot${mine.length===1?'':'s'} so far.</p><a class="btn btn-ink" href="#explore">Find spots to save</a>`}</div></div></section>${footer()}`;
 }
 function trail(id){
-  const t = id==='mine' ? {id:'mine', title:'My Nosh Trail', img:'trails', area:'Your saved spots', blurb:'Your saved restaurants, in the order you saved them.', stops:S.saved.slice(0,6), notes:[]} : trailById(id);
+  const t = id==='mine' ? {id:'mine', title:'My Nosh Trail', img:'pastrami', area:'Your saved spots', blurb:'Your saved restaurants, in the order you saved them.', stops:S.saved.slice(0,6), notes:[]} : trailById(id);
   if(!t) return `${head('Trails','That trail went cold.','<a href="#trails">See all trails</a>')}${footer()}`;
   const {st, km, mins, legs} = trailStats(t);
   if(st.length<2) return `${head('Nosh Trails', esc(t.title), 'Save at least two spots to build a trail.', '<p style="margin-top:18px"><a class="btn btn-red" href="#explore">Find spots</a></p>')}${footer()}`;
@@ -695,7 +764,7 @@ function shabbat(){
       <div class="candle" style="margin-top:18px"><div><span class="small muted">Candle lighting · ${esc(name)}</span><b>${esc(N.fmtTime(cl))}</b><span class="small">${esc(N.fmtDate(fri))}</span></div><div><span class="small muted">Countdown</span><b id="sh-count">—</b><span class="small">New York time</span></div></div>
       <p class="small muted" style="margin-top:12px">Calculated on this device from astronomical sunset minus 18 minutes for the selected location (daylight saving handled by your browser’s time zone data). Jewish holidays aren’t included — confirm with your community’s calendar.</p>
       <button class="btn btn-red" type="button" id="sh-go" style="margin-top:16px">Get Shabbat ready</button></div>
-    <div class="frame" style="aspect-ratio:4/3"><img src="img/shabbat.webp" alt="A miniature Brooklyn street in golden-hour light, with challah in a bakery window"></div>
+    <div class="challah"><img src="img/cut-challah.webp" alt="A braided challah"><span class="hand">Challah, check.</span></div>
   </div></section>
   <section class="wrap band" id="sh-list" style="padding-top:50px">
     <div class="sec-head"><div><p class="kicker">One less thing to worry about</p><h2>Your Shabbat table starts here.</h2><p class="lede">Takeout, catering and prepared-food counters. Friday hours vary — we don’t assume everyone closes at the same time, and we only show “open now” where hours are published.</p></div><button class="btn btn-ink" id="sh-city">See them in golden-hour Nosh City</button></div>
@@ -709,7 +778,7 @@ let shTimer;
 function mountShabbat(){
   $('#sh-go').onclick = () => $('#sh-list').scrollIntoView({behavior:N.reduced?'auto':'smooth'});
   $('#sh-loc').onchange = e => { S.shLoc = +e.target.value; render(); };
-  $('#sh-city').onclick = () => { N.City.setTod('evening'); S.cityF={region:'',cat:'',open:false,saved:false,minMatch:0}; location.hash='city'; };
+  $('#sh-city').onclick = () => { S.cityF={region:'',cat:'',open:false,saved:false,minMatch:0}; location.hash='city'; };
   const [, la, lo] = SH_LOC[S.shLoc]; const cl = new Date(N.sunset(N.nextFriday(), la, lo) - 18*60000);
   clearInterval(shTimer);
   const tick = () => { const el=$('#sh-count'); if(!el) return clearInterval(shTimer); const d = cl - Date.now(); if(d<0){ el.textContent='Shabbat shalom'; return; } const h=Math.floor(d/3.6e6), m=Math.floor(d%3.6e6/6e4); el.textContent = h>=24 ? `${Math.floor(h/24)}d ${h%24}h` : `${h}h ${m}m`; };
@@ -721,7 +790,7 @@ function about(){
   return `${head('About', 'Life’s too short for bad nosh.', 'Noshscore is a kosher restaurant discovery platform for New York City and the places New Yorkers schlep to for dinner: New Jersey, Long Island, Rockland and Westchester.')}
   <section class="wrap prose" style="padding-bottom:70px">
     <p>We built Noshscore because finding a great kosher meal shouldn’t feel like homework. Some nights you want a pastrami sandwich the size of your head. Some nights you want white tablecloths. Most nights you just want something that gets you.</p>
-    <h2>Five ways in</h2><p><a href="#city">Nosh City</a> turns the region into a miniature model you can explore. <a href="#dna">Nosh DNA</a> discovers your culinary personality. <a href="#skyline">Nosh Skyline</a> shows how restaurants stack up. <a href="#roulette">Nosh Roulette</a> settles the “where should we eat” debate. <a href="#trails">Nosh Trails</a> turns a meal into an adventure.</p>
+    <h2>Five ways in</h2><p><a href="#city">Nosh City</a> is a hand-drawn map of the region you can tap your way through. <a href="#dna">Nosh DNA</a> discovers your culinary personality. <a href="#skyline">Nosh Skyline</a> shows how restaurants stack up. <a href="#roulette">Nosh Roulette</a> settles the “where should we eat” debate. <a href="#trails">Nosh Trails</a> turns a meal into an adventure.</p>
     <h2>What this build is</h2><p>This is an example build. The restaurant list comes from public web guides and listings, summarized in <a href="#data-sources">Data sources</a>. Nothing here has been checked with certifying agencies yet, and no official Noshscore ratings have been published in it.</p>
     <h2 id="privacy">Privacy</h2><p>Your Nosh DNA, saved spots, trails and notes live in your browser on this device. We ask for location only when you tap “Near me”, and you can always pick a neighborhood instead. Nosh DNA is a fun preference-matching tool, not a psychological assessment, and we never infer religious practice or any other sensitive attribute from what you like to eat.</p>
     <h2>Terms, in short</h2><p>Restaurant details can change. Kosher status especially can change — always confirm with the restaurant or certifying agency. External ratings belong to their providers.</p>
@@ -811,7 +880,7 @@ N.render = render;
 /* ---------- global events ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
-  const sk = t.closest('[data-sky]'); if(sk && N.skyApply && $('#sky-stage')){ S.skyMode = sk.dataset.sky; N.skyApply(); return; }
+  const sk = t.closest('[data-sky]'); if(sk && N.skyApply && $('#street')){ S.skyMode = sk.dataset.sky; N.skyApply(); return; }
   const sv = t.closest('[data-save]'); if(sv){ e.preventDefault(); e.stopPropagation(); N.toggleSave(sv.dataset.save); return; }
   if(t.closest('[data-close]') || t.classList.contains('sheet')){ N.closeSheets(); return; }
   const cr = t.closest('[data-craving]'); if(cr){ goExplore({cuisine:cr.dataset.craving}); return; }

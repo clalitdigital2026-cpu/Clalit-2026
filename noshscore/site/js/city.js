@@ -1,331 +1,194 @@
-/* Nosh City — interactive architectural miniature of New York (Three.js) */
+/* noshscore. Nosh City — a hand-drawn, clickable SVG map (no WebGL) */
 (function(){
-const N = window.N, S = N.S;
-const City = N.City = { ready:false };
-let T, renderer, scene, camera, controls, hemi, sun, root, container, labelsEl, running=false, mode='full';
-let restGroups = [], pickables = [], taxis = [], boats = [], trailObj = null, taxiRide = null, selected = null;
-let regionLabels = [], hoodLabels = [], stopLabels = [];
-let filterFn = null, bldMesh, windowMat, bldMat, clock, heroSpin = 0;
-const VIEW_H = 640; // world units visible at zoom 1
+const N = window.N, S = N.S, esc = N.esc;
+const W = 600, H = 700;
 
-const COL = { land:0xEFE6D2, landSide:0xDCCFB4, water:0xACD9DD, park:0xC5D5A1, table:0xE4D7BE,
-  stone:[0xF3E9D6,0xEBDDC4,0xE8C9A1,0xF6EFE2,0xE6A17D,0xE2D3B8,0xEFE2CB,0xD9C7A8], red:0xD7472D, green:0x214A42, mustard:0xDDB65D, sage:0x9DB47A, cream:0xFFFCF6 };
-const TYPE_COL = {steakhouse:0xB98E6A, deli:0xF2E6CF, bbq:0xC9875F, burgers:0xE6A17D, pizza:0xF2E6CF, 'pizza-bar':0xE9D9BB, bagels:0xF2E6CF, bakery:0xF6EBDD, israeli:0xE8C9A1, 'middle-eastern':0xE8C9A1, falafel:0xE8C9A1, sushi:0xD9DCD3, chinese:0xE6A17D, gastropub:0x8F7A64, persian:0xE8C9A1, fish:0xD9DCD3, cafe:0xF6EBDD};
-const AWN = {steakhouse:0x7A2A1E, 'fine-italian':0x214A42, deli:0xD7472D, bbq:0x7A2A1E, burgers:0xD7472D, pizza:0x214A42, 'pizza-bar':0x214A42, bagels:0xDDB65D, bakery:0xDDB65D, israeli:0x214A42, sushi:0x242C29, chinese:0xD7472D, gastropub:0x242C29, cafe:0x9DB47A, takeout:0xD7472D};
-const CAT_COL = {meat:0xC0392B, dairy:0x4F86B5, pareve:0x6E8F45, unknown:0x9A958C};
+/* ---------- stylized geography (illustrative, not to scale) ---------- */
+const REG = {
+  'Rockland':     {pts:[[30,25],[225,20],[232,80],[225,150],[150,172],[40,160],[18,90]], fill:'#D9E5C3', label:[125,118], pin:[126,62], icon:[190,120], line:'Monsey means business. The eating kind.'},
+  'Westchester':  {pts:[[282,22],[585,22],[585,108],[500,148],[430,160],[340,163],[288,140],[276,70]], fill:'#ECE3CC', label:[440,82], pin:[440,122], line:'Leafy, lovely, and not in our sample yet.'},
+  'New Jersey':   {pts:[[20,195],[150,200],[233,190],[240,280],[245,380],[232,470],[205,530],[120,545],[30,520],[15,380]], fill:'#EBDDBB', label:[118,420], pin:[118,380], icon:[110,262], line:'Cross the bridge. Find a bite.'},
+  'Bronx':        {pts:[[305,182],[420,178],[455,208],[450,252],[400,268],[352,262],[332,226]], fill:'#EFE4CE', label:[398,218], pin:[398,244], line:'Coming soon to a plate near you.'},
+  'Manhattan':    {pts:[[300,215],[330,222],[346,266],[348,330],[340,392],[323,442],[299,472],[277,470],[267,430],[271,360],[281,290],[289,240]], fill:'#F4D7AE', label:[255,330], pin:[310,226], icon:[336,268], rot:-82, line:'Power lunches and late-night slices.'},
+  'Queens':       {pts:[[372,285],[430,277],[482,272],[508,300],[510,380],[470,418],[410,424],[372,408],[362,350]], fill:'#D6E6C4', label:[440,300], pin:[490,300], icon:[400,320], line:'Main Street energy, grill smoke included.'},
+  'Long Island':  {pts:[[522,252],[598,238],[598,560],[560,540],[527,478],[520,400],[526,320]], fill:'#F6E2A6', label:[580,420], pin:[560,262], icon:[560,360], rot:-90, line:'Beach towns and bagel runs.'},
+  'Brooklyn':     {pts:[[330,474],[362,434],[410,436],[470,430],[500,462],[482,532],[420,566],[352,562],[320,522]], fill:'#F3C9B3', label:[400,592], pin:[482,450], icon:[350,478], line:'Brownstones, bakeries, big appetites.'},
+  'Staten Island':{pts:[[150,562],[230,548],[270,576],[256,640],[190,664],[140,630]], fill:'#EFE4CE', label:[205,690], pin:[205,604], line:'The ferry is free. The food list isn’t ready yet.'},
+};
+const HOODS = {
+  'Upper West Side':[287,296], 'Upper East Side':[334,298], 'Theater District':[289,348], 'Midtown':[307,344], 'Midtown East':[330,352],
+  'Garment District':[294,372], 'Murray Hill':[322,376], 'Greenwich Village':[296,408], 'Financial District':[294,446],
+  'Crown Heights':[424,470], 'Midwood':[404,518], 'Flatbush':[446,502], 'Marine Park':[450,540],
+  'Kew Gardens Hills':[452,362], 'Great Neck':[556,300], 'Five Towns':[556,470],
+  'Teaneck':[168,300], 'Englewood':[206,268], 'Monsey':[112,92],
+};
+const CUT = {burgers:'cut-burger', pizza:'cut-pizza', steak:'cut-steak', sushi:'cut-sushi', asian:'cut-sushi', bagels:'cut-bagel', delis:'cut-pastrami', falafel:'cut-falafel', israeli:'cut-falafel', italian:'cut-pizza', bbq:'cut-steak', bakeries:'cut-challah', desserts:'cut-dessert', breakfast:'cut-bagel', brunch:'cut-knish', coffee:'cut-knish'};
+const TYPE_CUT = {steakhouse:'cut-steak',bbq:'cut-steak',deli:'cut-pastrami',sandwich:'cut-pastrami',takeout:'cut-schnitzel','fast-casual':'cut-schnitzel',burgers:'cut-burger',pizza:'cut-pizza','pizza-bar':'cut-pizza','fine-italian':'cut-pizza','italian-dairy':'cut-pizza',bagels:'cut-bagel',bakery:'cut-challah',israeli:'cut-falafel','middle-eastern':'cut-falafel',falafel:'cut-falafel',persian:'cut-falafel',sushi:'cut-sushi',fish:'cut-sushi',chinese:'cut-sushi',gastropub:'cut-burger',cafe:'cut-knish',juice:'cut-knish',general:'cut-schnitzel'};
+N.cut = r => 'img/' + (TYPE_CUT[r.restaurant_type] || 'cut-knish') + '.webp';
+N.CUT = CUT;
 
-let rngSeed = 7; const rnd = () => (rngSeed = (rngSeed*16807) % 2147483647) / 2147483647;
-const P = (lat, lon) => N.proj(lat, lon);
-const V3 = (lat, lon, y=0) => { const p=P(lat,lon); return new T.Vector3(p.x, y, p.z); };
+/* hand-drawn wobble: subdivide edges, jitter, smooth with Catmull-Rom */
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+function blob(pts, j=2.2){
+  const p = [];
+  pts.forEach((a,i) => { const b = pts[(i+1)%pts.length]; for(let k=0;k<3;k++){ const t=k/3; p.push([a[0]+(b[0]-a[0])*t+(rnd()-.5)*j*(k?1:.4), a[1]+(b[1]-a[1])*t+(rnd()-.5)*j*(k?1:.4)]); } });
+  const n = p.length; let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for(let i=0;i<n;i++){ const p0=p[(i-1+n)%n], p1=p[i], p2=p[(i+1)%n], p3=p[(i+2)%n];
+    d += `C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  return d + 'Z';
+}
+const bbox = pts => { const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
 
-function shapeFrom(poly){ const s = new T.Shape(); poly.forEach(([la,lo],i)=>{ const p=P(la,lo); i? s.lineTo(p.x,-p.z) : s.moveTo(p.x,-p.z); }); return s; }
-function flat(shape, color, y, depth=0){ const g = depth ? new T.ExtrudeGeometry(shape,{depth, bevelEnabled:false}) : new T.ShapeGeometry(shape); const m = new T.Mesh(g, new T.MeshStandardMaterial({color, roughness:.95})); m.rotation.x=-Math.PI/2; m.position.y=y; m.receiveShadow=true; return m; }
-function circleShape(lat, lon, r, ry){ const s=new T.Shape(); const c=P(lat,lon); const rx=r*Math.cos(40.8*Math.PI/180)*111.32*10, rz=(ry||r)*110.57*10; s.absellipse(c.x,-c.z,rx,rz,0,Math.PI*2); return s; }
+/* little drawings */
+const tower = (x,y,w,h,c='#FFFCF6') => `<g><rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="${c}" stroke="#242C29" stroke-width=".9" rx=".6"/>${Array.from({length:Math.floor(h/5)},(_,i)=>`<line x1="${x+1.6}" x2="${x+w-1.6}" y1="${y-h+3+i*5}" y2="${y-h+3+i*5}" stroke="#242C29" stroke-width=".45" stroke-dasharray="1.4 1.2" opacity=".55"/>`).join('')}</g>`;
+const empire = (x,y) => `<g>${tower(x-5,y,10,30,'#F8E9C9')}${tower(x-3,y-30,6,8,'#F8E9C9')}<line x1="${x}" y1="${y-38}" x2="${x}" y2="${y-47}" stroke="#242C29" stroke-width="1"/></g>`;
+const house = (x,y,c) => `<g><rect x="${x}" y="${y-9}" width="9" height="9" fill="${c}" stroke="#242C29" stroke-width=".8"/><path d="M${x-1} ${y-9}L${x+4.5} ${y-14}L${x+10} ${y-9}" fill="#D7472D" stroke="#242C29" stroke-width=".8"/></g>`;
+const brown = (x,y) => `<g><rect x="${x}" y="${y-14}" width="8" height="14" fill="#C98663" stroke="#242C29" stroke-width=".8"/><rect x="${x+2}" y="${y-11}" width="1.6" height="2.4" fill="#FFFCF6"/><rect x="${x+4.6}" y="${y-11}" width="1.6" height="2.4" fill="#FFFCF6"/><rect x="${x+3}" y="${y-5}" width="2.2" height="5" fill="#242C29"/></g>`;
+const tree = (x,y,s=1) => `<g><circle cx="${x}" cy="${y}" r="${4*s}" fill="#9DBA7E" stroke="#242C29" stroke-width=".8"/><line x1="${x}" y1="${y+4*s}" x2="${x}" y2="${y+7*s}" stroke="#242C29" stroke-width=".8"/></g>`;
+const waves = () => [[60,600],[100,640],[320,630],[470,612],[540,650],[275,120],[268,520],[500,200],[560,190],[40,680]].map(([x,y])=>`<path d="M${x} ${y}q4 -4 8 0t8 0" fill="none" stroke="#5FA9A8" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>`).join('');
 
-function build(){
-  T = window.THREE;
-  scene = new T.Scene();
-  scene.background = new T.Color(0xEFE6D4);
-  clock = new T.Clock();
-  camera = new T.OrthographicCamera(-1,1,1,-1,-2000,4000);
-  camera.position.set(260, 380, 420);
-  hemi = new T.HemisphereLight(0xFFF7EA, 0xC9B79A, 0.75); scene.add(hemi);
-  sun = new T.DirectionalLight(0xFFF3E0, 0.9); sun.position.set(-160,300,180); scene.add(sun); scene.add(sun.target);
-  root = new T.Group(); scene.add(root);
-
-  // table + water + land
-  const table = new T.Mesh(new T.BoxGeometry(560, 14, 900), new T.MeshStandardMaterial({color:COL.table, roughness:1}));
-  table.position.set(20,-7.2,-30); table.receiveShadow=true; root.add(table);
-  const water = new T.Mesh(new T.PlaneGeometry(556, 896), new T.MeshStandardMaterial({color:COL.water, roughness:.35, metalness:0}));
-  water.rotation.x=-Math.PI/2; water.position.set(20,.25,-30); water.receiveShadow=true; root.add(water);
-  for(const k of ['west','east','longisland','staten','manhattan']) root.add(flat(shapeFrom(N.GEO[k]), COL.land, 0, 1.6));
-  const jb = N.GEO.jamaicaBay; root.add(flat(circleShape(jb.c[0], jb.c[1], jb.rx, jb.ry), COL.water, 1.62));
-  for(const p of N.GEO.parks) root.add(flat(p.poly ? shapeFrom(p.poly) : circleShape(p.circle[0], p.circle[1], p.circle[2]), COL.park, 1.64));
-
-  // trees in parks
-  const treeGeo = new T.SphereGeometry(1, 7, 5), treeMat = new T.MeshStandardMaterial({color:0x9DB47A, roughness:1});
-  const treePts = [];
-  for(const p of N.GEO.parks){
-    const n = p.poly ? 90 : 40;
-    for(let i=0;i<n*3 && treePts.length<2000;i++){
-      let lat, lon;
-      if(p.poly){ lat = 40.762+rnd()*0.042; lon = -73.984+rnd()*0.037; if(!N.inPoly([lat,lon], p.poly)) continue; }
-      else { const a=rnd()*Math.PI*2, rr=Math.sqrt(rnd())*p.circle[2]*.9; lat=p.circle[0]+Math.sin(a)*rr; lon=p.circle[1]+Math.cos(a)*rr/0.757; }
-      treePts.push(P(lat,lon));
-    }
-  }
-  const trees = new T.InstancedMesh(treeGeo, treeMat, treePts.length); const m4 = new T.Matrix4();
-  treePts.forEach((p,i)=>{ const s=.6+rnd()*.6; m4.compose(new T.Vector3(p.x, 2.2+s*.6, p.z), new T.Quaternion(), new T.Vector3(s,s*1.1,s)); trees.setMatrixAt(i,m4); });
-  trees.castShadow = true; root.add(trees);
-
-  // buildings (instanced)
-  const pts = [];
-  const grid = (poly, step, hFn, jitter=.35) => {
-    let minLa=90,maxLa=-90,minLo=0,maxLo=-180; poly.forEach(([a,b])=>{minLa=Math.min(minLa,a);maxLa=Math.max(maxLa,a);minLo=Math.min(minLo,b);maxLo=Math.max(maxLo,b);});
-    const dLa = step/1105.7, dLo = step/843;
-    for(let la=minLa; la<maxLa; la+=dLa) for(let lo=minLo; lo<maxLo; lo+=dLo){
-      const a = la + (rnd()-.5)*dLa*jitter, b = lo + (rnd()-.5)*dLo*jitter;
-      if(!N.inPoly([a,b], poly)) continue;
-      if(N.GEO.parks.some(p => p.poly ? N.inPoly([a,b],p.poly) : Math.hypot(a-p.circle[0],(b-p.circle[1])*.757) < p.circle[2])) continue;
-      const jbc = N.GEO.jamaicaBay; if(((a-jbc.c[0])/jbc.ry)**2 + ((b-jbc.c[1])/jbc.rx)**2 < 1.15) continue;
-      const h = hFn(a,b); if(h<=0) continue; pts.push({a,b,h, w:step*(h>6?.62:.5)});
-    }
-  };
-  const peak = (a,b,la,lo,r,amp) => amp*Math.exp(-(((a-la)*110)**2+((b-lo)*84)**2)/(r*r));
-  grid(N.GEO.manhattan, 3.1, (a,b)=> 4 + rnd()*5 + peak(a,b,40.755,-73.983,1.6,42)*(0.5+rnd()) + peak(a,b,40.708,-74.010,0.9,46)*(0.5+rnd()) + peak(a,b,40.79,-73.96,2.5,6));
-  grid(N.GEO.longisland, 8.5, (a,b)=> b > -73.70 ? (rnd()<.35 ? 1.6+rnd() : 0) : (b > -73.83 ? 2+rnd()*2 : 2.4+rnd()*2.6 + peak(a,b,40.693,-73.985,0.8,24)*rnd() + peak(a,b,40.745,-73.945,0.7,22)*rnd()));
-  grid(N.GEO.west, 13, (a,b)=> (b < -74.12 || a > 41.16) ? (rnd()<.25?1.6:0) : 1.8+rnd()*1.8 + peak(a,b,40.72,-74.035,0.9,24)*rnd());
-  grid(N.GEO.east, 13, (a,b)=> (b > -73.62 || a > 41.16) ? (rnd()<.25?1.6:0) : 2+rnd()*2.2 + peak(a,b,40.83,-73.92,1.2,5));
-  grid(N.GEO.staten, 14, ()=> 1.6+rnd()*1.4);
-  const geo = new T.BoxGeometry(1,1,1); geo.translate(0,.5,0);
-  bldMat = new T.MeshStandardMaterial({roughness:.85, metalness:0});
-  bldMesh = new T.InstancedMesh(geo, bldMat, pts.length);
-  const q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0), -0.51), c = new T.Color();
-  pts.forEach((p,i)=>{ const v=P(p.a,p.b); m4.compose(new T.Vector3(v.x,1.6,v.z), q, new T.Vector3(p.w*(p.h>20?.85:1), p.h, p.w*(.8+rnd()*.4))); bldMesh.setMatrixAt(i,m4); bldMesh.setColorAt(i, c.setHex(COL.stone[Math.floor(rnd()*COL.stone.length)])); });
-  bldMesh.castShadow = true; bldMesh.receiveShadow = true; root.add(bldMesh);
-
-  // bridges
-  for(const b of N.GEO.bridges){
-    const A=V3(b.a[0],b.a[1],3.2), B=V3(b.b[0],b.b[1],3.2), len=A.distanceTo(B), mid=A.clone().add(B).multiplyScalar(.5);
-    const g = new T.Group(); g.position.copy(mid); g.lookAt(B.x, mid.y, B.z);
-    const deck = new T.Mesh(new T.BoxGeometry(1.4,.5,len), new T.MeshStandardMaterial({color:0xC9B79A})); g.add(deck);
-    for(const s of [-.28,.28]){ const t=new T.Mesh(new T.BoxGeometry(1.8,6,1), new T.MeshStandardMaterial({color:0xBFAE90})); t.position.set(0,2.8,s*len); t.castShadow=true; g.add(t); }
-    const cab = new T.Mesh(new T.TorusGeometry(len*.28, .08, 4, 24, Math.PI), new T.MeshStandardMaterial({color:0x8E806A})); cab.rotation.y=Math.PI/2; cab.scale.y=.18; cab.position.y=.2; g.add(cab);
-    root.add(g);
-  }
-
-  // taxis & boats
-  const taxiProto = makeTaxi();
-  const avenue = (la1,lo1,la2,lo2) => [V3(la1,lo1,1.9), V3(la2,lo2,1.9)];
-  const routes = [avenue(40.712,-74.005,40.80,-73.958), avenue(40.74,-73.99,40.79,-73.966), avenue(40.75,-73.995,40.765,-73.965), avenue(40.705,-74.012,40.74,-74.002), avenue(40.77,-73.985,40.80,-73.952),
-    avenue(40.7083,-74.0005,40.7020,-73.9905).map(v=>(v.y=3.7,v)), avenue(40.7160,-73.9800,40.7110,-73.9620).map(v=>(v.y=3.7,v)),
-    avenue(40.669,-73.96,40.669,-73.925), avenue(40.62,-73.975,40.62,-73.945), avenue(40.728,-73.8225,40.72,-73.8195), avenue(40.888,-74.03,40.888,-74.0), avenue(41.111,-74.09,41.106,-74.04), avenue(40.65,-73.95,40.70,-73.94), avenue(40.62,-73.73,40.64,-73.70)];
-  routes.forEach((r,i)=>{ const t=taxiProto.clone(); t.userData={r, s:rnd(), v:.03+rnd()*.04, dir:1}; root.add(t); taxis.push(t); });
-  const boatRoutes = [[[40.70,-74.03],[40.76,-74.012],[40.86,-73.952]],[[40.703,-73.993],[40.735,-73.966],[40.775,-73.94]],[[40.66,-74.04],[40.63,-74.05],[40.60,-74.045]],[[41.02,-73.895],[41.10,-73.90]]];
-  boatRoutes.forEach(br => { const b = makeBoat(); b.userData={pts:br.map(([a,o])=>V3(a,o,.55)), s:rnd(), v:.012+rnd()*.01}; root.add(b); boats.push(b); });
-
-  // restaurants
-  buildRestaurants();
-  // labels
-  labelsEl = document.createElement('div'); labelsEl.className='labels';
-  for(const r of N.GEO.regions){
-    const n = S.data.filter(x=>x.region===r.name).length;
-    const el = document.createElement('button'); el.type='button'; el.className='lbl'; el.innerHTML = `${N.esc(r.name)}<small>${n?n:''}</small>`;
-    el.setAttribute('aria-label', `${r.name}: ${n} spots — fly there`);
-    el.onclick = () => { City.flyRegion(r.name); };
-    labelsEl.appendChild(el); regionLabels.push({el, pos:V3(r.lat,r.lon,14), r});
-  }
-  for(const [name,la,lo] of N.GEO.hoods){ const el=document.createElement('span'); el.className='lbl hood hide'; el.textContent=name; labelsEl.appendChild(el); hoodLabels.push({el,pos:V3(la,lo,6)}); }
-  City.ready = true;
+const regionCount = (name, fn) => S.data.filter(r => r.region===name && (!fn || fn(r))).length;
+function topCut(name){
+  const l = S.data.filter(r=>r.region===name); if(!l.length) return null;
+  const tally = {}; l.forEach(r => { const c=TYPE_CUT[r.restaurant_type]; if(c) tally[c]=(tally[c]||0)+1; });
+  return Object.entries(tally).sort((a,b)=>b[1]-a[1])[0]?.[0];
 }
 
-function makeTaxi(){
-  const g = new T.Group(), y = new T.MeshStandardMaterial({color:0xE2B43A, roughness:.5});
-  const body = new T.Mesh(new T.BoxGeometry(1.1,.5,2.2), y); body.position.y=.25; g.add(body);
-  const cab = new T.Mesh(new T.BoxGeometry(.95,.42,1.1), new T.MeshStandardMaterial({color:0xF6E7B6, roughness:.4})); cab.position.set(0,.68,-.1); g.add(cab);
-  const sign = new T.Mesh(new T.BoxGeometry(.5,.16,.22), new T.MeshStandardMaterial({color:0xFFFCF6})); sign.position.set(0,.96,-.1); g.add(sign);
-  for(const [x,z] of [[-.55,.7],[.55,.7],[-.55,-.7],[.55,-.7]]){ const w=new T.Mesh(new T.CylinderGeometry(.22,.22,.18,10), new T.MeshStandardMaterial({color:0x242C29})); w.rotation.z=Math.PI/2; w.position.set(x,.15,z); g.add(w); }
-  g.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
-  return g;
-}
-function makeBoat(){
-  const g = new T.Group();
-  const hull = new T.Mesh(new T.BoxGeometry(1.6,.6,4.2), new T.MeshStandardMaterial({color:0xFFFCF6})); hull.position.y=.3; g.add(hull);
-  const cab = new T.Mesh(new T.BoxGeometry(1.2,.7,1.6), new T.MeshStandardMaterial({color:0xD7472D})); cab.position.set(0,.9,-.4); g.add(cab);
-  return g;
+function svg(opts={}){
+  seed = 7;
+  const regions = Object.entries(REG).map(([name,g]) => {
+    const n = regionCount(name);
+    return `<g class="rg${n?'':' empty'}" data-region="${esc(name)}" tabindex="${opts.mini?-1:0}" role="button" aria-label="${esc(name)}: ${n?n+' spots':'no spots in this sample yet'}">
+      <path class="land" d="${blob(g.pts)}" fill="${g.fill}"/></g>`;
+  }).join('');
+  const deco = `
+    <g class="deco" aria-hidden="true">
+      <rect x="296" y="262" width="22" height="64" rx="5" transform="rotate(8 307 294)" fill="#A8C687" stroke="#242C29" stroke-width=".9"/>
+      ${[[302,272],[311,284],[303,298],[312,312],[305,318]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4" fill="#7FA463"/>`).join('')}
+      ${tower(284,338,7,18)}${tower(318,336,8,24,'#F8E9C9')}${tower(326,344,6,14)}${empire(304,364)}${tower(286,452,6,22,'#F8E9C9')}${tower(294,458,7,30)}${tower(302,456,6,18)}
+      ${brown(362,530)}${brown(371,530)}${brown(380,530)}${brown(440,552)}${brown(449,552)}
+      ${tree(70,60)}${tree(84,70,.8)}${tree(190,40)}${tree(205,52,.9)}${tree(320,60)}${tree(355,48,.8)}${tree(540,60)}${tree(520,80,.9)}${tree(60,470)}${tree(80,480,.8)}${house(50,260,'#FFFCF6')}${house(196,420,'#FFFCF6')}${house(360,120,'#FFFCF6')}${house(150,120,'#FFFCF6')}
+      ${tree(430,240,.8)}${tree(180,620)}${house(220,628,'#FFFCF6')}
+      <g transform="translate(570 520)"><rect x="-4" y="-26" width="8" height="26" fill="#FFFCF6" stroke="#242C29" stroke-width=".9"/><rect x="-4" y="-18" width="8" height="5" fill="#D7472D"/><rect x="-4" y="-8" width="8" height="5" fill="#D7472D"/><path d="M-6 -26h12l-6 -6z" fill="#242C29"/></g>
+      <image href="img/ill-bridge.webp" x="298" y="440" width="62" height="34" preserveAspectRatio="xMidYMid meet" transform="rotate(-24 329 457)"/>
+      <image href="img/ill-storefront.webp" x="376" y="370" width="30" height="30"/>
+      <image href="img/ill-pigeon.webp" x="486" y="540" width="30" height="24" class="bob"/>
+      <path id="road-q" d="M346 300 C 380 310, 420 330, 500 330" fill="none" stroke="#FFFCF6" stroke-width="3" stroke-dasharray="5 4" opacity=".9"/>
+      <path id="road-b" d="M240 260 C 260 262, 275 268, 288 280" fill="none" stroke="#FFFCF6" stroke-width="3" stroke-dasharray="5 4" opacity=".9"/>
+      <line x1="232" y1="262" x2="290" y2="262" stroke="#242C29" stroke-width="1.2"/><line x1="232" y1="258" x2="290" y2="258" stroke="#242C29" stroke-width=".6"/>
+      ${N.reduced ? '' : `<image href="img/ill-taxi.webp" width="30" height="16" x="-15" y="-12"><animateMotion dur="11s" repeatCount="indefinite"><mpath href="#road-q"/></animateMotion></image>
+      <image href="img/ill-taxi.webp" width="26" height="14" x="-13" y="-11"><animateMotion dur="15s" begin="-4s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#road-q"/></animateMotion></image>`}
+      <g transform="translate(262 524) rotate(-10)" class="${N.reduced?'':'bob'}"><path d="M-12 0h24l-4 6h-16z" fill="#F0A04B" stroke="#242C29" stroke-width=".9"/><rect x="-6" y="-6" width="12" height="6" fill="#FFFCF6" stroke="#242C29" stroke-width=".9"/></g>
+    </g>`;
+  const icons = Object.entries(REG).filter(([n,g])=>g.icon && topCut(n)).map(([n,g]) => `<image class="ricon" data-for="${esc(n)}" href="img/${topCut(n)}.webp" x="${g.icon[0]-24}" y="${g.icon[1]-20}" width="48" height="40" preserveAspectRatio="xMidYMid meet"/>`).join('');
+  const labels = Object.entries(REG).map(([n,g]) => `<text class="rlabel" data-for="${esc(n)}" x="${g.label[0]}" y="${g.label[1]}" text-anchor="middle" ${g.rot?`transform="rotate(${g.rot} ${g.label[0]} ${g.label[1]})"`:''}>${esc(n)}</text>`).join('');
+  const pins = Object.entries(REG).map(([n,g]) => { const c = regionCount(n); return `<g class="pin${c?'':' soon'}" data-for="${esc(n)}" transform="translate(${g.pin[0]} ${g.pin[1]})" aria-hidden="true"><circle r="15"/><text dy="5" text-anchor="middle">${c||'soon'}</text></g>`; }).join('');
+  const water = `
+    <text class="wlabel" x="252" y="215" transform="rotate(-88 252 215)" text-anchor="middle">Hudson River</text>
+    <text class="wlabel" x="460" y="660">Atlantic Ocean</text>
+    <text class="wlabel" x="470" y="200" transform="rotate(-8 470 200)">Long Island Sound</text>`;
+  const compass = `<g transform="translate(46 640)" aria-hidden="true"><circle r="16" fill="#FFFCF6" stroke="#242C29"/><path d="M0 -13L4 0L0 13L-4 0Z" fill="#D7472D" stroke="#242C29" stroke-width=".8"/><text y="-19" text-anchor="middle" class="tiny">N</text></g>`;
+  return `<svg class="nmap${opts.mini?' mini':''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Illustrated map of New York and nearby regions. Select a region to see its restaurants.">
+    <defs><pattern id="paper" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#8CC7C3" opacity=".5"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="#BFE2DE"/><rect width="${W}" height="${H}" fill="url(#paper)"/>
+    <g class="cam">${waves()}${water}${regions}${deco}${icons}${labels}<g class="marks"></g><g class="route"></g>${pins}<g class="taxi-ride"></g></g>
+    ${opts.mini?'':compass}
+  </svg>`;
 }
 
-function buildRestaurants(){
-  // positions with gentle declutter so neighbors don't overlap
-  const items = S.data.map(r => { const p=P(r.latitude, r.longitude); return {r, x:p.x, z:p.z, ox:p.x, oz:p.z}; });
-  for(let it=0; it<60; it++) for(let i=0;i<items.length;i++) for(let j=i+1;j<items.length;j++){
-    const a=items[i], b=items[j], dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx,dz)||.01, min=3.2;
-    if(d<min){ const push=(min-d)/2, ux=dx/d, uz=dz/d; a.x-=ux*push; a.z-=uz*push; b.x+=ux*push; b.z+=uz*push; }
-  }
-  for(const it of items){
-    const r = it.r, g = new T.Group(); g.position.set(it.x, 1.6, it.z); g.userData.slug = r.slug;
-    const h = 2.4 + (r.price_level||2)*.45, mats = [];
-    const mk = (geo, color, opts={}) => { const m = new T.MeshStandardMaterial(Object.assign({color, roughness:.7, transparent:true}, opts)); mats.push(m); const mesh=new T.Mesh(geo, m); mesh.castShadow=true; mesh.userData.slug=r.slug; pickables.push(mesh); return mesh; };
-    const body = mk(new T.BoxGeometry(2.4, h, 2.2), TYPE_COL[r.restaurant_type] || 0xF2E6CF); body.position.y = h/2; g.add(body);
-    if(['steakhouse','fine-italian','gastropub'].includes(r.restaurant_type)){ const top=mk(new T.BoxGeometry(1.7,1,1.6), 0xE8C9A1); top.position.y=h+.5; g.add(top); const top2=mk(new T.BoxGeometry(1,.8,1), 0xDDB65D); top2.position.y=h+1.4; g.add(top2); }
-    else { const cap=mk(new T.BoxGeometry(2.6,.25,2.4), 0xFFFCF6); cap.position.y=h+.12; g.add(cap); }
-    const aw = mk(new T.BoxGeometry(2.5,.12,.9), AWN[r.restaurant_type] || COL.red); aw.position.set(0,1.25,1.4); aw.rotation.x=.35; g.add(aw);
-    const win = mk(new T.BoxGeometry(1.8,.8,.05), 0xFFF2CF, {emissive:0xFFD79A, emissiveIntensity:.0}); win.position.set(0,.55,1.12); g.add(win);
-    // marker pin (scaled with zoom)
-    const pin = new T.Group(); pin.position.y = h + 3.2;
-    const head = mk(new T.SphereGeometry(.9, 16, 12), CAT_COL[r.kosher_category] || 0x9A958C, {roughness:.4}); pin.add(head);
-    const tip = mk(new T.ConeGeometry(.55, 1.4, 12), CAT_COL[r.kosher_category] || 0x9A958C); tip.rotation.x=Math.PI; tip.position.y=-1.1; pin.add(tip);
-    const ring = mk(new T.SphereGeometry(.42,12,8), 0xFFFCF6); ring.position.z=.55; ring.position.y=.1; pin.add(ring);
-    g.add(pin);
-    g.userData = {slug:r.slug, mats, pin, baseY:pin.position.y, r};
-    root.add(g); restGroups.push(g);
-  }
-}
-
-/* ----- public API ----- */
-City.mount = (el, opts={}) => {
-  if(!window.THREE){ el.innerHTML = `<div class="fallback"><h3 class="serif" style="font-size:26px">The 3D city needs WebGL</h3><p class="muted">No problem — use the <a href="#explore">list and map view</a> instead.</p></div>`; return false; }
-  try { if(!renderer){ renderer = new window.THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'}); } } catch(e){ el.innerHTML = `<div class="fallback"><p class="muted">3D isn’t available on this device. <a href="#explore">Browse the list instead.</a></p></div>`; return false; }
-  if(!City.ready) build();
-  mode = opts.mode || 'full';
-  container = el;
-  if(taxiRide){ root.remove(taxiRide.taxi); taxiRide = null; }
-  selected = null; City.onSelect = null; City.onRegion = null;
-  const small = innerWidth < 820;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
-  renderer.shadowMap.enabled = !small; renderer.shadowMap.type = T.PCFSoftShadowMap;
-  sun.castShadow = !small; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -0.0008;
-  renderer.outputEncoding = T.sRGBEncoding;
-  el.appendChild(renderer.domElement); el.appendChild(labelsEl);
-  if(controls) controls.dispose();
-  controls = new T.OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.dampingFactor = .09; controls.screenSpacePanning = false;
-  controls.minPolarAngle = .3; controls.maxPolarAngle = 1.2; controls.minZoom = .8; controls.maxZoom = 40;
-  controls.mouseButtons = {LEFT:T.MOUSE.PAN, MIDDLE:T.MOUSE.DOLLY, RIGHT:T.MOUSE.ROTATE};
-  controls.touches = {ONE:T.TOUCH.PAN, TWO:T.TOUCH.DOLLY_ROTATE};
-  controls.enabled = mode !== 'hero';
-  controls.addEventListener('start', ()=>{ heroSpin = 0; flight = null; });
-  labelsEl.style.display = mode==='hero' ? 'none' : '';
-  if(mode==='hero'){ const c=P(40.735,-73.975); controls.target.set(c.x,0,c.z); camera.position.set(c.x+240, 330, c.z+400); camera.zoom = small?3.2:3.6; heroSpin = N.reduced?0:1; }
-  else if(!opts.keepView){ const c=P(40.765,-73.93); controls.target.set(c.x,0,c.z); camera.position.set(c.x+200, 380, c.z+420); camera.zoom = small ? 1.6 : 1.9; }
-  camera.updateProjectionMatrix();
-  City.setTod(S.tod);
-  resize(); new ResizeObserver(resize).observe(el);
-  bindPointer();
-  if(!running){ running = true; requestAnimationFrame(loop); }
-  return true;
-};
-City.unmount = () => { running = false; };
-function resize(){ if(!container) return; const w=container.clientWidth, h=container.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); const a=w/h; camera.left=-VIEW_H*a/2; camera.right=VIEW_H*a/2; camera.top=VIEW_H/2; camera.bottom=-VIEW_H/2; camera.updateProjectionMatrix(); }
-
-let flight = null;
-City.flyTo = (lat, lon, zoom=5, dur=1.3) => {
-  const p = P(lat, lon);
-  flight = { t:0, dur: N.reduced ? .01 : dur, from:controls.target.clone(), to:new T.Vector3(p.x,0,p.z), z0:camera.zoom, z1:zoom };
-  heroSpin = 0;
-};
-City.flyRegion = name => { const r = N.GEO.regions.find(x=>x.name===name); if(r){ City.flyTo(r.lat, r.lon, r.zoom); City.onRegion?.(name); } };
-City.home = () => City.flyTo(40.80, -73.93, innerWidth<820?1:1.15);
-City.zoomBy = f => { flight = { t:0, dur:.35, from:controls.target.clone(), to:controls.target.clone(), z0:camera.zoom, z1:N.clamp(camera.zoom*f, .8, 40) }; };
-City.rotate = a => { const off = camera.position.clone().sub(controls.target); off.applyAxisAngle(new T.Vector3(0,1,0), a); camera.position.copy(controls.target).add(off); };
-City.select = (slug, fly=true) => {
-  selected = slug;
-  const g = restGroups.find(x=>x.userData.slug===slug);
-  if(g && fly){ const ll = N.unproj(g.position.x, g.position.z); City.flyTo(ll.lat, ll.lon, Math.max(camera.zoom, 9)); }
-};
-City.setFilter = fn => { filterFn = fn; };
-City.showTrail = slugs => {
-  if(trailObj){ root.remove(trailObj); trailObj=null; }
-  stopLabels.forEach(s=>s.el.remove()); stopLabels=[];
-  if(!slugs || !slugs.length) return;
-  const pts = slugs.map(s=>restGroups.find(g=>g.userData.slug===s)).filter(Boolean).map(g=>new T.Vector3(g.position.x, 9, g.position.z));
-  if(pts.length<2) return;
-  const curve = new T.CatmullRomCurve3(pts.flatMap((p,i)=> i ? [new T.Vector3((p.x+pts[i-1].x)/2, 9 + p.distanceTo(pts[i-1])*.08, (p.z+pts[i-1].z)/2), p] : [p]));
-  const geo = new T.BufferGeometry().setFromPoints(curve.getPoints(200));
-  trailObj = new T.Line(geo, new T.LineDashedMaterial({color:COL.red, dashSize:1.6, gapSize:1.1, linewidth:2}));
-  trailObj.computeLineDistances(); root.add(trailObj);
-  pts.forEach((p,i)=>{ const el=document.createElement('span'); el.className='lbl stop'; el.textContent=i+1; labelsEl.appendChild(el); stopLabels.push({el, pos:p.clone().setY(12)}); });
-  // frame the trail
-  const box = new T.Box3().setFromPoints(pts), c = box.getCenter(new T.Vector3()), size = Math.max(box.max.x-box.min.x, box.max.z-box.min.z, 8);
-  const ll = N.unproj(c.x, c.z); City.flyTo(ll.lat, ll.lon, N.clamp(VIEW_H/(size*2.6), 1, 10));
-};
-City.taxiTo = (slug, done) => {
-  const g = restGroups.find(x=>x.userData.slug===slug); if(!g) return done?.();
-  const end = new T.Vector3(g.position.x, 2.1, g.position.z + 3);
-  const region = N.GEO.regions.find(r=>r.name===g.userData.r.region) || N.GEO.regions[0];
-  const s0 = P(region.lat + .012, region.lon - .012), start = new T.Vector3(s0.x, 2.1, s0.z);
-  if(start.distanceTo(end) < 8) start.add(new T.Vector3(-14, 0, -10));
-  const corner = new T.Vector3(end.x, 2.1, start.z);
-  const taxi = makeTaxi(); taxi.scale.setScalar(1.8); root.add(taxi);
-  if(taxiRide) root.remove(taxiRide.taxi);
-  taxiRide = { taxi, path:[start, corner, end], t:0, dur: N.reduced ? .01 : 4.2, done:()=>{ root.remove(taxi); taxiRide=null; City.select(slug, false); done?.(); } };
-  camera.zoom = 7; camera.updateProjectionMatrix(); controls.target.copy(start).setY(0); camera.position.set(start.x+70, 300, start.z+150); flight = null;
-};
-City.skipTaxi = () => { if(taxiRide) taxiRide.t = taxiRide.dur; };
-City.setTod = m => {
-  S.tod = m; if(!City.ready) return;
-  const h = N.nyNow().hour;
-  const k = m==='auto' ? (h>=5&&h<11?'morning':h<16?'lunch':h<21?'evening':'late') : m;
-  City.tod = k;
-  const L = {
-    morning:{sun:0xFFE7C2, si:.95, hemi:.7, pos:[260,160,120], bg:0xF2E9D6, win:0},
-    lunch:{sun:0xFFFBF2, si:1.05, hemi:.8, pos:[-80,380,160], bg:0xEFE6D4, win:0},
-    evening:{sun:0xFFC98A, si:1.0, hemi:.62, pos:[-300,120,60], bg:0xF3E2C6, win:.35},
-    late:{sun:0xC9D3E6, si:.45, hemi:.55, pos:[-120,300,-160], bg:0xE9E2D6, win:1.1},
-  }[k];
-  sun.color.setHex(L.sun); sun.intensity=L.si; hemi.intensity=L.hemi; sun.userData.off = new T.Vector3(...L.pos); scene.background.setHex(L.bg);
-  restGroups.forEach(g=>g.userData.mats.forEach(m=>{ if(m.emissive && m.emissive.getHex()===0xFFD79A) m.emissiveIntensity = L.win; }));
-  bldMat.emissive = new T.Color(k==='late'?0x3A2C18:0x000000);
-};
-City.focusHere = (lat, lon) => City.flyTo(lat, lon, 9);
-
-/* ----- interaction ----- */
-let pointerBound = false, down = null, hoverSlug = null;
-const ray = () => new T.Raycaster();
-function pick(ev){
-  const rect = renderer.domElement.getBoundingClientRect();
-  const v = new T.Vector2(((ev.clientX-rect.left)/rect.width)*2-1, -((ev.clientY-rect.top)/rect.height)*2+1);
-  const rc = ray(); rc.setFromCamera(v, camera);
-  const hit = rc.intersectObjects(pickables, false).find(h => { const g=restGroups.find(x=>x.userData.slug===h.object.userData.slug); return g && g.visible && (!filterFn || filterFn(g.userData.r)); });
-  return hit ? hit.object.userData.slug : null;
-}
-function bindPointer(){
-  if(pointerBound) return; pointerBound = true;
-  const el = renderer.domElement, tip = N.$('#tip');
-  el.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY}; });
-  el.addEventListener('pointermove', e => {
-    if(mode==='hero' || e.pointerType==='touch') return;
-    const s = pick(e); hoverSlug = s; el.style.cursor = s ? 'pointer' : 'grab';
-    if(s){ const r=S.bySlug[s]; tip.hidden=false; tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY+14)+'px';
-      tip.innerHTML = `<b>${N.esc(r.name)}</b>${N.esc(N.CAT_LABEL[r.kosher_category])} · ${N.esc(r.cuisine_types[0])}<br>${r.official_noshscore!=null?'NoshScore '+r.official_noshscore:'Not yet rated by Noshscore'}${N.match(r)!=null?' · ≈'+N.match(r)+'% match':''}`; }
-    else tip.hidden = true;
+/* ---------- controller ---------- */
+const M = { svg, REG, HOODS };
+let st = null;
+M.mount = (root, opts={}) => {
+  st = { root, svg: root.querySelector('svg.nmap'), region:'', zoom:1, filter:null, sel:null, opts, pos:{} };
+  st.cam = st.svg.querySelector('.cam');
+  root.querySelectorAll('.rg').forEach(g => {
+    g.addEventListener('click', e => { e.stopPropagation(); const n=g.dataset.region; if(opts.onRegionTap) return opts.onRegionTap(n); M.selectRegion(st.region===n && !opts.lock ? '' : n); });
+    g.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); g.dispatchEvent(new Event('click')); } });
   });
-  el.addEventListener('pointerleave', ()=>{ tip.hidden=true; hoverSlug=null; });
-  el.addEventListener('pointerup', e => {
-    if(!down || Math.hypot(e.clientX-down.x, e.clientY-down.y) > 6) return;
-    if(mode==='hero'){ location.hash='city'; return; }
-    const s = pick(e); if(s){ City.select(s); City.onSelect?.(s); }
-  });
-}
+  st.svg.addEventListener('click', e => { if(opts.onRegionTap) return; const m = e.target.closest('.mk'); if(m){ e.stopPropagation(); M.select(m.dataset.slug, true); return; } if(!e.target.closest('.rg') && st.region) M.selectRegion(''); });
+  st.svg.addEventListener('keydown', e => { const m = e.target.closest('.mk'); if(m && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); M.select(m.dataset.slug, true); } });
+  return M;
+};
+const pxPerUnit = () => (st.svg.getBoundingClientRect().width || 360) / W;
 
-/* ----- loop ----- */
-const tmp = new (function(){ this.v = null; })();
-function loop(){
-  if(!running) return;
-  requestAnimationFrame(loop);
-  if(document.hidden || !container || !container.isConnected) return;
-  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-  if(flight){ flight.t += dt; const k = Math.min(flight.t/flight.dur, 1), e = k<.5 ? 4*k*k*k : 1-(-2*k+2)**3/2;
-    const pv = controls.target.clone(); controls.target.lerpVectors(flight.from, flight.to, e); camera.position.add(controls.target.clone().sub(pv)); camera.zoom = flight.z0 + (flight.z1-flight.z0)*e; camera.updateProjectionMatrix(); if(k>=1) flight=null; }
-  if(heroSpin && mode==='hero') City.rotate(dt*.06);
-  if(taxiRide){ const R=taxiRide; R.t += dt; const k=Math.min(R.t/R.dur,1), seg=k<.5?0:1, lk=seg?(k-.5)*2:k*2;
-    const a=R.path[seg], b=R.path[seg+1]; R.taxi.position.lerpVectors(a,b,lk); R.taxi.lookAt(b.x, b.y, b.z);
-    const pv = controls.target.clone(); controls.target.lerp(new T.Vector3(R.taxi.position.x,0,R.taxi.position.z), .12); camera.position.add(controls.target.clone().sub(pv));
-    if(k>=1) R.done(); }
-  const zf = 1/Math.sqrt(Math.max(camera.zoom,.5));
-  for(const g of restGroups){
-    const ok = !filterFn || filterFn(g.userData.r), sel = g.userData.slug===selected, hov = g.userData.slug===hoverSlug;
-    const target = ok ? 1 : .18; g.userData.mats.forEach(m=>{ m.opacity += (target-m.opacity)*.15; m.depthWrite = m.opacity>.6; });
-    const pinScale = (sel ? 2.2 : hov ? 1.8 : 1.35) * zf * 3.2 * (ok?1:.6);
-    g.userData.pin.scale.setScalar(Math.max(pinScale, .9));
-    g.userData.pin.position.y = g.userData.baseY + 2*Math.max(pinScale,.9) + (N.reduced?0:Math.sin(t*2+g.position.x)*.25*(sel?2:1));
-    g.scale.setScalar(sel ? 1.25 : 1);
-  }
-  if(!N.reduced){
-    for(const c of taxis){ const u=c.userData; u.s += dt*u.v*u.dir; if(u.s>1){u.s=1;u.dir=-1;} if(u.s<0){u.s=0;u.dir=1;} const [a,b]=u.r; c.position.lerpVectors(a,b,u.s); const look = u.dir>0?b:a; c.lookAt(look.x,c.position.y,look.z); }
-    for(const b of boats){ const u=b.userData; u.s=(u.s+dt*u.v)%1; const n=u.pts.length-1, f=u.s*n, i=Math.min(Math.floor(f),n-1), k=f-i; b.position.lerpVectors(u.pts[i],u.pts[i+1],k); b.lookAt(u.pts[i+1].x,.55,u.pts[i+1].z); }
-  }
-  controls.update();
-  // shadow follows view
-  if(sun.castShadow){ const off=sun.userData.off||new T.Vector3(-160,300,180); sun.position.copy(controls.target).add(off); sun.target.position.copy(controls.target); const s = 360/camera.zoom; const sc=sun.shadow.camera; sc.left=-s; sc.right=s; sc.top=s; sc.bottom=-s; sc.near=1; sc.far=1200; sc.updateProjectionMatrix(); }
-  renderer.render(scene, camera);
-  // labels
-  if(mode!=='hero'){
-    const w = container.clientWidth, h = container.clientHeight, v = new T.Vector3();
-    const place = (o, show=true) => { v.copy(o.pos).project(camera); const vis = show && v.z<1 && v.x>-1.1 && v.x<1.1 && v.y>-1.1 && v.y<1.1; o.el.classList.toggle('hide', !vis); if(vis){ o.el.style.left=((v.x+1)/2*w)+'px'; o.el.style.top=((1-v.y)/2*h)+'px'; } };
-    regionLabels.forEach(o=>place(o, camera.zoom < 6.5));
-    hoodLabels.forEach(o=>place(o, camera.zoom >= 3.2));
-    stopLabels.forEach(o=>place(o));
-  }
+function layout(region){
+  // markers grouped by neighborhood, arranged in a little sunflower around the hood anchor
+  const list = S.data.filter(r => r.region===region);
+  const z = st.zoom, ppu = pxPerUnit();
+  const rad = Math.max(13, Math.min(19, 15)) / (ppu*z);
+  const by = {}; list.forEach(r => (by[r.neighborhood] = by[r.neighborhood] || []).push(r));
+  const pos = {};
+  Object.entries(by).forEach(([h, l]) => {
+    const a = HOODS[h] || REG[region].label; const gap = rad*2.25;
+    l.forEach((r,i) => { if(i===0 && l.length<7){ pos[r.slug]=[a[0],a[1]]; return; } const k = l.length<7 ? i : i+.6, ang = k*2.39996, d = gap*Math.sqrt(k)*.95; pos[r.slug] = [a[0]+Math.cos(ang)*d, a[1]+Math.sin(ang)*d]; });
+  });
+  // relax collisions between neighboring hoods
+  const ks = Object.keys(pos);
+  for(let it=0; it<40; it++) for(let i=0;i<ks.length;i++) for(let j=i+1;j<ks.length;j++){ const p=pos[ks[i]], q=pos[ks[j]]; const dx=q[0]-p[0], dy=q[1]-p[1], d=Math.hypot(dx,dy)||.01, m=rad*2.15; if(d<m){ const f=(m-d)/2/d; p[0]-=dx*f; p[1]-=dy*f; q[0]+=dx*f; q[1]+=dy*f; } }
+  return {pos, rad, list};
 }
+function drawMarks(){
+  const g = st.svg.querySelector('.marks'); if(!st.region){ g.innerHTML=''; st.pos={}; return; }
+  const {pos, rad, list} = layout(st.region); st.pos = pos; st.rad = rad;
+  const fn = st.filter || (()=>true);
+  const cc = {meat:'#C0392B', dairy:'#4F86B5', pareve:'#6E9E57'};
+  g.innerHTML = list.map((r,i) => { const [x,y]=pos[r.slug], on=fn(r), c=cc[r.kosher_category]||'#9A958C';
+    return `<g class="mk${on?'':' off'}${st.sel===r.slug?' sel':''}" data-slug="${esc(r.slug)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(r.name)}, ${esc(r.neighborhood)}" style="--d:${i*35}ms">
+      <g class="mk-in"><circle r="${rad}" fill="#FFFCF6" stroke="${c}" stroke-width="${rad*.2}" ${r.kosher_category==='unknown'||!cc[r.kosher_category]?`stroke-dasharray="${rad*.4} ${rad*.25}"`:''}/>
+      <image href="${N.cut(r)}" x="${-rad*.8}" y="${-rad*.8}" width="${rad*1.6}" height="${rad*1.6}" preserveAspectRatio="xMidYMid meet"/></g>
+      <title>${esc(r.name)} — ${esc(r.neighborhood)}</title></g>`; }).join('') + hoodLabels(list, pos, rad);
+}
+function hoodLabels(list, pos, rad){
+  const by = {}; list.forEach(r => (by[r.neighborhood] = by[r.neighborhood] || []).push(pos[r.slug]));
+  return Object.entries(by).map(([h, ps]) => { const x = ps.reduce((a,p)=>a+p[0],0)/ps.length, y = Math.min(...ps.map(p=>p[1])) - rad*1.45;
+    return `<text class="hood-l" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${esc(h)}</text>`; }).join('');
+}
+function camTo(region){
+  let s=1, tx=0, ty=0;
+  if(region){ const [x0,y0,x1,y1] = bbox(REG[region].pts), bw=x1-x0, bh=y1-y0;
+    s = Math.max(1, Math.min(4.2, Math.min(W/bw, H/bh)*.62)); const cx=(x0+x1)/2, cy=(y0+y1)/2; tx = W/2 - cx*s; ty = H/2 - cy*s; }
+  st.zoom = s; st.cam.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+  st.svg.style.setProperty('--z', s);
+}
+M.selectRegion = (name, silent) => {
+  if(!st) return; st.region = name || ''; st.sel = null;
+  st.svg.classList.toggle('zoomed', !!name);
+  st.svg.querySelectorAll('.rg').forEach(g => g.classList.toggle('on', g.dataset.region===name));
+  st.svg.querySelectorAll('[data-for]').forEach(g => g.classList.toggle('on', g.dataset.for===name));
+  camTo(st.region); drawMarks(); st.svg.querySelector('.route').innerHTML='';
+  if(!silent && st.opts.onRegion) st.opts.onRegion(st.region);
+};
+M.select = (slug, fromTap) => {
+  const r = S.bySlug[slug]; if(!r || !st) return;
+  if(st.region !== r.region) M.selectRegion(r.region);
+  st.sel = slug; st.svg.querySelectorAll('.mk').forEach(m => m.classList.toggle('sel', m.dataset.slug===slug));
+  if(st.opts.onSelect) st.opts.onSelect(slug, fromTap);
+};
+M.setFilter = fn => { if(!st) return; st.filter = fn; drawMarks();
+  st.svg.querySelectorAll('.pin').forEach(p => { const n=p.dataset.for, c=regionCount(n, fn), t=p.querySelector('text'); t.textContent = c || (regionCount(n)?'0':'soon'); p.classList.toggle('soon', !c); }); };
+M.region = () => st && st.region;
+M.taxiTo = (slug, done) => {
+  const r = S.bySlug[slug]; if(!r || !st) return done && done();
+  M.selectRegion(r.region);
+  const p = st.pos[slug]; const g = st.svg.querySelector('.taxi-ride');
+  if(!p || N.reduced){ M.select(slug); return done && done(); }
+  const z = st.zoom, w = 46/z, h = 24/z;
+  const start = [p[0] - 140/z, p[1] + 60/z];
+  g.innerHTML = `<image href="img/ill-taxi.webp" width="${w}" height="${h}" x="${-w/2}" y="${-h}" style="transition:transform 1.7s cubic-bezier(.45,.05,.3,1);transform:translate(${start[0]}px,${start[1]}px)"/>`;
+  const im = g.firstChild; st.taxiTimer && clearTimeout(st.taxiTimer);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ im.style.transform = `translate(${p[0]}px,${p[1]-st.rad}px)`; }));
+  st.taxiTimer = setTimeout(() => { M.select(slug); done && done(); setTimeout(()=>{ if(g.firstChild===im) g.innerHTML=''; }, 2400); }, 1800);
+};
+M.showTrail = slugs => {
+  if(!st) return; const g = st.svg.querySelector('.route'); g.innerHTML='';
+  const rs = (slugs||[]).map(s=>S.bySlug[s]).filter(Boolean); if(rs.length<2) return;
+  const regs = [...new Set(rs.map(r=>r.region))];
+  if(regs.length===1) M.selectRegion(regs[0], true); else M.selectRegion('', true);
+  const pts = rs.map(r => st.pos[r.slug] || HOODS[r.neighborhood] || REG[r.region].label);
+  const z = st.zoom;
+  g.innerHTML = `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#D7472D" stroke-width="${3/z}" stroke-dasharray="${6/z} ${5/z}" stroke-linecap="round"/>` +
+    pts.map((p,i)=>`<g transform="translate(${p[0]} ${p[1]-(st.rad||10/z)*1.6})"><circle r="${8/z}" fill="#D7472D" stroke="#FFFCF6" stroke-width="${1.6/z}"/><text text-anchor="middle" dy="${3.2/z}" font-size="${9/z}" font-weight="800" fill="#fff" font-family="var(--sans)">${i+1}</text></g>`).join('');
+};
+N.Map = M;
 })();
