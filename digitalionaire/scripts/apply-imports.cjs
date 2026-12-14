@@ -2,7 +2,8 @@
 // Each file runs ONCE: a marker document imports/{id} is written after it succeeds, so later admin edits
 // are never overwritten by re-deploys. Credentials: Application Default Credentials (set by the CI auth step).
 // File format: { id, categories?: Category[], deleteQuestionsInCategories?: string[], questions?: Question[],
-//               updates?: { id, set: Partial<Question> }[],  deleteQuestions?: string[] }
+//               updates?: { id, set: Partial<Question> }[],  deleteQuestions?: string[],
+//               replaceDepartments?: Department[] }  (replaces the whole department list)
 //               (updates merge fields into existing questions; deleteQuestions removes by id)
 const fs = require('fs');
 const path = require('path');
@@ -26,6 +27,7 @@ const db = getFirestore();
     const now = Date.now();
     await db.runTransaction(async (tx) => {
       const qRef = db.doc('bank/questions'), cRef = db.doc('bank/categories');
+      const dRef = db.doc('bank/departments');
       const [qSnap, cSnap] = await Promise.all([tx.get(qRef), tx.get(cRef)]);
       const qItems = { ...(qSnap.data()?.items ?? {}) };
       const cItems = { ...(cSnap.data()?.items ?? {}) };
@@ -45,6 +47,11 @@ const db = getFirestore();
       }
       const size = Buffer.byteLength(JSON.stringify(qItems));
       if (size > 950000) throw new Error(`question bank would be ${size} bytes (limit ~1MB)`);
+      if (imp.replaceDepartments) {
+        const dItems = {};
+        imp.replaceDepartments.forEach((d, i) => { dItems[d.id] = { hidden: false, order: i + 1, ...d }; });
+        tx.set(dRef, { items: dItems });
+      }
       tx.set(qRef, { items: qItems });
       tx.set(cRef, { items: cItems });
       tx.set(marker, { appliedAt: now, file: f, removed, added: (imp.questions ?? []).length, updated: (imp.updates ?? []).length, categories: (imp.categories ?? []).map((c) => c.id) });

@@ -1,0 +1,76 @@
+{
+ "id": "2026-12-14-departments-final",
+ "description": "Final department list of the division (replaces the sample list)",
+ "replaceDepartments": [
+  {
+   "id": "dept-final-01",
+   "name": "לשכה ומטה",
+   "hidden": false,
+   "order": 1,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-02",
+   "name": "אגף תשתיות ואבטחת מידע",
+   "hidden": false,
+   "order": 2,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-03",
+   "name": "אגף בריאות דיגיטלית",
+   "hidden": false,
+   "order": 3,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-04",
+   "name": "מחלקת פיתוח",
+   "hidden": false,
+   "order": 4,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-05",
+   "name": "מחלקת דאטה",
+   "hidden": false,
+   "order": 5,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-06",
+   "name": "מחלקת דיגיטל",
+   "hidden": false,
+   "order": 6,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-07",
+   "name": "הגנת המידע",
+   "hidden": false,
+   "order": 7,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-08",
+   "name": "משאבי יישומי ליבה",
+   "hidden": false,
+   "order": 8,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-09",
+   "name": "משאבי הטמעה טכנולוגית (וסיירת)",
+   "hidden": false,
+   "order": 9,
+   "isDemo": false
+  },
+  {
+   "id": "dept-final-10",
+   "name": "CTO",
+   "hidden": false,
+   "order": 10,
+   "isDemo": false
+  }
+ ]
+}
