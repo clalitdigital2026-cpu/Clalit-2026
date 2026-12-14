@@ -1,0 +1,5 @@
+{
+ "id": "2026-12-14-delete-results-old-departments",
+ "description": "Delete leaderboard entries and games whose department is not in the final list",
+ "deleteResultsOutsideDepartments": true
+}

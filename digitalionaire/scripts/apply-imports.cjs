@@ -3,7 +3,8 @@
 // are never overwritten by re-deploys. Credentials: Application Default Credentials (set by the CI auth step).
 // File format: { id, categories?: Category[], deleteQuestionsInCategories?: string[], questions?: Question[],
 //               updates?: { id, set: Partial<Question> }[],  deleteQuestions?: string[],
-//               replaceDepartments?: Department[] }  (replaces the whole department list)
+//               replaceDepartments?: Department[],  (replaces the whole department list)
+//               deleteResultsOutsideDepartments?: true }  (removes leaderboard entries + games whose department is not in bank/departments)
 //               (updates merge fields into existing questions; deleteQuestions removes by id)
 const fs = require('fs');
 const path = require('path');
@@ -57,5 +58,23 @@ const db = getFirestore();
       tx.set(marker, { appliedAt: now, file: f, removed, added: (imp.questions ?? []).length, updated: (imp.updates ?? []).length, categories: (imp.categories ?? []).map((c) => c.id) });
       console.log(`apply ${imp.id}: removed ${removed} questions, added ${(imp.questions ?? []).length}, updated ${(imp.updates ?? []).length}, categories ${(imp.categories ?? []).length}`);
     });
+    if (imp.deleteResultsOutsideDepartments) {
+      const valid = new Set(Object.keys((await db.doc('bank/departments').get()).data()?.items ?? {}));
+      const board = db.doc('board/main');
+      const removedBoard = await db.runTransaction(async (tx) => {
+        const items = { ...((await tx.get(board)).data()?.items ?? {}) };
+        let n = 0;
+        for (const [k, e] of Object.entries(items)) if (!valid.has(e.departmentId)) { delete items[k]; n++; }
+        tx.set(board, { items });
+        return n;
+      });
+      const games = await db.collection('gameSessions').get();
+      const stale = games.docs.filter((d) => !valid.has(d.data().departmentId));
+      for (let i = 0; i < stale.length; i += 400) {
+        const b = db.batch(); stale.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit();
+      }
+      await marker.set({ removedLeaderboard: removedBoard, removedGames: stale.length, keptGames: games.size - stale.length }, { merge: true });
+      console.log(`results outside departments: removed ${removedBoard} leaderboard entries and ${stale.length} games (kept ${games.size - stale.length})`);
+    }
   }
 })().catch((e) => { console.error('IMPORT FAILED:', e.message); process.exit(1); });
