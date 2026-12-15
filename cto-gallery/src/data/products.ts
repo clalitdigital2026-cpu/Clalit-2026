@@ -1,0 +1,388 @@
+/**
+ * CTO Innovation Gallery: central content file.
+ *
+ * All product text lives here, separate from the design code.
+ * To add a chapter: push another object into a product's `chapters` array.
+ * To add a picture: drop the file in src/assets/products/<folder>/ and
+ * reference it by "<folder>/<file name without extension>" (see media.ts).
+ * To add a video: put the mp4 in src/assets/products/<folder>/ and set
+ * `video: '<folder>/<name>'` on a chapter whose visual is 'video'.
+ */
+
+export type VisualKey =
+  | 'nexus'
+  | 'gateway'
+  | 'gateway-agents'
+  | 'agents'
+  | 'cloud'
+  | 'identity'
+  | 'xray'
+  | 'xray-interactive'
+  | 'video'
+  | 'pending'
+  | 'orbit'
+  | 'cure-card'
+  | 'cure-intro'
+  | 'cure-gaze'
+  | 'cure-stats'
+  | 'cure-journey'
+  | 'neteera-card'
+  | 'neteera-contactless'
+  | 'neteera-tech'
+  | 'neteera-healthgate'
+  | 'neteera-flow';
+
+export interface Chapter {
+  id: string;
+  /** Short label in the chapter bar */
+  label: string;
+  title: string;
+  body?: string;
+  points?: string[];
+  visual: VisualKey;
+  /** 'split' = text beside visual, 'wide' = compact text above a full width visual */
+  layout?: 'split' | 'wide';
+  /** Source line / disclaimer shown under the visual */
+  note?: string;
+  /** For visual 'video': media key of the video file */
+  video?: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  /** Small kicker above the name */
+  kicker: string;
+  /** One sentence for the gallery card */
+  tagline: string;
+  accent: string;
+  accent2: string;
+  /** Grid area name on the home bento grid */
+  area: string;
+  size: 'feature' | 'wide' | 'single';
+  cardVisual: VisualKey;
+  pending?: boolean;
+  chapters: Chapter[];
+}
+
+const comingSoon = (name: string): Chapter[] => [
+  {
+    id: 'soon',
+    label: 'בקרוב',
+    title: 'התוכן בהכנה',
+    body: `החומרים על ${name} יתווספו לגלריה בהמשך.`,
+    visual: 'pending',
+  },
+];
+
+export const products: Product[] = [
+  {
+    id: 'nexus',
+    name: 'Nexus',
+    kicker: 'דאטה בזמן אמת ו-EDA',
+    tagline: 'שוברים את איי המידע: הזרמת נתונים בזמן אמת בין הקהילה, בתי החולים והדיגיטל',
+    accent: '#38d6ff',
+    accent2: '#6fe04c',
+    area: 'nexus',
+    size: 'feature',
+    cardVisual: 'nexus',
+    chapters: [
+      {
+        id: 'overview',
+        label: 'סקירה',
+        title: 'שוברים את איי המידע',
+        body: 'הזרמת נתונים בזמן אמת בין הקהילה, בתי החולים והדיגיטל, בלי להעמיס על קליקס וקמיליון.',
+        points: ['הזרמת נתונים בזמן אמת', 'Event-Driven Architecture', 'חיבור הקהילה, בתי החולים והדיגיטל', 'בלי להעמיס על קליקס וקמיליון'],
+        visual: 'nexus',
+      },
+      {
+        id: 'video',
+        label: 'סרטון המוצר',
+        title: 'Nexus בפעולה',
+        body: 'סרטון המוצר של Nexus יוצג כאן.',
+        visual: 'video',
+        video: 'nexus/video',
+      },
+    ],
+  },
+  {
+    id: 'ai-gateway',
+    name: 'Enterprise AI & AI Gateway',
+    kicker: 'כביש סלול ל-AI',
+    tagline: 'שער אחד ומאובטח לכל המודלים והסוכנים, עם Zero-PII, בקרת עלויות והרשאות',
+    accent: '#8b9bff',
+    accent2: '#38d6ff',
+    area: 'ai',
+    size: 'wide',
+    cardVisual: 'gateway',
+    chapters: [
+      {
+        id: 'overview',
+        label: 'סקירה',
+        title: 'כביש סלול ומאובטח ל-AI בכללית',
+        body: 'חיבור לכל המודלים דרך שער אחד, עם הגנת פרטיות מלאה ובקרת עלויות.',
+        points: ['שער אחד לכל המודלים', 'הגנת פרטיות Zero-PII', 'בקרת עלויות', 'ניהול הרשאות'],
+        visual: 'gateway',
+      },
+      {
+        id: 'agents',
+        label: 'סוכני AI',
+        title: 'גישה מאובטחת לסוכני AI',
+        body: 'ניהול גישה של סוכנים דרך שער אחד, באופן מאובטח, לארגון ומחוצה לו.',
+        points: ['גישה מאובטחת לארגון ומחוצה לו', 'פרטיות Zero-PII', 'בקרת עלויות והרשאות'],
+        visual: 'gateway-agents',
+      },
+      {
+        id: 'video',
+        label: 'סרטון',
+        title: 'AI Gateway בפעולה',
+        body: 'סרטון ההדגמה יוצג כאן.',
+        visual: 'video',
+        video: 'ai-gateway/video',
+      },
+    ],
+  },
+  {
+    id: 'agentic',
+    name: 'Agentic Architecture',
+    kicker: 'Amazon Quick',
+    tagline: 'סוכני AI שמאיצים פרויקטים',
+    accent: '#2de2c4',
+    accent2: '#8b9bff',
+    area: 'agent',
+    size: 'single',
+    cardVisual: 'agents',
+    chapters: [
+      {
+        id: 'overview',
+        label: 'סקירה',
+        title: 'סוכני AI שמאיצים פרויקטים',
+        body: 'הנגשת הידע והסטנדרטים של ה-CTO לאגפים, באמצעות סוכני AI.',
+        points: ['סקירת פערים אוטומטית', 'שרטוטי ארכיטקטורה', 'ניתוב למסלול ירוק'],
+        visual: 'agents',
+      },
+      {
+        id: 'video',
+        label: 'הדגמה',
+        title: 'הסוכנים בפעולה',
+        body: 'סרטון ההדגמה יוצג כאן.',
+        visual: 'video',
+        video: 'agentic/video',
+      },
+    ],
+  },
+  {
+    id: 'multicloud',
+    name: 'Multi-Cloud',
+    kicker: 'ענן היברידי',
+    tagline: 'ענן היברידי וגמישות תשתיתית',
+    accent: '#5aa9ff',
+    accent2: '#2de2c4',
+    area: 'cloud',
+    size: 'single',
+    cardVisual: 'cloud',
+    chapters: [
+      {
+        id: 'overview',
+        label: 'סקירה',
+        title: 'ענן היברידי וגמישות תשתיתית',
+        body: 'הרצת שירותים בענן ובאתרים המקומיים, ללא תלות בספק יחיד.',
+        points: ['ענן ואתרים מקומיים', 'ללא Vendor Lock-in', 'סביבות Landing Zones מוכנות מראש לצוותים'],
+        visual: 'cloud',
+      },
+    ],
+  },
+  {
+    id: 'identity',
+    name: 'Identity Modernization',
+    kicker: 'אסטרטגיית זהויות',
+    tagline: 'זהות אחת חכמה ומאובטחת לכל עובד, מערכת וסוכן AI',
+    accent: '#6fe04c',
+    accent2: '#38d6ff',
+    area: 'ident',
+    size: 'single',
+    cardVisual: 'identity',
+    chapters: [
+      {
+        id: 'overview',
+        label: 'סקירה',
+        title: 'זהות אחת חכמה ומאובטחת',
+        body: 'זהות אחת לכל עובד, מערכת וסוכן AI. פחות סיסמאות וחיכוך למשתמש, עם דגש על הגנה מפני פריצות.',
+        points: ['עובדים, מערכות וסוכני AI', 'פחות סיסמאות וחיכוך', 'הגנה מפני פריצות'],
+        visual: 'identity',
+      },
+    ],
+  },
+  {
+    id: 'xray',
+    name: 'תמונת רנטגן ארגונית',
+    kicker: 'מפת מערכות ותלויות',
+    tagline: 'מפת Waze חיה של כל המערכות והתשתיות בכללית',
+    accent: '#9be7ff',
+    accent2: '#ffb547',
+    area: 'xray',
+    size: 'wide',
+    cardVisual: 'xray',
+    chapters: [
+      {
+        id: 'overview',
+        label: 'סקירה',
+        title: 'מפת Waze חיה של כללית',
+        body: 'מפה חיה של כל המערכות והתשתיות בכללית.',
+        points: ['מניעת תקלות שרשרת', 'זיהוי מערכות מתיישנות', 'צמצום כפילויות באמצעות רציונליזציה'],
+        visual: 'xray',
+      },
+      {
+        id: 'try',
+        label: 'התנסות',
+        title: 'איך נראית תקלת שרשרת?',
+        body: 'לחצו על מערכת במפה כדי לראות אילו מערכות תלויות בה.',
+        points: ['המחשה בלבד, אינה מפת המערכות האמיתית'],
+        visual: 'xray-interactive',
+      },
+    ],
+  },
+  {
+    id: 'curesight',
+    name: 'CureSight',
+    kicker: 'טיפול דיגיטלי בעין עצלה',
+    tagline: 'טיפול ביתי בעין עצלה באמצעות צפייה בתכני וידאו ומעקב אחר תנועות העיניים',
+    accent: '#4be3a0',
+    accent2: '#38d6ff',
+    area: 'cure',
+    size: 'feature',
+    cardVisual: 'cure-card',
+    chapters: [
+      {
+        id: 'intro',
+        label: 'להכיר את CureSight',
+        title: 'טיפול בעין עצלה, מול המסך בבית',
+        body: 'טיפול דו-עיני בעין עצלה: הילד צופה בתכני וידאו בבית, והמערכת עוקבת אחר תנועות העיניים. הטיפול נועד לעודד התמדה.',
+        points: ['טיפול דו-עיני', 'צפייה בתכני וידאו בבית', 'מעקב אחר תנועות העיניים'],
+        visual: 'cure-intro',
+      },
+      {
+        id: 'how',
+        label: 'איך זה עובד?',
+        title: 'שתי עיניים, תמונה אחת',
+        body: 'המערכת עוקבת אחר המבט ומטשטשת בזמן אמת את מרכז התמונה המוצגת לעין החזקה, כדי לעודד את המוח להשתמש בעין העצלה.',
+        points: ['הזיזו את העכבר על התמונה', 'אזור הטשטוש נע עם המבט'],
+        visual: 'cure-gaze',
+      },
+      {
+        id: 'results',
+        label: 'התוצאות מדברות',
+        title: 'התוצאות מדברות',
+        body: 'נתוני מחקר שהוצגו במצגת המוצר.',
+        visual: 'cure-stats',
+        layout: 'wide',
+        note: 'מקור: מצגת CureSight של היצרן (NovaSight), מרץ 2024. נתוני מחקר, אינם תוצאות הטמעה בכללית.',
+      },
+      {
+        id: 'journey',
+        label: 'מסע המטופל',
+        title: 'מהמרפאה אל הבית',
+        body: 'מסלול הטיפול לפי מודל השירות שהוצג במצגת המוצר.',
+        visual: 'cure-journey',
+        layout: 'wide',
+        note: 'מקור: מצגת CureSight, מרץ 2024.',
+      },
+    ],
+  },
+  {
+    id: 'neteera',
+    name: 'Neteera',
+    kicker: 'ניטור מטופלים ללא מגע',
+    tagline: 'ניטור דופק ונשימה ללא מגע, ללא מצלמה וללא חיבור למוניטור',
+    accent: '#3cf0d8',
+    accent2: '#5aa9ff',
+    area: 'neteera',
+    size: 'feature',
+    cardVisual: 'neteera-card',
+    chapters: [
+      {
+        id: 'contactless',
+        label: 'ניטור ללא מגע',
+        title: 'ניטור בלי להתחבר למוניטור',
+        body: 'פתרון לניטור מטופלים הזקוקים למעקב מתמשך, ללא צורך בחיבור פיזי למוניטור.',
+        points: ['ללא מגע', 'ללא מצלמה', 'ללא חיישנים המחוברים לגוף', 'מדידת דופק ונשימה'],
+        visual: 'neteera-contactless',
+      },
+      {
+        id: 'tech',
+        label: 'הטכנולוגיה',
+        title: 'חיישן קטן, תנועות זעירות',
+        body: 'החיישן מזהה תנועות זעירות של בית החזה, הנובעות מפעילות הלב והריאות.',
+        visual: 'neteera-tech',
+        layout: 'wide',
+        note: 'מקור: Neteera Platform Technical Overview.',
+      },
+      {
+        id: 'healthgate',
+        label: 'HealthGate',
+        title: 'HealthGate: עמדת הניטור',
+        body: 'לחצו על מטופל כדי לראות את המדדים, המגמות וההתראות שלו.',
+        visual: 'neteera-healthgate',
+        layout: 'wide',
+        note: 'נתוני סימולציה בלבד. המטופלים והמדדים בהדגמה פיקטיביים.',
+      },
+      {
+        id: 'flow',
+        label: 'מהחיישן לצוות',
+        title: 'מהחיישן לצוות המטפל',
+        body: 'המידע זורם מהחיישן, דרך עיבוד המדדים ופלטפורמת HealthGate, אל הצוות המטפל המורשה.',
+        visual: 'neteera-flow',
+        layout: 'wide',
+      },
+    ],
+  },
+  {
+    id: 'zenzap',
+    name: 'זנזאפ',
+    kicker: 'בקרוב',
+    tagline: 'התוכן יתווסף בהמשך',
+    accent: '#5aa9ff',
+    accent2: '#2de2c4',
+    area: 'zen',
+    size: 'single',
+    cardVisual: 'pending',
+    pending: true,
+    chapters: comingSoon('זנזאפ'),
+  },
+  {
+    id: 'starlink',
+    name: 'Starlink',
+    kicker: 'בקרוב',
+    tagline: 'התוכן יתווסף בהמשך',
+    accent: '#9be7ff',
+    accent2: '#5aa9ff',
+    area: 'star',
+    size: 'single',
+    cardVisual: 'orbit',
+    pending: true,
+    chapters: comingSoon('Starlink'),
+  },
+  ...[1, 2, 3].map(
+    (n): Product => ({
+      id: `extra-${n}`,
+      name: 'פרויקט נוסף',
+      kicker: 'מקום שמור',
+      tagline: 'פרויקט חדש יוצג כאן',
+      accent: '#5aa9ff',
+      accent2: '#2de2c4',
+      area: `p${n}`,
+      size: 'single',
+      cardVisual: 'pending',
+      pending: true,
+      chapters: comingSoon('הפרויקט'),
+    }),
+  ),
+];
+
+/** Bento layout: 6 columns x 4 rows, read right to left (RTL). */
+export const gridAreas = [
+  '"nexus nexus ai ai cure cure"',
+  '"nexus nexus agent cloud cure cure"',
+  '"ident xray xray neteera neteera zen"',
+  '"star p1 p2 neteera neteera p3"',
+].join(' ');
