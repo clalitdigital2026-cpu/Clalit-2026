@@ -44,12 +44,22 @@ export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onP
 
         <nav className="chapters" aria-label="פרקים">
           {p.chapters.map((c, i) => (
-            <button key={c.id} className={`chapter-tab ${i === chapter ? 'active' : ''} ${i < chapter ? 'done' : ''}`} onClick={() => onChapter(i)}>
+            <button
+              key={c.id}
+              className={`chapter-tab ${i === chapter ? 'active' : ''} ${i < chapter ? 'done' : ''} ${i === chapter + 1 ? 'next-hint' : ''}`}
+              onClick={() => onChapter(i)}
+            >
               <span className="chapter-idx num">{String(i + 1).padStart(2, '0')}</span>
               <span>{c.label}</span>
               <span className="chapter-bar">{i === chapter && <motion.span layoutId="chapter-fill" className="chapter-fill" />}</span>
             </button>
           ))}
+          {!isLastChapter && (
+            <button className="btn btn-primary chapter-next" onClick={onNext}>
+              <span>המשך</span>
+              <IconArrowNext />
+            </button>
+          )}
         </nav>
 
         <div className="page-top-left">
@@ -113,22 +123,6 @@ export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onP
           </span>
         </button>
 
-        <div className="story-nav" style={p.chapters.length === 1 ? { visibility: 'hidden' } : undefined}>
-          <button className="btn btn-round" onClick={onPrev} aria-label="הקודם">
-            <IconArrowPrev />
-          </button>
-          <div className="dots">
-            {p.chapters.map((c, i) => (
-              <button key={c.id} className={`dot ${i === chapter ? 'active' : ''} ${i < chapter ? 'done' : ''}`} onClick={() => onChapter(i)} aria-label={c.label} />
-            ))}
-          </div>
-          {!isLastChapter && (
-            <button className="btn btn-primary" onClick={onNext}>
-              <span>{`המשך: ${p.chapters[chapter + 1].label}`}</span>
-              <IconArrowNext />
-            </button>
-          )}
-        </div>
 
         <button className={`btn prod-nav prod-nav-next ${isLastChapter ? 'btn-primary' : 'btn-ghost'}`} onClick={() => onProduct(1)}>
           <span>

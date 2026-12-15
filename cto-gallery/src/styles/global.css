@@ -1807,3 +1807,39 @@ button:focus-visible {
 .prod-nav.btn-primary small {
   color: rgba(2, 18, 48, 0.7);
 }
+
+/* call to action inside the chapter bar */
+.chapters {
+  align-items: center;
+}
+.chapter-next {
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 16px;
+  margin-inline-start: 6px;
+  animation: next-nudge 2.4s ease-in-out infinite;
+}
+@keyframes next-nudge {
+  0%, 70%, 100% { transform: translateX(0); }
+  80% { transform: translateX(-6px); }
+  90% { transform: translateX(0); }
+}
+.chapter-tab.next-hint {
+  color: var(--ink);
+}
+.chapter-tab.next-hint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  animation: hint-glow 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hint-glow {
+  0%, 100% { opacity: 0.25; box-shadow: none; }
+  50% { opacity: 1; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-next, .chapter-tab.next-hint::after { animation: none; }
+}
