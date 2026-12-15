@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>CTO promo loop</title>
+<style>
+  @font-face { font-family: 'Heebo'; src: url('../node_modules/@fontsource-variable/heebo/files/heebo-hebrew-wght-normal.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: 'Heebo'; src: url('../node_modules/@fontsource-variable/heebo/files/heebo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Grotesk'; src: url('../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; }
+  html, body { margin: 0; background: #020b24; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1024" height="1024"></canvas>
+<img id="logo" src="../src/assets/brand/cto-logo.webp" style="display:none" />
+<img id="division" src="../src/assets/brand/division.webp" style="display:none" />
+<script>
+{
+/*
+ * 30 second seamless loop for the CTO booth screen (1024x1024).
+ * window.render(t) draws the frame at time t (seconds). Deterministic.
+ */
+const W = 1024, H = 1024, D = 30;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const logo = document.getElementById('logo');
+const division = document.getElementById('division');
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const out = (k) => 1 - Math.pow(1 - k, 3);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+// fade in over `fi` after a, fade out over `fo` before b
+const win = (t, a, b, fi = 0.35, fo = 0.35) => Math.min(seg(t, a, a + fi), 1 - seg(t, b - fo, b));
+
+function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const R = rnd(2027);
+
+const C = { navy: '#020b24', blue: '#1e6bff', cyan: '#38d6ff', teal: '#2de2c4', green: '#6fe04c', violet: '#8b9bff', white: '#eaf4ff' };
+
+/* ambient particles: whole-number laps per loop -> seamless */
+const parts = Array.from({ length: 140 }, () => ({ x: R() * W, y: R() * H, laps: 1 + Math.floor(R() * 3), r: R() * 1.8 + 0.4, a: R() * 0.6 + 0.2, c: R() }));
+
+function bg(t, pulse = 0) {
+  const g = ctx.createRadialGradient(W * 0.72, H * 0.12, 0, W * 0.72, H * 0.12, W * 1.1);
+  g.addColorStop(0, '#0b3a8f');
+  g.addColorStop(0.55, '#041438');
+  g.addColorStop(1, '#020a22');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  const g2 = ctx.createRadialGradient(W * 0.1, H, 0, W * 0.1, H, W * 0.8);
+  g2.addColorStop(0, 'rgba(31,191,134,0.22)');
+  g2.addColorStop(1, 'rgba(31,191,134,0)');
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, W, H);
+
+  // blueprint grid
+  ctx.strokeStyle = 'rgba(120,180,255,0.06)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= W; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  // light ribbons (period-matched to the loop)
+  const ph = (t / D) * Math.PI * 2;
+  ribbon(H * 0.86, 46, 2, ph, ['rgba(30,110,255,1)', 'rgba(111,224,76,1)'], 12, 0.2 + pulse * 0.2);
+  ribbon(H * 0.92, 34, 3, -ph * 2, ['rgba(56,214,255,1)', 'rgba(30,90,255,1)'], 8, 0.16 + pulse * 0.15);
+  for (const p of parts) {
+    const x = (((p.x - (t / D) * W * p.laps) % W) + W) % W;
+    const y = p.y + Math.sin(ph * p.laps + p.c * 10) * 8;
+    ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(ph * 6 + p.c * 40));
+    ctx.fillStyle = p.c > 0.7 ? '#7dff9a' : p.c > 0.35 ? '#5fe1ff' : '#8fb5ff';
+    ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function ribbon(baseY, amp, freq, ph, cols, lines, alpha) {
+  const gr = ctx.createLinearGradient(0, 0, W, 0);
+  gr.addColorStop(0, cols[0]); gr.addColorStop(0.55, cols[1]); gr.addColorStop(1, cols[0]);
+  ctx.strokeStyle = gr;
+  for (let i = 0; i < lines; i++) {
+    ctx.globalAlpha = alpha * (1 - i / lines);
+    ctx.lineWidth = i === 0 ? 2.4 : 1;
+    ctx.beginPath();
+    for (let x = -10; x <= W + 10; x += 12) {
+      const k = x / W;
+      const y = baseY + Math.sin(k * Math.PI * freq + ph + i * 0.2) * amp + i * 5;
+      x === -10 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+/* ---------- text ---------- */
+function text(str, x, y, size, opts = {}) {
+  const { color = '#fff', weight = 800, font = 'Heebo', alpha = 1, glow = 0, align = 'center', grad, spacing = 0, dir = 'rtl' } = opts;
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `${weight} ${size}px ${font}`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.direction = dir;
+  if (spacing) ctx.letterSpacing = `${spacing}px`;
+  if (grad) {
+    const w = ctx.measureText(str).width;
+    const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    grad.forEach((c, i) => g.addColorStop(i / (grad.length - 1), c));
+    ctx.fillStyle = g;
+  } else ctx.fillStyle = color;
+  if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 30; }
+  ctx.fillText(str, x, y);
+  ctx.restore();
+}
+
+/* kinetic reveal: rises, unblurs */
+function reveal(str, x, y, size, t, a, b, opts = {}) {
+  const k = win(t, a, b, 0.45, 0.35);
+  if (k <= 0) return;
+  const inK = out(seg(t, a, a + 0.6));
+  const outK = seg(t, b - 0.35, b);
+  ctx.save();
+  ctx.filter = `blur(${(1 - inK) * 14 + outK * 10}px)`;
+  text(str, x, y + (1 - inK) * 40 - outK * 30, size, { ...opts, alpha: k });
+  ctx.restore();
+}
+
+/* ---------- infinity motif ---------- */
+function infPoint(s, a, cx, cy) {
+  const d = 1 + Math.sin(s) ** 2;
+  return [cx + (a * Math.cos(s)) / d, cy + (a * Math.sin(s) * Math.cos(s)) / d * 1.25];
+}
+function infinity(cx, cy, a, progress, alpha, width = 6, spin = 0) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const N = 260;
+  const end = Math.floor(N * progress);
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.lineWidth = pass ? width : width * 4;
+    ctx.globalAlpha = alpha * (pass ? 0.95 : 0.18);
+    for (let i = 0; i < end; i++) {
+      const s0 = (i / N) * Math.PI * 2 + spin, s1 = ((i + 1) / N) * Math.PI * 2 + spin;
+      const [x0, y0] = infPoint(s0, a, cx, cy), [x1, y1] = infPoint(s1, a, cx, cy);
+      const k = i / N;
+      ctx.strokeStyle = `hsl(${lerp(200, 105, (Math.sin(k * Math.PI * 2) + 1) / 2)}, 95%, ${pass ? 62 : 55}%)`;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+  }
+  if (progress < 1 && progress > 0) {
+    const [hx, hy] = infPoint(progress * Math.PI * 2 + spin, a, cx, cy);
+    const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 60);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.25, 'rgba(120,230,255,0.5)'); g.addColorStop(1, 'rgba(56,214,255,0)');
+    ctx.globalAlpha = alpha; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(hx, hy, 60, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- wireframe skyline (architecture) ---------- */
+const towers = [
+  [90, 150, 150], [250, 120, 215], [400, 170, 285], [580, 130, 195], [730, 160, 250], [900, 110, 165],
+].map(([x, w, h]) => ({ x, w, h }));
+function skyline(k, alpha) {
+  if (alpha <= 0) return;
+  const base = 860;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  towers.forEach((tw, i) => {
+    const kk = out(clamp(k * 1.6 - i * 0.12));
+    const h = tw.h * kk;
+    if (h < 2) return;
+    const x = tw.x - tw.w / 2, y = base - h;
+    const g = ctx.createLinearGradient(0, y, 0, base);
+    g.addColorStop(0, 'rgba(56,214,255,0.28)'); g.addColorStop(1, 'rgba(30,107,255,0.06)');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = g; ctx.fillRect(x, y, tw.w, h);
+    ctx.strokeStyle = 'rgba(127,230,255,0.9)'; ctx.lineWidth = 2;
+    ctx.shadowColor = '#38d6ff'; ctx.shadowBlur = 18;
+    ctx.strokeRect(x, y, tw.w, h);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(127,230,255,0.25)'; ctx.lineWidth = 1;
+    for (let gy = y + 24; gy < base; gy += 24) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + tw.w, gy); ctx.stroke(); }
+    for (let gx = x + tw.w / 4; gx < x + tw.w; gx += tw.w / 4) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, base); ctx.stroke(); }
+    // antenna light
+    ctx.fillStyle = '#6fe04c'; ctx.globalAlpha = alpha * kk;
+    ctx.beginPath(); ctx.arc(tw.x, y - 10, 4, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = alpha * 0.8;
+  const hg = ctx.createLinearGradient(0, 0, W, 0);
+  hg.addColorStop(0, 'rgba(56,214,255,0)'); hg.addColorStop(0.5, 'rgba(160,240,255,1)'); hg.addColorStop(1, 'rgba(56,214,255,0)');
+  ctx.fillStyle = hg; ctx.fillRect(0, base, W, 3);
+  ctx.restore();
+}
+
+/* ---------- product motifs (each ~1.6s) ---------- */
+function glowDot(x, y, r, col, a = 1) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+  g.addColorStop(0, col); g.addColorStop(0.3, col + '88'); g.addColorStop(1, col + '00');
+  ctx.globalAlpha = a; ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r * 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, Math.PI * 2); ctx.fill();
+}
+function ring(x, y, r, col, w = 3, a = 1) { ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.shadowColor = col; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0; }
+
+const motifs = {
+  nexus(k, cx, cy, col) {
+    const nodes = [[-230, -120], [230, -120], [0, 190], [-260, 120], [260, 120]];
+    nodes.forEach(([dx, dy], i) => {
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx + dx, cy + dy); ctx.lineTo(cx, cy); ctx.stroke();
+      for (let j = 0; j < 3; j++) {
+        const p = ((k * 2.2 + j / 3 + i * 0.13) % 1);
+        glowDot(lerp(cx + dx, cx, p), lerp(cy + dy, cy, p), 4, j % 2 ? '#6fe04c' : col);
+      }
+      ring(cx + dx, cy + dy, 26, col, 3, 0.95);
+    });
+    ring(cx, cy, 70 + Math.sin(k * 12) * 4, col, 5);
+    ring(cx, cy, 100, '#6fe04c', 2, 0.5);
+  },
+  gateway(k, cx, cy, col) {
+    ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.shadowColor = col; ctx.shadowBlur = 30;
+    roundRect(cx - 45, cy - 230, 90, 460, 40); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(160,240,255,0.9)'; ctx.fillRect(cx - 38, cy - 220 + ((k * 2) % 1) * 440, 76, 4);
+    for (let i = 0; i < 9; i++) {
+      const lane = cy - 160 + (i % 5) * 80;
+      const p = (k * 1.8 + i / 9) % 1;
+      const x = lerp(W + 40, -40, p);
+      const before = x > cx;
+      glowDot(x, lerp(lane, cy, Math.sin(p * Math.PI) * 0.6), before ? 6 : 4, before ? '#ffb547' : '#7fe6ff');
+    }
+  },
+  agentic(k, cx, cy, col) {
+    ring(cx, cy, 60, col, 4);
+    for (let i = 0; i < 4; i++) {
+      const a = k * Math.PI * 2 * 0.9 + (i * Math.PI) / 2;
+      const x = cx + Math.cos(a) * 230, y = cy + Math.sin(a) * 150;
+      ctx.globalAlpha = 0.35; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#061a44'; ctx.strokeStyle = i % 2 ? '#8b9bff' : col; ctx.lineWidth = 3;
+      roundRect(x - 30, y - 22, 60, 44, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(x - 10, y, 5, 0, 7); ctx.arc(x + 10, y, 5, 0, 7); ctx.fill();
+    }
+  },
+  cloud(k, cx, cy, col) {
+    const pts = [[-200, -110], [200, -110], [0, 140]];
+    pts.forEach(([dx, dy], i) => {
+      const [nx, ny] = pts[(i + 1) % 3];
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx + dx, cy + dy); ctx.lineTo(cx + nx, cy + ny); ctx.stroke();
+      const p = (k * 1.5 + i / 3) % 1;
+      glowDot(lerp(cx + dx, cx + nx, p), lerp(cy + dy, cy + ny, p), 5, '#6fe04c');
+      ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.strokeStyle = i === 2 ? '#2de2c4' : col; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 24; ctx.fillStyle = '#08245a';
+      if (i < 2) cloudShape(cx + dx, cy + dy, 1.3); else { roundRect(cx + dx - 80, cy + dy - 55, 160, 110, 14); }
+      ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    });
+  },
+  identity(k, cx, cy, col) {
+    for (let i = 0; i < 6; i++) {
+      const r = 30 + i * 26;
+      ctx.globalAlpha = 0.95; ctx.strokeStyle = i % 2 ? '#38d6ff' : col; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 16;
+      const s = k * Math.PI * 2 * (i % 2 ? 0.6 : -0.6) + i;
+      ctx.beginPath(); ctx.arc(cx, cy, r, s, s + Math.PI * 1.3); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(190,255,180,0.85)'; ctx.fillRect(cx - 190, cy - 190 + ((k * 1.6) % 1) * 380, 380, 4);
+  },
+  xray(k, cx, cy, col) {
+    const r = rnd(9);
+    const pts = Array.from({ length: 34 }, () => [cx - 330 + r() * 660, cy - 230 + r() * 460]);
+    ctx.lineWidth = 1.2;
+    pts.forEach((p, i) => { const q = pts[(i * 7 + 3) % pts.length]; ctx.globalAlpha = 0.3; ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); });
+    const sx = cx - 360 + ((k * 1.4) % 1) * 720;
+    pts.forEach(([x, y], i) => {
+      const lit = Math.abs(x - sx) < 70;
+      ring(x, y, lit ? 10 : 7, i % 9 === 0 ? '#ffb547' : col, 2.5, lit ? 1 : 0.55);
+    });
+    const g = ctx.createLinearGradient(sx - 90, 0, sx, 0);
+    g.addColorStop(0, 'rgba(155,231,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0.8)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(sx - 90, cy - 260, 90, 520);
+  },
+  curesight(k, cx, cy, col) {
+    [-150, 150].forEach((dx, i) => {
+      const x = cx + dx;
+      ctx.globalAlpha = 1; ctx.fillStyle = '#eaf6ff'; ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.shadowColor = col; ctx.shadowBlur = 24;
+      ctx.beginPath(); ctx.moveTo(x - 115, cy); ctx.quadraticCurveTo(x, cy - 100, x + 115, cy); ctx.quadraticCurveTo(x, cy + 100, x - 115, cy); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+      const gx = x + Math.sin(k * Math.PI * 2) * 34, gy = cy + Math.sin(k * Math.PI * 4) * 10;
+      ctx.fillStyle = i ? '#2f7d5a' : '#2a6aa8'; ctx.beginPath(); ctx.arc(gx, gy, 34, 0, 7); ctx.fill();
+      ctx.fillStyle = '#0a1020'; ctx.beginPath(); ctx.arc(gx, gy, 15, 0, 7); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.strokeRect(x - 135, cy - 70, 270, 140); ctx.setLineDash([]);
+    });
+  },
+  neteera(k, cx, cy, col) {
+    const sx = cx - 300;
+    for (let i = 0; i < 5; i++) {
+      const p = (k * 1.6 + i / 5) % 1;
+      ctx.globalAlpha = 1 - p; ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.shadowColor = col; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.arc(sx, cy, 30 + p * 520, -0.55, 0.55); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1; ctx.fillStyle = '#0b1f45'; ctx.strokeStyle = col; ctx.lineWidth = 4;
+    roundRect(sx - 40, cy - 55, 80, 110, 18); ctx.fill(); ctx.stroke();
+    glowDot(sx, cy, 7, col);
+    // heartbeat line
+    ctx.strokeStyle = '#ff7a8a'; ctx.lineWidth = 4; ctx.shadowColor = '#ff7a8a'; ctx.shadowBlur = 16;
+    ctx.beginPath();
+    for (let x = cx - 180; x <= cx + 340; x += 4) {
+      const ph = ((x - cx) / 170 - k * 3) % 1;
+      const pp = ph < 0 ? ph + 1 : ph;
+      const y = cy + 220 + (pp < 0.08 ? -Math.sin((pp / 0.08) * Math.PI) * 60 : pp < 0.14 ? Math.sin(((pp - 0.08) / 0.06) * Math.PI) * 22 : 0);
+      x === cx - 180 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.shadowBlur = 0;
+  },
+};
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function cloudShape(x, y, s) {
+  ctx.beginPath();
+  ctx.moveTo(x - 70 * s, y + 30 * s);
+  ctx.arc(x - 55 * s, y + 5 * s, 26 * s, Math.PI * 0.55, Math.PI * 1.5);
+  ctx.arc(x - 5 * s, y - 15 * s, 42 * s, Math.PI * 1.1, Math.PI * 1.9);
+  ctx.arc(x + 50 * s, y + 5 * s, 28 * s, Math.PI * 1.4, Math.PI * 0.45);
+  ctx.closePath();
+}
+
+const products = [
+  { k: 'nexus', name: 'Nexus', he: 'דאטה בזמן אמת', col: '#38d6ff' },
+  { k: 'gateway', name: 'AI Gateway', he: 'שער מאובטח לעולם ה-AI', col: '#8b9bff' },
+  { k: 'agentic', name: 'Agentic Architecture', he: 'סוכני AI שמאיצים פרויקטים', col: '#2de2c4' },
+  { k: 'cloud', name: 'Multi-Cloud', he: 'ענן היברידי, בלי תלות בספק', col: '#5aa9ff' },
+  { k: 'identity', name: 'Identity', he: 'זהות אחת, חכמה ומאובטחת', col: '#6fe04c' },
+  { k: 'xray', name: 'X-Ray Map', he: 'תמונת רנטגן ארגונית', col: '#9be7ff' },
+  { k: 'curesight', name: 'CureSight', he: 'טיפול דיגיטלי בעין עצלה', col: '#4be3a0' },
+  { k: 'neteera', name: 'Neteera', he: 'ניטור מטופלים ללא מגע', col: '#3cf0d8' },
+];
+
+/* ---------- timeline ---------- */
+const T = { introEnd: 9.2, prodStart: 9.2, prodLen: 1.55, outro: 22.6 };
+
+function flash(t, at, dur = 0.22, col = '255,255,255') {
+  const k = 1 - Math.abs((t - at) / dur);
+  if (k <= 0) return;
+  ctx.save(); ctx.globalAlpha = k * 0.55; ctx.fillStyle = `rgba(${col},1)`; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function streak(t, at, dur, col) {
+  const k = seg(t, at, at + dur);
+  if (k <= 0 || k >= 1) return;
+  const x = lerp(W + 300, -300, ease(k));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(x - 260, 0, x + 260, 0);
+  g.addColorStop(0, col + '00'); g.addColorStop(0.5, col + 'cc'); g.addColorStop(1, col + '00');
+  ctx.fillStyle = g; ctx.translate(x, H / 2); ctx.rotate(-0.25); ctx.fillRect(-260, -H, 520, H * 2);
+  ctx.restore();
+}
+
+window.render = function (t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.filter = 'none';
+  ctx.globalCompositeOperation = 'source-over';
+  const inProducts = t >= T.prodStart && t < T.outro;
+  bg(t, inProducts ? 0.6 : 0);
+
+  /* ---- 0-4.4s: infinity draws itself, opening line ---- */
+  const infA = win(t, 0.0, 4.6, 0.6, 0.6);
+  infinity(W / 2, 400, 300, ease(seg(t, 0.2, 2.6)), infA, 7, (t / D) * 6);
+  reveal('מאחורי כל חדשנות', W / 2, 700, 76, t, 1.0, 4.4, { weight: 700 });
+  reveal('יש ארכיטקטורה', W / 2, 800, 104, t, 1.7, 4.4, { weight: 900, grad: ['#6fe04c', '#38d6ff'], glow: 'rgba(111,224,76,0.6)' });
+  flash(t, 4.45);
+
+  /* ---- 4.4-9.2s: architecture team, skyline rises ---- */
+  const skyA = win(t, 4.4, 9.2, 0.3, 0.4);
+  skyline(seg(t, 4.4, 6.4), skyA);
+  reveal('CTO', W / 2, 200, 150, t, 4.55, 9.1, { font: 'Grotesk', weight: 700, grad: ['#ffffff', '#9fe9ff'], glow: 'rgba(56,214,255,0.7)', dir: 'ltr' });
+  reveal('צוות הארכיטקטורה', W / 2, 330, 64, t, 5.0, 9.1, { weight: 800 });
+  reveal('של חטיבת מערכות מידע ודיגיטל', W / 2, 400, 40, t, 5.4, 9.1, { weight: 500, color: '#b9d3ea' });
+  reveal('מתכננים היום את הבריאות של מחר', W / 2, 490, 44, t, 6.4, 9.1, { weight: 700, grad: ['#6fe04c', '#38d6ff'] });
+  streak(t, 8.9, 0.6, '#38d6ff');
+
+  /* ---- 9.2-22.6s: product montage ---- */
+  if (inProducts) {
+    const i = Math.floor((t - T.prodStart) / T.prodLen);
+    const p = products[Math.min(i, products.length - 1)];
+    const t0 = T.prodStart + i * T.prodLen;
+    const k = (t - t0) / T.prodLen;
+    const a = win(t, t0, t0 + T.prodLen, 0.18, 0.2);
+    // accent wash
+    ctx.save();
+    const g = ctx.createRadialGradient(W / 2, 420, 0, W / 2, 420, 600);
+    g.addColorStop(0, p.col + '40'); g.addColorStop(1, p.col + '00');
+    ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // motif, gentle push-in
+    const z = 0.92 + k * 0.12;
+    ctx.translate(W / 2, 400); ctx.scale(z, z); ctx.translate(-W / 2, -400);
+    ctx.globalAlpha = a;
+    motifs[p.k](k, W / 2, 400, p.col);
+    ctx.restore();
+    // counter
+    text(`0${i + 1} / 08`, 70, 70, 26, { font: 'Grotesk', weight: 600, color: p.col, align: 'left', dir: 'ltr', alpha: a });
+    text('CTO PRODUCTS', W - 70, 70, 22, { font: 'Grotesk', weight: 600, color: '#9fb8d8', align: 'right', dir: 'ltr', alpha: a, spacing: 6 });
+    const nameSize = p.name.length > 14 ? 72 : 104;
+    const slide = (1 - out(seg(t, t0, t0 + 0.4))) * 120;
+    text(p.name, W / 2 - slide, 770, nameSize, { font: 'Grotesk', weight: 700, grad: ['#ffffff', p.col], glow: p.col + 'aa', dir: 'ltr', alpha: a });
+    text(p.he, W / 2 + slide * 0.6, 870, 46, { weight: 600, color: '#dbeaff', alpha: a * seg(t, t0 + 0.12, t0 + 0.4) });
+    flash(t, t0, 0.12);
+  }
+
+  /* ---- 22.6-30s: convergence and logo ---- */
+  if (t >= T.outro - 0.3) {
+    const c = seg(t, T.outro - 0.3, T.outro + 1.4);
+    // streams converging to the centre
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const fade = win(t, T.outro - 0.3, T.outro + 2.0, 0.3, 0.6);
+    for (let i = 0; i < 48; i++) {
+      const ang = (i / 48) * Math.PI * 2;
+      const r0 = 720, r1 = lerp(720, 40, ease(c));
+      const col = products[i % 8].col;
+      ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(ang) * r0, 420 + Math.sin(ang) * r0); ctx.lineTo(W / 2 + Math.cos(ang) * r1, 420 + Math.sin(ang) * r1); ctx.stroke();
+      glowDot(W / 2 + Math.cos(ang) * r1, 420 + Math.sin(ang) * r1, 4, col, fade);
+    }
+    ctx.restore();
+    flash(t, T.outro + 1.45, 0.3);
+
+    // logo reveal
+    const la = win(t, T.outro + 1.3, D, 0.6, 1.1);
+    if (la > 0) {
+      const s = lerp(0.82, 1, out(seg(t, T.outro + 1.3, T.outro + 3))) + seg(t, T.outro + 3, D) * 0.04;
+      const lw = 760 * s, lh = (lw * logo.naturalHeight) / logo.naturalWidth;
+      ctx.save();
+      // halo
+      const hg = ctx.createRadialGradient(W / 2, 400, 0, W / 2, 400, 460);
+      hg.addColorStop(0, 'rgba(56,214,255,0.45)'); hg.addColorStop(1, 'rgba(56,214,255,0)');
+      ctx.globalAlpha = la * (0.75 + 0.25 * Math.sin(t * 3)); ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H);
+      // logo with soft edge mask
+      const off = new OffscreenCanvas(Math.ceil(lw), Math.ceil(lh));
+      const o = off.getContext('2d');
+      o.drawImage(logo, 0, 0, lw, lh);
+      o.globalCompositeOperation = 'destination-in';
+      o.translate(lw / 2, lh / 2); o.scale(1, lh / lw);
+      const m = o.createRadialGradient(0, 0, 0, 0, 0, lw * 0.5);
+      m.addColorStop(0, '#000'); m.addColorStop(0.72, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+      o.fillStyle = m; o.fillRect(-lw / 2, -lw / 2, lw, lw);
+      ctx.globalAlpha = la; ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(off, W / 2 - lw / 2, 400 - lh / 2);
+      ctx.restore();
+      reveal('הטכנולוגיה שמעצבת', W / 2, 735, 60, t, T.outro + 2.2, D - 0.4, { weight: 800 });
+      reveal('את המחר של כללית', W / 2, 810, 60, t, T.outro + 2.5, D - 0.4, { weight: 800, grad: ['#6fe04c', '#38d6ff'], glow: 'rgba(111,224,76,0.5)' });
+      const da = win(t, T.outro + 3.2, D - 0.2, 0.6, 0.9);
+      if (da > 0) {
+        const dw = 560, dh = (dw * division.naturalHeight) / division.naturalWidth;
+        ctx.save(); ctx.globalAlpha = da; ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(division, W / 2 - dw / 2, 920 - dh / 2, dw, dh);
+        ctx.restore();
+      }
+    }
+  }
+
+  // global fade at the loop seam
+  const seam = Math.max(1 - seg(t, 0, 0.5), seg(t, D - 0.5, D));
+  if (seam > 0) { ctx.globalAlpha = seam * 0.85; ctx.fillStyle = '#020b24'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  // vignette
+  const v = ctx.createRadialGradient(W / 2, H / 2, W * 0.4, W / 2, H / 2, W * 0.75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,10,0.55)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+};
+
+window.ready = Promise.all([document.fonts.load('800 40px Heebo', 'אב'), document.fonts.load('700 40px Grotesk'), logo.decode(), division.decode()]);
+window.ready.then(() => render(0));
+}
+</script>
+</body>
+</html>
