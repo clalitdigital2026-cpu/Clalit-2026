@@ -135,8 +135,9 @@ export const products: Product[] = [
       {
         id: 'video',
         label: 'סרטון',
-        title: 'AI Gateway בפעולה',
-        body: 'סרטון ההדגמה יוצג כאן.',
+        title: 'שני סוכנים, בקשה אחת',
+        body: 'הדגמה: סוכן חיצוני וסוכן של כללית משוחחים ביניהם בפרוטוקול A2A ומטפלים בבקשה אחת של המשתמש.',
+        layout: 'wide',
         visual: 'video',
         video: 'ai-gateway/video',
       },
