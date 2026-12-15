@@ -113,7 +113,7 @@ export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onP
           </span>
         </button>
 
-        <div className="story-nav">
+        <div className="story-nav" style={p.chapters.length === 1 ? { visibility: 'hidden' } : undefined}>
           <button className="btn btn-round" onClick={onPrev} aria-label="הקודם">
             <IconArrowPrev />
           </button>
@@ -122,13 +122,15 @@ export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onP
               <button key={c.id} className={`dot ${i === chapter ? 'active' : ''} ${i < chapter ? 'done' : ''}`} onClick={() => onChapter(i)} aria-label={c.label} />
             ))}
           </div>
-          <button className="btn btn-primary" onClick={onNext}>
-            <span>{isLastChapter ? `למוצר הבא: ${nextP.name}` : `המשך: ${p.chapters[chapter + 1].label}`}</span>
-            <IconArrowNext />
-          </button>
+          {!isLastChapter && (
+            <button className="btn btn-primary" onClick={onNext}>
+              <span>{`המשך: ${p.chapters[chapter + 1].label}`}</span>
+              <IconArrowNext />
+            </button>
+          )}
         </div>
 
-        <button className="btn btn-ghost prod-nav prod-nav-next" onClick={() => onProduct(1)}>
+        <button className={`btn prod-nav prod-nav-next ${isLastChapter ? 'btn-primary' : 'btn-ghost'}`} onClick={() => onProduct(1)}>
           <span>
             <small>המוצר הבא</small>
             <b dir="auto">{nextP.name}</b>
