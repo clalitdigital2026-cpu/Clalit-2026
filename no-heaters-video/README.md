@@ -29,3 +29,7 @@ npx remotion render src/index.ts NoHeatersLobby out.mp4 --codec=h264 --muted
 - Fixed grid: characters on the floor line (y=930), RTL text anchored to a 140px right margin.
 - True sub-frame motion blur: the scene is a pure function of time and is rendered 12x per frame across a 180° shutter, then averaged.
 - Quiet brand sign-off footer; 12-frame fade at the end so frame 599 matches frame 0 for a seamless loop.
+
+## v3 – layered set
+- `ground.png` (Grok): 3D snow platform, keyed from magenta and re-tinted to a neutral cool white. It sits inside the camera, so it zooms and shakes with the characters.
+- Backdrop layers in code: sky gradient + soft sun glow, far and near snow hills (SVG). The hills drift with a sine over the loop and take only part of the camera zoom and shake (parallax).

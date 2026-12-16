@@ -34,6 +34,7 @@ const A = {
   blanket: {src: 'assets/p4_blanket.png', w: 625, h: 807},
   heater: {src: 'assets/p5b_heater.png', w: 431, h: 635},
   ban: {src: 'assets/ban.png', w: 637, h: 645},
+  ground: {src: 'assets/ground.png', w: 1568, h: 288},
 };
 
 // ---------- motion helpers ----------
@@ -233,6 +234,68 @@ const Words: React.FC<WordsProps> = ({t, words, inAt, outAt = 1e9, size, color, 
   );
 };
 
+/* ---------- layered backdrop: sky -> far hills -> near hills (parallax) ---------- */
+const GROUND_W = 2200;
+const GROUND_H = (GROUND_W * 288) / 1568;
+const GROUND_TOP = FLOOR - GROUND_H * 0.42; // characters stand on the snow surface
+
+const Backdrop: React.FC<{t: number; zoom: number; zo: {x: number; y: number}; sx: number; sy: number}> = ({t, zoom, zo, sx, sy}) => {
+  const drift = Math.sin((2 * Math.PI * t) / 600); // seamless over the loop
+  const layer = (depthK: number, dx: number): React.CSSProperties => ({
+    transformOrigin: `${zo.x}px ${zo.y}px`,
+    transform: `translate(${sx * depthK + dx}px, ${sy * depthK}px) scale(${1 + (zoom - 1) * depthK})`,
+  });
+  return (
+    <>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, #A6D4F0 0%, #C3E4F7 42%, #DDF1FC 72%, #E6F5FD 100%)'}} />
+      {/* soft sun glow, high and far */}
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 78% 8%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 32%)'}} />
+      <AbsoluteFill style={layer(0.25, drift * 14)}>
+        <svg width={2400} height={520} viewBox="0 0 2400 520" style={{position: 'absolute', left: -240, top: 520}}>
+          <defs>
+            <linearGradient id="farH" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#BFDFF4" />
+              <stop offset="1" stopColor="#D3EBF9" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 260 C 200 140, 380 120, 560 200 C 720 270, 860 150, 1080 140 C 1300 130, 1400 240, 1600 220 C 1800 200, 1900 110, 2100 150 C 2250 180, 2350 230, 2400 240 L2400 520 L0 520 Z"
+            fill="url(#farH)"
+          />
+        </svg>
+      </AbsoluteFill>
+      <AbsoluteFill style={layer(0.5, drift * 28)}>
+        <svg width={2400} height={520} viewBox="0 0 2400 520" style={{position: 'absolute', left: -240, top: 560}}>
+          <defs>
+            <linearGradient id="nearH" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#E9F6FE" />
+              <stop offset="1" stopColor="#D6EBF8" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 330 C 250 250, 450 260, 650 300 C 850 340, 1000 250, 1250 260 C 1500 270, 1650 330, 1850 300 C 2050 270, 2250 280, 2400 310 L2400 520 L0 520 Z"
+            fill="url(#nearH)"
+          />
+        </svg>
+      </AbsoluteFill>
+    </>
+  );
+};
+
+const Ground: React.FC = () => (
+  <Img
+    src={staticFile(A.ground.src)}
+    style={{
+      position: 'absolute',
+      left: 960 - GROUND_W / 2,
+      top: GROUND_TOP,
+      width: GROUND_W,
+      height: GROUND_H,
+      filter: 'drop-shadow(0 -6px 18px rgba(255,255,255,0.6))',
+    }}
+  />
+);
+
 /* =====================================================================
    TIMELINE
    S1 0-120   cold penguin + "קר לכם?"
@@ -301,15 +364,15 @@ const Scene: React.FC<{t: number}> = ({t}) => {
   const tremble = t > SLAM + 18 && t < 356 ? Math.sin(t * 3.1) * 2.5 : 0;
 
   // ---------------- S4 ----------------
-  const heaterExit = lerp(t, 356, 372, 0, 1, Easing.in(Easing.back(2)));
+  const heaterExit = lerp(t, 357, 374, 0, 1, Easing.in(Easing.cubic));
   const BADGE = {x: 1715, y: 450, d: 270};
   const badgeT = sp(t, 358, {damping: 15, stiffness: 140, mass: 0.8});
   const miniHeater = sp(t, 372, BOUNCY);
 
   const BLX = 430;
   const BLH = 640;
-  const blUp = lerp(t, 362, 374, 0, 1, Easing.out(Easing.cubic));
-  const blY = t < 374 ? interpolate(blUp, [0, 1], [760, 0]) : 0;
+  const blUp = lerp(t, 362, 374, 0, 1, Easing.in(Easing.quad));
+  const blY = t < 374 ? interpolate(blUp, [0, 1], [-1000, 0]) : 0;
   const blLand = impact(t, 374, 0.22, 5, 0.85);
   const breathe = Math.sin(t * 0.11) * 0.012;
 
@@ -325,6 +388,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
         transform: `translate(${shakeX}px, ${shakeY}px) scale(${zoom})`,
       }}
     >
+      <Ground />
       {t < 151 && (
         <Char
           asset={A.cold}
@@ -364,24 +428,24 @@ const Scene: React.FC<{t: number}> = ({t}) => {
         />
       )}
       {t >= 356 && t < 368 && (
-        <Char asset={A.shock} x={SHX} y={lerp(t, 356, 367, 0, 820, Easing.in(Easing.back(1.6)))} height={SHH} sx={0.92} sy={1.1} />
+        <Char asset={A.shock} x={SHX - lerp(t, 356, 367, 0, 300, Easing.in(Easing.quad))} y={lerp(t, 356, 367, 0, -1150, Easing.in(Easing.back(1.8)))} height={SHH} sx={0.9} sy={1.14} rot={-lerp(t, 356, 367, 0, 25)} />
       )}
 
 
       {t >= SLAM && t < 375 && (
         <Char
           asset={A.heater}
-          x={heaterX3 + heaterExit * 140}
-          y={heaterHop + heaterExit * 900}
+          x={heaterX3 + heaterExit * 420}
+          y={heaterHop - heaterExit * 1150}
           height={H3H}
-          rot={impact(t, SLAM, 16, 6, 0.6) + heaterExit * 40}
+          rot={impact(t, SLAM, 16, 6, 0.6) + heaterExit * 70}
           sx={1 + heaterLand * 0.6}
           sy={1 - heaterLand}
           shadow={heaterExit < 0.25}
         />
       )}
 
-      {t >= 240 && t < 360 && (
+      {t >= 240 && t < 358 && (
         <Ban
           cx={t < SLAM ? HUGX + 50 : heaterX3}
           cy={t < SLAM ? interpolate(banDrop, [0, 1], [-320, FLOOR - HUGH * 0.48]) : FLOOR - H3H * 0.5 + heaterHop}
@@ -490,7 +554,8 @@ const Scene: React.FC<{t: number}> = ({t}) => {
   const punchShake = impact(t, 293, 12, 4, 1.9);
 
   return (
-    <AbsoluteFill style={{background: `radial-gradient(ellipse 75% 70% at 50% 45%, ${C.bgCenter} 0%, ${C.bgEdge} 100%)`, overflow: 'hidden'}}>
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <Backdrop t={t} zoom={zoom} zo={ZO} sx={shakeX} sy={shakeY} />
       {stage}
       {scene4}
 
