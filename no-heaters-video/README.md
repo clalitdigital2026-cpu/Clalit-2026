@@ -13,6 +13,7 @@ Generated on a flat magenta background, then keyed to transparent PNG with `scri
 | p3_shock | Same penguin in total comic shock, huge eyes, beak open, wings up |
 | p4_blanket | Same penguin wrapped in a fluffy emerald green blanket, smiling contentedly |
 | p5b_heater | Only the heater from p2, alone, same design |
+| ban | Glossy 3D red prohibition sign, front-facing, flat green bg (keyed with `scripts/chroma_key_green.py`) |
 
 Raw outputs: `grok-raw/`. Keyed: `public/assets/`.
 
@@ -21,3 +22,10 @@ Raw outputs: `grok-raw/`. Keyed: `public/assets/`.
 npm install
 npx remotion render src/index.ts NoHeatersLobby out.mp4 --codec=h264 --muted
 ```
+
+## Design system (v2)
+- Flat light-blue stage (very subtle centre light), Clalit navy / green + warning red.
+- Rubik Black with 3D extruded type; words revealed through masks, exits upward.
+- Fixed grid: characters on the floor line (y=930), RTL text anchored to a 140px right margin.
+- True sub-frame motion blur: the scene is a pure function of time and is rendered 12x per frame across a 180° shutter, then averaged.
+- Quiet brand sign-off footer; 12-frame fade at the end so frame 599 matches frame 0 for a seamless loop.

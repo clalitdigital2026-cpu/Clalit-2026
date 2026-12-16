@@ -1,27 +1,31 @@
 import React, {useEffect, useState} from 'react';
-import {
-  AbsoluteFill,
-  Img,
-  continueRender,
-  delayRender,
-  interpolate,
-  random,
-  spring,
-  staticFile,
-  useCurrentFrame,
-  useVideoConfig,
-  Easing,
-} from 'remotion';
+import {AbsoluteFill, Img, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, Easing} from 'remotion';
 import '@fontsource/rubik/700.css';
 import '@fontsource/rubik/900.css';
 
-// ---------- Palette (Clalit blue / green + warning red on flat light-blue) ----------
-const BG = '#C4E6F8';
-const NAVY = '#0A3A72';
-const RED = '#E30613';
-const GREEN = '#00843D';
+/* =====================================================================
+   "מפזרי חום? מחוץ לתחום!"  –  lobby screen spot, 20s @30fps, loop
+   Every visual is a pure function of time `t` (fractional frames),
+   which lets us render true sub-frame motion blur (see NoHeaters).
+   ===================================================================== */
+
+const FPS = 30;
+const W = 1920;
+
+// ---------- design tokens ----------
+const C = {
+  bgCenter: '#D3EEFB',
+  bgEdge: '#BCE2F6',
+  navy: '#0A3A72',
+  navyDeep: '#052651',
+  red: '#E30613',
+  redDeep: '#8F0009',
+  green: '#00843D',
+  greenDeep: '#005A29',
+};
 const FONT = 'Rubik, sans-serif';
-const FLOOR = 940; // y of the "ground line" characters stand on
+const FLOOR = 930;
+const MARGIN_R = 1780; // RTL text start line (right margin 140px)
 
 const A = {
   cold: {src: 'assets/p1_cold.png', w: 518, h: 798},
@@ -29,29 +33,69 @@ const A = {
   shock: {src: 'assets/p3_shock.png', w: 717, h: 818},
   blanket: {src: 'assets/p4_blanket.png', w: 625, h: 807},
   heater: {src: 'assets/p5b_heater.png', w: 431, h: 635},
+  ban: {src: 'assets/ban.png', w: 637, h: 645},
 };
 
 // ---------- motion helpers ----------
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const SNAPPY = {damping: 14, stiffness: 210, mass: 0.7};
+const BOUNCY = {damping: 9, stiffness: 190, mass: 0.6};
+const SOFT = {damping: 18, stiffness: 120, mass: 0.9};
 
-/** damped "boing" used for squash & stretch after an impact */
-const impact = (f: number, t0: number, amp: number, decay = 5, freq = 0.75) => {
-  if (f < t0) return 0;
-  const t = f - t0;
-  return amp * Math.exp(-t / decay) * Math.cos(t * freq);
+const sp = (t: number, start: number, cfg: object = SNAPPY) =>
+  t < start ? 0 : spring({frame: t - start, fps: FPS, config: cfg});
+
+/** damped oscillation after an impact – drives squash & stretch */
+const impact = (t: number, t0: number, amp: number, decay = 5, freq = 0.75) =>
+  t < t0 ? 0 : amp * Math.exp(-(t - t0) / decay) * Math.cos((t - t0) * freq);
+
+const lerp = (t: number, a: number, b: number, from: number, to: number, ease = Easing.inOut(Easing.cubic)) =>
+  interpolate(t, [a, b], [from, to], {...clamp, easing: ease});
+
+/** parabolic hop between t0 and t1 (returns negative = up) */
+const hop = (t: number, t0: number, t1: number, h: number) =>
+  t <= t0 || t >= t1 ? 0 : -Math.sin((Math.PI * (t - t0)) / (t1 - t0)) * h;
+
+// ---------- primitives ----------
+const ContactShadow: React.FC<{x: number; width: number; lift: number; opacity?: number}> = ({x, width, lift, opacity = 1}) => {
+  const k = Math.max(0.3, 1 - lift / 500);
+  return (
+    <>
+      {/* ambient */}
+      <div
+        style={{
+          position: 'absolute',
+          left: x - width * 0.6 * k,
+          top: FLOOR - 34,
+          width: width * 1.2 * k,
+          height: 68,
+          borderRadius: '50%',
+          background: 'radial-gradient(closest-side, rgba(8,50,100,0.16), rgba(8,50,100,0))',
+          opacity: opacity * k,
+        }}
+      />
+      {/* contact */}
+      <div
+        style={{
+          position: 'absolute',
+          left: x - width * 0.36 * k,
+          top: FLOOR - 12,
+          width: width * 0.72 * k,
+          height: 24,
+          borderRadius: '50%',
+          background: 'radial-gradient(closest-side, rgba(5,38,81,0.30), rgba(5,38,81,0))',
+          opacity: opacity * k * k,
+        }}
+      />
+    </>
+  );
 };
 
-const useSpring = (f: number, start: number, cfg: object = {damping: 9, stiffness: 180, mass: 0.7}) => {
-  const {fps} = useVideoConfig();
-  return spring({frame: f - start, fps, config: cfg});
-};
-
-// ---------- building blocks ----------
 type CharProps = {
   asset: {src: string; w: number; h: number};
-  x: number; // center x
-  y?: number; // vertical lift (negative = up)
-  height: number; // rendered height
+  x: number;
+  y?: number;
+  height: number;
   sx?: number;
   sy?: number;
   rot?: number;
@@ -60,26 +104,12 @@ type CharProps = {
   shadow?: boolean;
 };
 
+/** a 3D character/object standing on the floor line, bottom-centre anchored */
 const Char: React.FC<CharProps> = ({asset, x, y = 0, height, sx = 1, sy = 1, rot = 0, flip, opacity = 1, shadow = true}) => {
   const width = (asset.w / asset.h) * height;
-  const lift = Math.max(0, -y);
-  const shScale = Math.max(0.35, 1 - lift / 600);
   return (
     <>
-      {shadow && (
-        <div
-          style={{
-            position: 'absolute',
-            left: x - width * 0.42 * shScale * sx,
-            top: FLOOR - 22,
-            width: width * 0.84 * shScale * sx,
-            height: 44,
-            borderRadius: '50%',
-            background: 'radial-gradient(closest-side, rgba(10,58,114,0.22), rgba(10,58,114,0))',
-            opacity,
-          }}
-        />
-      )}
+      {shadow && <ContactShadow x={x} width={width * sx} lift={Math.max(0, -y)} opacity={opacity} />}
       <Img
         src={staticFile(asset.src)}
         style={{
@@ -97,8 +127,7 @@ const Char: React.FC<CharProps> = ({asset, x, y = 0, height, sx = 1, sy = 1, rot
   );
 };
 
-/** red "no entry" ring with slash, slightly dimensional */
-const BanSign: React.FC<{cx: number; cy: number; d: number; scale?: number; rot?: number; opacity?: number}> = ({
+const Ban: React.FC<{cx: number; cy: number; d: number; scale?: number; rot?: number; opacity?: number}> = ({
   cx,
   cy,
   d,
@@ -106,368 +135,450 @@ const BanSign: React.FC<{cx: number; cy: number; d: number; scale?: number; rot?
   rot = 0,
   opacity = 1,
 }) => (
-  <svg
-    width={d}
-    height={d}
-    viewBox="0 0 100 100"
+  <Img
+    src={staticFile(A.ban.src)}
     style={{
       position: 'absolute',
       left: cx - d / 2,
       top: cy - d / 2,
-      transform: `scale(${scale}) rotate(${rot}deg)`,
+      width: d,
+      height: d,
       opacity,
-      overflow: 'visible',
-      filter: 'drop-shadow(0px 14px 14px rgba(120,0,10,0.35))',
+      transform: `rotate(${rot}deg) scale(${scale})`,
+      filter: 'drop-shadow(0 18px 22px rgba(110,0,8,0.30))',
     }}
-  >
-    <defs>
-      <linearGradient id="banG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#FF4A4F" />
-        <stop offset="0.55" stopColor={RED} />
-        <stop offset="1" stopColor="#B5000C" />
-      </linearGradient>
-    </defs>
-    <circle cx="50" cy="50" r="44" fill="rgba(255,255,255,0.18)" stroke="url(#banG)" strokeWidth="11" />
-    <line x1="19" y1="19" x2="81" y2="81" stroke="url(#banG)" strokeWidth="11" strokeLinecap="butt" />
-    <circle cx="50" cy="50" r="48.5" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1" />
-  </svg>
+  />
 );
 
-/** Big Hebrew headline that pops in with a spring and pops out */
-const Headline: React.FC<{
-  text: string;
-  cx: number;
-  cy: number;
-  size: number;
-  color: string;
+/** 3D-extruded campaign type */
+const depth = (deep: string, px: number, size: number) => {
+  const layers: string[] = [];
+  const n = Math.max(3, Math.round(size / 26));
+  for (let i = 1; i <= n; i++) layers.push(`0 ${(i * px).toFixed(1)}px 0 ${deep}`);
+  layers.push(`0 ${n * px + 10}px ${size * 0.16}px rgba(5,38,81,0.28)`);
+  return layers.join(', ');
+};
+
+type WordsProps = {
+  t: number;
+  words: string[];
   inAt: number;
   outAt?: number;
-  f: number;
-  jitter?: number;
-  punch?: boolean;
-}> = ({text, cx, cy, size, color, inAt, outAt = 99999, f, jitter = 0, punch}) => {
-  const sIn = useSpring(f, inAt, punch ? {damping: 11, stiffness: 260, mass: 0.6} : {damping: 8, stiffness: 200, mass: 0.6});
-  const sOut = useSpring(f, outAt, {damping: 20, stiffness: 260});
-  if (f < inAt || f > outAt + 12) return null;
-  const scaleIn = punch ? interpolate(sIn, [0, 1], [2.6, 1]) : sIn;
-  const scale = scaleIn * (1 - sOut);
-  const rot = punch ? 0 : interpolate(sIn, [0, 1], [-10, 0]);
-  const jx = jitter ? (random(`jx${f}${text}`) - 0.5) * jitter : 0;
-  const jy = jitter ? (random(`jy${f}${text}`) - 0.5) * jitter : 0;
-  const shake = punch ? impact(f, inAt + 5, 14, 4, 1.9) : 0;
+  size: number;
+  color: string;
+  deep: string;
+  y: number; // vertical centre
+  right?: number; // RTL anchor (right edge)
+  cx?: number; // or centre anchor
+  stagger?: number;
+  wordColors?: (string | undefined)[];
+  wordDeeps?: (string | undefined)[];
+};
+
+/** words rise in from behind a mask one by one; exit upward through the mask */
+const Words: React.FC<WordsProps> = ({t, words, inAt, outAt = 1e9, size, color, deep, y, right, cx, stagger = 5, wordColors, wordDeeps}) => {
+  if (t < inAt - 1 || t > outAt + 20) return null;
+  const pad = size * 0.32;
+  const anchor: React.CSSProperties =
+    right !== undefined
+      ? {right: W - right, justifyContent: 'flex-start'}
+      : {left: (cx ?? 960) - 1200, width: 2400, justifyContent: 'center'};
   return (
     <div
       style={{
         position: 'absolute',
-        left: cx - 1000,
-        top: cy - size,
-        width: 2000,
-        height: size * 2,
+        top: y - size * 0.62 - pad * 0.4,
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
         direction: 'rtl',
-        fontFamily: FONT,
-        fontWeight: 900,
-        fontSize: size,
-        lineHeight: 1,
-        color,
-        letterSpacing: -2,
-        whiteSpace: 'nowrap',
-        opacity: punch ? interpolate(sIn, [0, 0.25], [0, 1], clamp) : 1,
-        transform: `translate(${jx + shake}px, ${jy}px) scale(${scale}) rotate(${rot}deg)`,
+        gap: size * 0.24,
+        ...anchor,
       }}
     >
-      {text}
+      {words.map((w, i) => {
+        const sIn = sp(t, inAt + i * stagger, SNAPPY);
+        const sOut = sp(t, outAt + i * 2, {damping: 20, stiffness: 240, mass: 0.6});
+        const ty = (1 - sIn) * 118 - sOut * 125;
+        const col = wordColors?.[i] ?? color;
+        const dp = wordDeeps?.[i] ?? deep;
+        return (
+          <span
+            key={i}
+            style={{
+              display: 'inline-block',
+              overflow: 'hidden',
+              padding: `${pad * 0.4}px ${size * 0.06}px ${pad}px`,
+              margin: `0 -${size * 0.06}px -${pad}px`,
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-block',
+                fontFamily: FONT,
+                fontWeight: 900,
+                fontSize: size,
+                lineHeight: 1.05,
+                letterSpacing: -size * 0.012,
+                whiteSpace: 'nowrap',
+                color: col,
+                textShadow: depth(dp, size / 120, size),
+                transform: `translateY(${ty}%) rotate(${(1 - sIn) * 6}deg)`,
+              }}
+            >
+              {w}
+            </span>
+          </span>
+        );
+      })}
     </div>
   );
 };
 
-// ---------- main composition ----------
-export const NoHeaters: React.FC = () => {
-  const f = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const [handle] = useState(() => delayRender('fonts'));
-  useEffect(() => {
-    Promise.all([document.fonts.load(`900 100px Rubik`, 'אבג'), document.fonts.load(`700 100px Rubik`, 'אבג')]).then(() =>
-      continueRender(handle),
-    );
-  }, [handle]);
+/* =====================================================================
+   TIMELINE
+   S1 0-120   cold penguin + "קר לכם?"
+   S2 120-240 heater arrives, love hug + face zoom, "אל תתלהבו…"
+   S3 240-360 ban sign slams, shock, "מפזרי חום?" / "מחוץ לתחום!"
+   S4 360-600 heater leaves, cozy penguin, main message held to the end
+   ===================================================================== */
+const Scene: React.FC<{t: number}> = ({t}) => {
+  // ---------------- S1 ----------------
+  const P1X = 560;
+  const P1H = 700;
+  const j1 = lerp(t, 0, 16, 0, 1, Easing.out(Easing.quad));
+  const s1x = interpolate(j1, [0, 1], [-320, P1X]);
+  const s1y = hop(t, 0, 16, 300);
+  const land1 = impact(t, 16, 0.26, 5, 0.8);
+  const air1 = t < 16 ? 0.12 : 0;
+  const shiver = t >= 16 && t < 141 ? 1 : 0;
+  const shX = shiver * (Math.sin(t * 1.75) * 6 + Math.sin(t * 1.1) * 2);
+  const shR = shiver * (Math.sin(t * 1.9 + 1) * 2.2);
+  const shS = shiver * Math.sin(t * 2.1) * 0.012;
 
-  // =========================================================
-  // SCENE 1 (0-120): cold penguin jumps in, shivering
-  // =========================================================
-  const P1X = 520;
-  const jumpT = interpolate(f, [0, 15], [0, 1], clamp);
-  const s1x = interpolate(jumpT, [0, 1], [-320, P1X], {easing: Easing.out(Easing.quad)});
-  const s1y = f < 15 ? -Math.sin(Math.PI * jumpT) * 300 : 0;
-  const land1 = impact(f, 15, 0.28, 5, 0.8);
-  const inAir1 = f < 15 ? 0.12 : 0;
-  // shiver: frame-random jitter, strong
-  const shiverOn = f >= 15 && f < 140 ? 1 : 0;
-  const shX = shiverOn * ((random(`sx${f}`) - 0.5) * 22);
-  const shR = shiverOn * ((random(`sr${f}`) - 0.5) * 7);
-  const shSY = shiverOn * (Math.sin(f * 2.3) * 0.018);
+  // ---------------- S2 ----------------
+  const HX = 1040;
+  const hIn = lerp(t, 118, 130, 0, 1, Easing.out(Easing.cubic));
+  const hx2 = interpolate(hIn, [0, 1], [2250, HX]);
+  const hStretch = t >= 118 && t < 130 ? 0.22 * (1 - hIn) : 0;
+  const hLand = impact(t, 130, 0.2, 4.5, 0.9);
+  const hTilt = impact(t, 130, -12, 6, 0.55);
 
-  // =========================================================
-  // SCENE 2 (120-240): heater zooms in, penguin hugs it in love
-  // =========================================================
-  const HX = 900; // heater resting x before the hug
-  const heaterIn = interpolate(f, [120, 131], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
-  const hx2 = interpolate(heaterIn, [0, 1], [2250, HX]);
-  const hStretch = f >= 120 && f < 131 ? 0.25 * (1 - heaterIn) : 0;
-  const hLand = impact(f, 131, 0.22, 4.5, 0.9);
-  const hTilt = impact(f, 131, -14, 6, 0.55);
-
-  // penguin anticipates (squash) then leaps onto heater
-  const antic = f >= 136 && f < 142 ? interpolate(f, [136, 141], [0, 0.18], clamp) : 0;
-  const leapT = interpolate(f, [142, 152], [0, 1], clamp);
-  const leapX = interpolate(leapT, [0, 1], [P1X, 600]);
-  const leapY = f >= 142 && f < 152 ? -Math.sin(Math.PI * leapT) * 180 : 0;
+  const antic = t >= 134 && t < 141 ? lerp(t, 134, 140, 0, 0.17) : 0;
+  const leapT = lerp(t, 141, 151, 0, 1, Easing.inOut(Easing.quad));
+  const leapX = interpolate(leapT, [0, 1], [P1X, 640]);
+  const leapY = hop(t, 141, 151, 170);
 
   const HUGX = 620;
-  const hugLand = impact(f, 152, 0.3, 5, 0.85);
-  const hugPop = useSpring(f, 152, {damping: 7, stiffness: 220, mass: 0.6});
-  const heartbeat = f >= 160 ? Math.pow(Math.max(0, Math.sin((f - 160) * 0.42)), 6) * 0.05 : 0;
-  const sway = f >= 152 ? Math.sin((f - 152) * 0.16) * 4 : 0;
+  const HUGH = 690;
+  const hugLand = impact(t, 151, 0.28, 5, 0.85);
+  const hugPop = sp(t, 151, BOUNCY);
+  const beat = t >= 160 ? Math.pow(Math.max(0, Math.sin((t - 160) * 0.42)), 6) * 0.045 : 0;
+  const sway = t >= 151 ? Math.sin((t - 151) * 0.16) * 3.5 : 0;
 
-  // comic zoom on the face (stage camera)
-  const zIn = useSpring(f, 172, {damping: 12, stiffness: 160});
-  const zOut = useSpring(f, 238, {damping: 16, stiffness: 220});
-  const zoom = 1 + 0.28 * zIn * (1 - zOut);
-  const zoomOrigin = {x: HUGX - 120, y: FLOOR - 560};
+  const zIn = sp(t, 170, SOFT);
+  const zOut = sp(t, 236, {damping: 18, stiffness: 220});
+  const zoom = 1 + 0.24 * zIn * (1 - zOut);
+  const ZO = {x: HUGX - 80, y: FLOOR - HUGH * 0.72};
 
-  // =========================================================
-  // SCENE 3 (240-360): ban sign slams down, penguin in shock
-  // =========================================================
+  // ---------------- S3 ----------------
   const SLAM = 252;
-  const H3X = 770; // heater x after being knocked out of the hug
-  const banDrop = interpolate(f, [240, SLAM], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
-  const banLand = impact(f, SLAM, 0.2, 4, 1.0);
-  const shake = f >= SLAM && f < SLAM + 16 ? impact(f, SLAM, 22, 4, 2.1) : 0;
-  const shakeY = f >= SLAM && f < SLAM + 16 ? impact(f, SLAM, 12, 4, 2.7) : 0;
+  const H3X = 1260;
+  const H3H = 300;
+  const banDrop = lerp(t, 240, SLAM, 0, 1, Easing.in(Easing.cubic));
+  const banLand = impact(t, SLAM, 0.16, 4, 1.0);
+  const shakeX = t >= SLAM && t < SLAM + 18 ? impact(t, SLAM, 20, 4, 2.1) : 0;
+  const shakeY = t >= SLAM && t < SLAM + 18 ? impact(t, SLAM, 11, 4, 2.7) : 0;
 
-  const knock = useSpring(f, SLAM, {damping: 10, stiffness: 170, mass: 0.7});
-  const heaterX3 = interpolate(knock, [0, 1], [HUGX + 60, H3X]);
-  const heaterHop = f >= SLAM && f < SLAM + 14 ? -Math.sin((Math.PI * (f - SLAM)) / 14) * 120 : 0;
+  const knock = sp(t, SLAM, {damping: 12, stiffness: 150, mass: 0.8});
+  const heaterX3 = interpolate(knock, [0, 1], [HUGX + 50, H3X]);
+  const heaterHop = hop(t, SLAM, SLAM + 16, 150);
+  const heaterLand = impact(t, SLAM + 16, 0.18, 4, 0.9);
 
-  const SHX = 320;
-  const shockPop = useSpring(f, SLAM + 1, {damping: 6, stiffness: 240, mass: 0.6});
-  const shockJump = f >= SLAM + 1 && f < SLAM + 13 ? -Math.sin((Math.PI * (f - SLAM - 1)) / 12) * 140 : 0;
-  const shockLand = impact(f, SLAM + 13, 0.25, 4, 0.9);
-  const shockTremble = f > SLAM + 18 && f < 360 ? (random(`st${f}`) - 0.5) * 6 : 0;
+  const SHX = 640;
+  const SHH = 520;
+  const shockPop = sp(t, SLAM + 1, BOUNCY);
+  const shockJump = hop(t, SLAM + 1, SLAM + 13, 130);
+  const shockLand = impact(t, SLAM + 13, 0.24, 4, 0.9);
+  const tremble = t > SLAM + 18 && t < 356 ? Math.sin(t * 3.1) * 2.5 : 0;
 
-  // =========================================================
-  // SCENE 4 (360-600): heater leaves, cozy penguin, main message
-  // =========================================================
-  const heaterExit = interpolate(f, [360, 376], [0, 1], {...clamp, easing: Easing.in(Easing.back(2))});
-  const BADGE = {x: 1665, y: 470};
-  const badgeT = useSpring(f, 362, {damping: 12, stiffness: 150});
-  const badgeHeaterPop = useSpring(f, 378, {damping: 8, stiffness: 200, mass: 0.6});
+  // ---------------- S4 ----------------
+  const heaterExit = lerp(t, 356, 372, 0, 1, Easing.in(Easing.back(2)));
+  const BADGE = {x: 1715, y: 450, d: 270};
+  const badgeT = sp(t, 358, {damping: 15, stiffness: 140, mass: 0.8});
+  const miniHeater = sp(t, 372, BOUNCY);
 
-  const BLX = 360;
-  const blanketPop = interpolate(f, [372, 384], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
-  const blanketY = f >= 372 && f < 384 ? interpolate(blanketPop, [0, 1], [700, 0]) : 0;
-  const blanketLand = impact(f, 384, 0.24, 5, 0.85);
-  const breathe = Math.sin(f * 0.11) * 0.012;
-  const hop = f >= 384 ? Math.max(0, Math.sin(((f - 384) % 75) * (Math.PI / 14))) * ((f - 384) % 75 < 14 ? 1 : 0) : 0;
+  const BLX = 430;
+  const BLH = 640;
+  const blUp = lerp(t, 362, 374, 0, 1, Easing.out(Easing.cubic));
+  const blY = t < 374 ? interpolate(blUp, [0, 1], [760, 0]) : 0;
+  const blLand = impact(t, 374, 0.22, 5, 0.85);
+  const breathe = Math.sin(t * 0.11) * 0.012;
 
-  // loop out (last 8 frames): everything pops away, back to the clean background
-  const outro = interpolate(f, [591, 599], [1, 0], {...clamp, easing: Easing.in(Easing.cubic)});
+  // loop-out: soft fade back to the clean background
+  const outro = lerp(t, 586, 598, 1, 0, Easing.in(Easing.quad));
+  const outroScale = interpolate(outro, [0, 1], [0.97, 1]);
 
-  // ----------------------------- stage layer -----------------------------
+  // ---------------- stage (camera: zoom + shake) ----------------
   const stage = (
     <AbsoluteFill
       style={{
-        transformOrigin: `${zoomOrigin.x}px ${zoomOrigin.y}px`,
-        transform: `translate(${shake}px, ${shakeY}px) scale(${zoom})`,
+        transformOrigin: `${ZO.x}px ${ZO.y}px`,
+        transform: `translate(${shakeX}px, ${shakeY}px) scale(${zoom})`,
       }}
     >
-      {/* SCENE 1 & first half of 2: shivering penguin */}
-      {f < 152 && (
+      {t < 151 && (
         <Char
           asset={A.cold}
-          x={f < 142 ? s1x + shX : leapX}
-          y={f < 142 ? s1y : leapY}
-          height={640}
-          sx={1 - inAir1 + land1 * 0.8 + antic * 0.7 + (f >= 142 ? -0.08 : 0)}
-          sy={1 + inAir1 - land1 + shSY - antic + (f >= 142 ? 0.1 : 0)}
-          rot={shR + (f >= 142 ? 8 : 0)}
+          x={t < 141 ? s1x + shX : leapX}
+          y={t < 141 ? s1y : leapY}
+          height={P1H}
+          sx={1 - air1 + land1 * 0.8 + antic * 0.7 + (t >= 141 ? -0.07 : 0)}
+          sy={1 + air1 - land1 + shS - antic + (t >= 141 ? 0.1 : 0)}
+          rot={shR + (t >= 141 ? 8 : 0)}
         />
       )}
 
-      {/* heater arrives (scene 2) */}
-      {f >= 120 && f < 152 && (
-        <Char asset={A.heater} x={hx2} height={360} sx={1 + hStretch + hLand * 0.6} sy={1 - hStretch * 0.5 - hLand} rot={hTilt} />
+      {t >= 118 && t < 151 && (
+        <Char asset={A.heater} x={hx2} height={330} sx={1 + hStretch + hLand * 0.6} sy={1 - hStretch * 0.5 - hLand} rot={hTilt} />
       )}
 
-      {/* hug */}
-      {f >= 152 && f < SLAM && (
+      {t >= 151 && t < SLAM && (
         <Char
           asset={A.hug}
           x={HUGX}
-          height={660 * interpolate(hugPop, [0, 1], [0.85, 1])}
-          sx={1 + hugLand * 0.8 + heartbeat}
-          sy={1 - hugLand + heartbeat}
+          height={HUGH * interpolate(hugPop, [0, 1], [0.88, 1])}
+          sx={1 + hugLand * 0.8 + beat}
+          sy={1 - hugLand + beat}
           rot={sway}
           flip
         />
       )}
 
-      {/* shock */}
-      {f >= SLAM && f < 362 && (
+      {t >= SLAM && t < 356 && (
         <Char
           asset={A.shock}
-          x={SHX + shockTremble}
+          x={SHX + tremble}
           y={shockJump}
-          height={540 * interpolate(shockPop, [0, 1], [0.7, 1])}
-          sx={1 + shockLand * 0.8 - (shockJump < 0 ? 0.08 : 0)}
-          sy={1 - shockLand + (shockJump < 0 ? 0.12 : 0)}
+          height={SHH * interpolate(shockPop, [0, 1], [0.8, 1])}
+          sx={1 + shockLand * 0.8 - (shockJump < 0 ? 0.07 : 0)}
+          sy={1 - shockLand + (shockJump < 0 ? 0.1 : 0)}
         />
       )}
-      {/* shocked penguin leaves quickly before cozy version arrives */}
-      {f >= 362 && f < 372 && (
-        <Char asset={A.shock} x={SHX} y={interpolate(f, [362, 371], [0, 800], clamp)} height={540} sx={0.9} sy={1.12} />
+      {t >= 356 && t < 368 && (
+        <Char asset={A.shock} x={SHX} y={lerp(t, 356, 367, 0, 820, Easing.in(Easing.back(1.6)))} height={SHH} sx={0.92} sy={1.1} />
       )}
 
-      {/* heater knocked out of the hug + exiting */}
-      {f >= SLAM && f < 380 && (
+
+      {t >= SLAM && t < 375 && (
         <Char
           asset={A.heater}
-          x={heaterX3 + heaterExit * 120}
+          x={heaterX3 + heaterExit * 140}
           y={heaterHop + heaterExit * 900}
-          height={330}
-          rot={impact(f, SLAM, 18, 6, 0.6) + heaterExit * 40}
-          sx={1 + impact(f, SLAM + 14, 0.18, 4, 0.9) * 0.6}
-          sy={1 - impact(f, SLAM + 14, 0.18, 4, 0.9)}
-          shadow={heaterExit < 0.3}
+          height={H3H}
+          rot={impact(t, SLAM, 16, 6, 0.6) + heaterExit * 40}
+          sx={1 + heaterLand * 0.6}
+          sy={1 - heaterLand}
+          shadow={heaterExit < 0.25}
         />
       )}
 
-      {/* ban sign: falls onto the heater in the penguin's arms, rides with it, then becomes the side badge */}
-      {f >= 240 && f < 362 && (
-        <BanSign
-          cx={f < SLAM ? HUGX + 60 : heaterX3}
-          cy={f < SLAM ? interpolate(banDrop, [0, 1], [-400, FLOOR - 330]) : FLOOR - 172 + heaterHop}
-          d={f < SLAM ? 380 : 410}
+      {t >= 240 && t < 360 && (
+        <Ban
+          cx={t < SLAM ? HUGX + 50 : heaterX3}
+          cy={t < SLAM ? interpolate(banDrop, [0, 1], [-320, FLOOR - HUGH * 0.48]) : FLOOR - H3H * 0.5 + heaterHop}
+          d={t < SLAM ? 380 : 400}
           scale={1 + banLand}
-          rot={f < SLAM ? interpolate(banDrop, [0, 1], [-30, 0]) : impact(f, SLAM, 10, 6, 0.6)}
+          rot={t < SLAM ? interpolate(banDrop, [0, 1], [-35, 0]) : impact(t, SLAM, 8, 6, 0.6)}
         />
       )}
     </AbsoluteFill>
   );
 
-  // scene 4 (not affected by camera)
-  const badgeX = interpolate(badgeT, [0, 1], [H3X, BADGE.x]);
-  const badgeY = interpolate(badgeT, [0, 1], [FLOOR - 172, BADGE.y]);
-  const badgeD = interpolate(badgeT, [0, 1], [410, 330]);
+  // ---------------- S4 elements (no camera) ----------------
+  const bx = interpolate(badgeT, [0, 1], [H3X, BADGE.x]);
+  const by = interpolate(badgeT, [0, 1], [FLOOR - H3H * 0.5, BADGE.y]);
+  const bd = interpolate(badgeT, [0, 1], [400, BADGE.d]);
+  const badgeFloat = t > 380 ? Math.sin((t - 380) * 0.07) * 8 : 0;
 
-  const scene4 = f >= 362 && (
-    <AbsoluteFill style={{transform: `scale(${outro})`, transformOrigin: '50% 55%', opacity: outro > 0.02 ? 1 : 0}}>
-      {/* badge: mini heater inside the ban ring */}
-      <div style={{position: 'absolute', left: 0, top: 0}}>
-        {f >= 378 && (
+  const scene4 =
+    t >= 358 ? (
+      <AbsoluteFill style={{opacity: outro, transform: `scale(${outroScale})`}}>
+        {t >= 372 && (
           <Img
             src={staticFile(A.heater.src)}
             style={{
               position: 'absolute',
-              left: BADGE.x - 75,
-              top: BADGE.y - 110,
-              width: 150,
-              height: 220,
-              transform: `scale(${badgeHeaterPop})`,
-              opacity: 0.95,
+              left: BADGE.x - 62,
+              top: BADGE.y - 92 + badgeFloat,
+              width: 124,
+              height: 183,
+              transform: `scale(${miniHeater})`,
             }}
           />
         )}
-        <BanSign cx={badgeX} cy={badgeY} d={badgeD} rot={Math.sin(f * 0.07) * 2} />
-      </div>
+        <Ban cx={bx} cy={by + badgeFloat} d={bd} rot={Math.sin(t * 0.06) * 2} />
 
-      {/* cozy penguin */}
-      {f >= 372 && (
-        <Char
-          asset={A.blanket}
-          x={BLX}
-          y={blanketY - hop * 40}
-          height={600}
-          sx={1 + blanketLand * 0.8 + breathe - (f < 384 ? 0.08 : 0)}
-          sy={1 - blanketLand - breathe + (f < 384 ? 0.12 : 0)}
-          rot={Math.sin(f * 0.06) * 1.5}
+        {t >= 362 && (
+          <Char
+            asset={A.blanket}
+            x={BLX}
+            y={blY}
+            height={BLH}
+            sx={1 + blLand * 0.8 + breathe - (t < 374 ? 0.07 : 0)}
+            sy={1 - blLand - breathe + (t < 374 ? 0.1 : 0)}
+            rot={Math.sin(t * 0.05) * 1.4}
+          />
+        )}
+      </AbsoluteFill>
+    ) : null;
+
+  // ---------------- main message ----------------
+  const MSG_CX = 1110;
+  const pill = sp(t, 400, BOUNCY);
+  const message =
+    t >= 368 ? (
+      <AbsoluteFill style={{opacity: outro, transform: `scale(${outroScale})`}}>
+        <Words
+          t={t}
+          words={['אסור', 'להשתמש']}
+          wordColors={[C.red]}
+          wordDeeps={[C.redDeep]}
+          inAt={370}
+          size={138}
+          color={C.navy}
+          deep={C.navyDeep}
+          y={250}
+          cx={MSG_CX}
+          stagger={4}
         />
-      )}
-    </AbsoluteFill>
-  );
-
-  // ----------------------------- message block -----------------------------
-  const MSG_CX = 1015;
-  const line = (i: number) => {
-    const s = spring({frame: f - (384 + i * 7), fps, config: {damping: 9, stiffness: 190, mass: 0.6}});
-    return {
-      opacity: interpolate(s, [0, 0.3], [0, 1], clamp),
-      transform: `translateY(${interpolate(s, [0, 1], [70, 0])}px) scale(${interpolate(s, [0, 1], [0.55, 1])})`,
-    };
-  };
-  const pillS = spring({frame: f - 412, fps, config: {damping: 10, stiffness: 160, mass: 0.7}});
-
-  const message = f >= 380 && (
-    <AbsoluteFill style={{transform: `scale(${outro})`, transformOrigin: `${MSG_CX}px 520px`}}>
-      <div
-        style={{
-          position: 'absolute',
-          left: MSG_CX - 520,
-          top: 150,
-          width: 1040,
-          direction: 'rtl',
-          textAlign: 'center',
-          fontFamily: FONT,
-          fontWeight: 900,
-          color: NAVY,
-          lineHeight: 1.02,
-          letterSpacing: -2,
-        }}
-      >
-        <div style={{fontSize: 150, ...line(0)}}>
-          <span style={{color: RED}}>אסור</span> להשתמש
-        </div>
-        <div style={{fontSize: 150, ...line(1)}}>במפזרי חום</div>
-        <div style={{fontSize: 150, ...line(2)}}>במשרדים!</div>
+        <Words t={t} words={['במפזרי', 'חום']} inAt={378} size={138} color={C.navy} deep={C.navyDeep} y={410} cx={MSG_CX} stagger={4} />
+        <Words t={t} words={['במשרדים!']} inAt={386} size={138} color={C.navy} deep={C.navyDeep} y={570} cx={MSG_CX} />
         <div
           style={{
-            marginTop: 44,
-            display: 'inline-block',
-            background: GREEN,
-            color: 'white',
-            fontWeight: 700,
-            fontSize: 58,
-            letterSpacing: 0,
-            padding: '18px 54px 24px',
-            borderRadius: 999,
-            boxShadow: '0 14px 30px rgba(0,80,40,0.25)',
-            opacity: interpolate(pillS, [0, 0.3], [0, 1], clamp),
-            transform: `scale(${pillS})`,
+            position: 'absolute',
+            left: MSG_CX - 450,
+            width: 900,
+            top: 700,
+            display: 'flex',
+            justifyContent: 'center',
           }}
         >
-          שומרים על הבטיחות של כולנו
+          <div
+            style={{
+              direction: 'rtl',
+              fontFamily: FONT,
+              fontWeight: 700,
+              fontSize: 54,
+              color: 'white',
+              background: `linear-gradient(180deg, #0E9A4C 0%, ${C.green} 100%)`,
+              padding: '16px 56px 22px',
+              borderRadius: 999,
+              boxShadow: `0 7px 0 ${C.greenDeep}, 0 20px 34px rgba(0,70,35,0.28)`,
+              opacity: interpolate(pill, [0, 0.25], [0, 1], clamp),
+              transform: `translateY(${(1 - pill) * 40}px) scale(${interpolate(pill, [0, 1], [0.6, 1])})`,
+            }}
+          >
+            שומרים על הבטיחות של כולנו
+          </div>
         </div>
-      </div>
-    </AbsoluteFill>
-  );
+      </AbsoluteFill>
+    ) : null;
 
-  // ----------------------------- headlines (scenes 1-3) -----------------------------
-    return (
-    <AbsoluteFill style={{background: BG, overflow: 'hidden'}}>
+  // ---------------- headlines S1-S3 ----------------
+  const s1Shiver = t > 30 && t < 112 ? Math.sin(t * 1.8) * 0.6 : 0;
+  const punch = sp(t, 288, {damping: 12, stiffness: 300, mass: 0.6});
+  const punchOut = sp(t, 352, {damping: 20, stiffness: 260});
+  const punchShake = impact(t, 293, 12, 4, 1.9);
+
+  return (
+    <AbsoluteFill style={{background: `radial-gradient(ellipse 75% 70% at 50% 45%, ${C.bgCenter} 0%, ${C.bgEdge} 100%)`, overflow: 'hidden'}}>
       {stage}
       {scene4}
 
-      {/* scene 1 */}
-      <Headline f={f} text="קר לכם?" cx={1330} cy={480} size={270} color={NAVY} inAt={20} outAt={118} jitter={f > 30 ? 5 : 0} />
-      {/* scene 2 */}
-      <Headline f={f} text="אל תתלהבו…" cx={1320} cy={470} size={150} color={NAVY} inAt={158} outAt={236} />
-      {/* scene 3 */}
-      <Headline f={f} text="מפזרי חום?" cx={1450} cy={360} size={135} color={NAVY} inAt={264} outAt={356} />
-      <Headline f={f} text="מחוץ לתחום!" cx={1450} cy={590} size={160} color={RED} inAt={292} outAt={356} punch />
+      {/* S1 */}
+      <div style={{position: 'absolute', inset: 0, transform: `rotate(${s1Shiver}deg)`, transformOrigin: `${MARGIN_R - 450}px 470px`}}>
+        <Words t={t} words={['קר', 'לכם?']} inAt={22} outAt={112} size={260} color={C.navy} deep={C.navyDeep} y={470} right={MARGIN_R} stagger={6} />
+      </div>
+      {/* S2 */}
+      <Words t={t} words={['אל', 'תתלהבו…']} inAt={160} outAt={232} size={138} color={C.navy} deep={C.navyDeep} y={230} right={MARGIN_R} stagger={6} />
+      {/* S3 – top-centred poster layout */}
+      <Words t={t} words={['מפזרי', 'חום?']} inAt={262} outAt={350} size={112} color={C.navy} deep={C.navyDeep} y={140} cx={960} stagger={5} />
+      {t >= 288 && t < 372 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            width: W,
+            top: 205,
+            display: 'flex',
+            justifyContent: 'center',
+            direction: 'rtl',
+            fontFamily: FONT,
+            fontWeight: 900,
+            fontSize: 196,
+            lineHeight: 1.05,
+            letterSpacing: -3,
+            color: C.red,
+            textShadow: depth(C.redDeep, 1.7, 196),
+            opacity: interpolate(punch, [0, 0.2], [0, 1], clamp) * (1 - punchOut),
+            transform: `translateX(${punchShake}px) scale(${interpolate(punch, [0, 1], [2.4, 1]) * (1 - punchOut * 0.3)})`,
+          }}
+        >
+          מחוץ לתחום!
+        </div>
+      )}
 
       {message}
+    </AbsoluteFill>
+  );
+};
+
+// ---------------- footer (constant, quiet brand sign-off) ----------------
+const Footer: React.FC = () => (
+  <div
+    style={{
+      position: 'absolute',
+      right: 140,
+      bottom: 38,
+      direction: 'rtl',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 18,
+      fontFamily: FONT,
+      color: C.navy,
+      opacity: 0.8,
+    }}
+  >
+    <span style={{fontWeight: 900, fontSize: 30, color: C.green}}>כללית</span>
+    <span style={{width: 3, height: 28, background: C.navy, opacity: 0.35, borderRadius: 2}} />
+    <span style={{fontWeight: 700, fontSize: 28}}>חטיבת מערכות מידע ודיגיטל</span>
+  </div>
+);
+
+// ---------------- motion-blurred output ----------------
+const SAMPLES = 12;
+const SHUTTER = 0.5; // fraction of a frame (180° shutter)
+
+export const NoHeaters: React.FC = () => {
+  const f = useCurrentFrame();
+  const [handle] = useState(() => delayRender('fonts'));
+  useEffect(() => {
+    Promise.all([document.fonts.load('900 100px Rubik', 'אבג'), document.fonts.load('700 100px Rubik', 'אבג')]).then(() =>
+      continueRender(handle),
+    );
+  }, [handle]);
+
+  return (
+    <AbsoluteFill style={{background: C.bgEdge}}>
+      {Array.from({length: SAMPLES}).map((_, i) => {
+        const t = f + (i / (SAMPLES - 1) - 0.5) * SHUTTER;
+        // equal-weight average via successive opacities 1, 1/2, 1/3 ...
+        return (
+          <AbsoluteFill key={i} style={{opacity: 1 / (i + 1)}}>
+            <Scene t={Math.max(0, Math.min(599.4, t))} />
+          </AbsoluteFill>
+        );
+      })}
+      <Footer />
     </AbsoluteFill>
   );
 };
