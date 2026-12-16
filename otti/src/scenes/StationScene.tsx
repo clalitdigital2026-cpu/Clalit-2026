@@ -45,7 +45,7 @@ export function StationScene() {
   const sp = profile.stations[n];
   const firstVisit = sp.done.length === 0 && !sp.completed;
   const direct = nav.activity ? def.activities.find((a) => a.id === nav.activity) ?? null : null;
-  const [phase, setPhase] = useState<Phase>(direct ? 'actintro' : nav.activity === 'finale' ? 'finaleintro' : firstVisit ? 'intro' : 'hub');
+  const [phase, setPhase] = useState<Phase>(direct ? 'actintro' : nav.activity === 'finale' ? 'finaleintro' : import.meta.env.DEV && nav.activity === 'reward' ? 'reward' : firstVisit ? 'intro' : 'hub');
   const [act, setAct] = useState<ActivityDef | null>(direct);
   const [result, setResult] = useState<{ stars: number } | null>(null);
   const [paused, setPaused] = useState(false);
@@ -194,7 +194,7 @@ function Hub({ def, onPick, onFinale, allDone }: { def: StationDef; onPick: (a: 
           <motion.button key={a.id} aria-label={a.title} disabled={!open}
             initial={{ scale: 0, y: 60 }} animate={{ scale: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.07, type: 'spring', stiffness: 220, damping: 14 }}
             whileHover={open ? { scale: 1.08, y: -6 } : {}} whileTap={open ? { scale: 0.94 } : {}}
-            onClick={() => (open ? onPick(a) : (sfx('oops'), narrator.say('המשחק הזה עוד נעול. קודם נשחק במשחק הזוהר!')))}
+            onClick={() => (open ? onPick(a) : (sfx('oops'), narrator.say(UI.actLocked)))}
             style={{ position: 'absolute', left: a.pos[0] - 110, top: Math.min(a.pos[1], 735) - 130, width: 220, height: 250, background: 'none', border: 'none', padding: 0, cursor: open ? 'pointer' : 'default', zIndex: 3 }}>
             <div className={isNext ? 'pulse-glow' : ''} style={{ position: 'absolute', left: 20, top: 10, width: 180, height: 180, borderRadius: '50%', background: a.challenge ? 'radial-gradient(circle at 35% 30%, #fff3b0, #ffb020 70%, #c96f00)' : 'radial-gradient(circle at 35% 30%, #ffffff, #e6d8ff 60%, #b593ff)', border: '6px solid #fff', boxShadow: '0 10px 0 rgba(60,20,120,.35), 0 18px 24px rgba(0,0,0,.3)', display: 'grid', placeItems: 'center', filter: open ? 'none' : 'grayscale(.9) brightness(.8)' }}>
               <motion.img src={a.icon} alt="" animate={isNext ? { y: [0, -10, 0], rotate: [-4, 4, -4] } : {}} transition={{ repeat: Infinity, duration: 1.6 }} style={{ width: 140, height: 140, objectFit: 'contain', pointerEvents: 'none' }} />
@@ -209,7 +209,7 @@ function Hub({ def, onPick, onFinale, allDone }: { def: StationDef; onPick: (a: 
       })}
       {/* finale portal */}
       <motion.button aria-label="משימת הסיום" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.8 }}
-        onClick={() => (allDone || sp.completed ? onFinale() : (sfx('oops'), narrator.say('משימת הסיום תיפתח כשתסיימו את כל המשחקים בעולם.')))}
+        onClick={() => (allDone || sp.completed ? onFinale() : (sfx('oops'), narrator.say(UI.finaleLocked)))}
         whileHover={allDone ? { scale: 1.08 } : {}}
         style={{ position: 'absolute', left: 1385, top: 690, width: 210, height: 190, background: 'none', border: 'none', cursor: 'pointer', zIndex: 3 }}>
         <motion.div className={allDone ? 'pulse-glow' : ''} animate={allDone ? { rotate: [0, 360] } : {}} transition={{ repeat: Infinity, duration: 10, ease: 'linear' }}

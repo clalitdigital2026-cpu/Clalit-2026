@@ -23,6 +23,7 @@ import { narrator } from '../audio/narrator';
 import { UI } from '../content/uiLines';
 import { shuffle, sample, pick, rand } from '../utils/rng';
 import { clientToStage } from '../game/Stage';
+import { MicButton } from '../components/MicButton';
 
 // ================================================================ EXPLORE LETTERS (station 1 intro)
 export function ExploreLetters() {
@@ -138,6 +139,7 @@ export function TeachVowel() {
               ))}
             </div>
           )}
+          {cur === 'words' && <MicButton size={110} style={{ position: 'absolute', left: 760, top: 560, zIndex: 5 }} />}
           {cur === 'words' && (
             <div style={{ position: 'absolute', top: 120, left: 290, right: 60, display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 30, direction: 'rtl' }}>
               {words.map((t, i) => {
@@ -600,6 +602,7 @@ export function StoryGame() {
         <button className="round-btn teal" aria-label="הקראה" onClick={() => { narrator.say(p.text); }} style={{ width: 90, height: 90 }}>
           <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" /></svg>
         </button>
+        <MicButton size={90} />
       </div>
       <div style={{ position: 'absolute', bottom: 30, right: 40, display: 'flex', gap: 16 }}>
         {page > 0 && <button className="btn3d white" onClick={() => { sfx('page'); setPage(page - 1); }}>הקודם</button>}

@@ -40,7 +40,7 @@ export function App() {
   }, []);
 
   const backdrop = nav.screen === 'station' && nav.station ? stationByN(nav.station).bg : nav.screen === 'house' ? 'assets/bg/house.webp' : nav.screen === 'map' ? 'assets/bg/map.webp' : 'assets/bg/intro.webp';
-  const key = nav.screen + (nav.station ?? '') + (nav.arcadeGame ?? '');
+  const key = nav.screen + (nav.station ?? '') + (nav.activity ?? '') + (nav.arcadeGame ?? '');
   const from = nav.from ?? { x: 800, y: 450 };
   const irisIn = nav.screen === 'station' || nav.screen === 'house' || nav.screen === 'arcade';
 

@@ -137,6 +137,7 @@ export function useRounds(initial: Round[], opts: { successMs?: number; autoProm
     answer, next: advance, replay: () => sayPrompt(round),
     isTarget: (t: Token) => t.id === round.target.id || (t.kind === round.target.kind && t.text === round.target.text && t.kind !== 'picture'),
   }) : null, [round, index, total, attempts, hint, locked, answer, advance]);
+  if (import.meta.env.DEV) (window as any).__rounds = api; // QA hook (dev builds only)
   return api;
 }
 

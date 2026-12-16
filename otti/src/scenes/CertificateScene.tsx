@@ -32,7 +32,7 @@ export function CertificateScene() {
         <div style={{ marginTop: 20, display: 'flex', justifyContent: 'center' }}><Logo size={0.55} /></div>
         <div style={{ fontSize: 76, fontWeight: 700, color: '#8a3ffc', marginTop: -10 }}>{p.gender === 'f' ? 'תעודת קוראת מצטיינת' : 'תעודת קורא מצטיין'}</div>
         <div style={{ fontSize: 34, color: '#5b3b1a', marginTop: 6 }}>מוענקת בזאת ל</div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, marginTop: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 40, marginTop: 6 }}>
           <img src={avatarImg(p.avatar)} alt="" style={{ width: 110, height: 110, objectFit: 'contain' }} />
           <div style={{ fontSize: 110, fontWeight: 700, color: p.color, textShadow: '0 4px 0 rgba(0,0,0,.12)' }}>{p.name}</div>
         </div>

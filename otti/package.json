@@ -8,8 +8,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
-    "narration:list": "node tools/narration_list.mjs",
-    "narration:gen": "node tools/narration_list.mjs && python3 tools/gen_narration.py",
+    "e2e": "node tests/e2e/smoke.mjs",
+    "narration:list": "node tools/dump_content.mjs",
+    "narration:gen": "node tools/dump_content.mjs && python3 tools/gen_narration.py",
     "assets:gen": "python3 tools/gen_assets.py tools/scenes.json && python3 tools/words_manifest.py && python3 tools/gen_assets.py tools/words.json"
   },
   "dependencies": {

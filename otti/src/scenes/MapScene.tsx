@@ -75,7 +75,7 @@ export function MapScene() {
     if (busy.current) return;
     const sp = profile.stations[n];
     const [x, y] = MAP_POS[n - 1];
-    if (!sp.unlocked) { sfx('oops'); playMood('think', 1500); narrator.say('התחנה הזאת עוד נעולה. נשלים קודם את התחנה הזוהרת!'); return; }
+    if (!sp.unlocked) { sfx('oops'); playMood('think', 1500); narrator.say(UI.stationLocked); return; }
     busy.current = true;
     sfx('whoosh');
     setWalking(n);

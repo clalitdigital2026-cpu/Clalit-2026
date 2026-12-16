@@ -115,7 +115,7 @@ export function ArcadeScene() {
         <ProfileChip profile={profile} />
       </div>
       <div style={{ position: 'absolute', left: -10, bottom: -16, zIndex: 6 }}><Otti size={260} mood={mood} hat={profile.hat ? `assets/decor/${profile.hat}.webp` : undefined} onClick={() => { sfx('giggle'); playMood('dance', 1600); }} /></div>
-      <SpeechBubble x={230} y={640} maxWidth={560} fontSize={28} />
+      <SpeechBubble x={14} y={420} maxWidth={270} fontSize={26} />
     </div>
   );
 }
