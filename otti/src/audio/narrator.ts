@@ -27,7 +27,29 @@ export const normalizeForAudio = (t: string) => t.normalize('NFC').replace(/\s+/
 
 const BASE = (import.meta as any).env?.BASE_URL ?? './';
 let manifest: Record<string, number> | null = null;
+// Optional packed audio (tools/pack_audio.py): many clips concatenated into a few files, for hosts
+// that limit the number of files. index: clip key -> [pack, byte offset, byte length].
+let packIndex: Record<string, [number, number, number]> | null = null;
+const packs = new Map<number, Promise<ArrayBuffer | null>>();
+function packData(n: number) {
+  let pr = packs.get(n);
+  if (!pr) {
+    pr = fetch(`${BASE}audio/packs/p${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    packs.set(n, pr);
+  }
+  return pr;
+}
 export async function loadManifest() {
+  try {
+    const pi = await fetch(BASE + 'audio/pack-index.json');
+    if (pi.ok) {
+      packIndex = await pi.json();
+      manifest = Object.fromEntries(Object.keys(packIndex!).map((k) => [k, 1]));
+      const count = Math.max(...Object.values(packIndex!).map((v) => v[0])) + 1;
+      for (let n = 0; n < count; n++) packData(n); // warm all packs in the background
+      return;
+    }
+  } catch { /* no packs – fall through */ }
   try {
     const r = await fetch(BASE + 'audio/manifest.json');
     manifest = r.ok ? await r.json() : {};
@@ -35,13 +57,20 @@ export async function loadManifest() {
 }
 export const hasClip = (text: string) => !!manifest && !!manifest[clipKey(text)];
 
-const howls = new Map<string, Howl>();
-function howlFor(key: string) {
+const howls = new Map<string, Promise<Howl>>();
+async function srcFor(key: string): Promise<string> {
+  const e = packIndex?.[key];
+  if (!e) return `${BASE}audio/v/${key}.mp3`;
+  const buf = await packData(e[0]);
+  if (!buf) return `${BASE}audio/v/${key}.mp3`;
+  return URL.createObjectURL(new Blob([buf.slice(e[1], e[1] + e[2])], { type: 'audio/mpeg' }));
+}
+function howlFor(key: string): Promise<Howl> {
   let h = howls.get(key);
   if (!h) {
-    h = new Howl({ src: [`${BASE}audio/v/${key}.mp3`], preload: true });
+    h = srcFor(key).then((src) => new Howl({ src: [src], format: ['mp3'], preload: true }));
     howls.set(key, h);
-    if (howls.size > 120) { const first = howls.keys().next().value!; howls.get(first)?.unload(); howls.delete(first); }
+    if (howls.size > 120) { const first = howls.keys().next().value!; howls.get(first)?.then((x) => x.unload()); howls.delete(first); }
   }
   return h;
 }
@@ -54,13 +83,15 @@ const recorded: NarrationProvider = {
   id: 'recorded',
   canSay: (t) => hasClip(t),
   say: (t, signal) => new Promise<void>((resolve) => {
-    const h = howlFor(clipKey(t));
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
-    const id = h.play();
-    h.once('end', finish, id); h.once('playerror', finish, id); h.once('loaderror', finish);
-    signal.addEventListener('abort', () => { h.stop(id); finish(); });
     setTimeout(finish, 20000);
+    howlFor(clipKey(t)).then((h) => {
+      if (done || signal.aborted) return finish();
+      const id = h.play();
+      h.once('end', finish, id); h.once('playerror', finish, id); h.once('loaderror', finish);
+      signal.addEventListener('abort', () => { h.stop(id); finish(); });
+    }, finish);
   }),
 };
 
