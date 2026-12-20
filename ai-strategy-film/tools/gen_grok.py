@@ -48,9 +48,13 @@ def poll(rid, out, timeout=1500):
 
 def run_shot(shot, style):
     out = OUT / f'{shot["id"]}.mp4'
-    prompt = shot["prompt"].strip() + " " + style
+    prompt = shot["prompt"].strip() + ("" if shot.get("image") else " " + style)
     body = {"model": shot.get("model", "grok-imagine-video-1.5"), "prompt": prompt,
             "duration": shot.get("duration", 8), "aspect_ratio": "16:9", "resolution": shot.get("resolution", "1080p")}
+    if shot.get("image"):  # image-to-video: the still is the first frame (keeps the same people across shots)
+        import base64
+        img = (ROOT / shot["image"]).read_bytes()
+        body["image"] = {"url": "data:image/jpeg;base64," + base64.b64encode(img).decode()}
     for attempt in range(2):
         try:
             rid = call("POST", f"{API}/videos/generations", body)["request_id"]

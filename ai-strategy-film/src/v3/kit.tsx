@@ -71,7 +71,7 @@ const ClipInner: React.FC<ClipProps> = (p) => {
 	const glitch = e === 'glitch' && t < 0.22;
 	const video = (
 		<OffthreadVideo
-			src={staticFile(`v3/grok/${p.src}.mp4`)}
+			src={staticFile(p.src.includes('/') ? `${p.src}.mp4` : `v3/grok/${p.src}.mp4`)}
 			startFrom={Math.round((p.startAt ?? 0) * FPS)}
 			playbackRate={p.rate ?? 1}
 			muted
