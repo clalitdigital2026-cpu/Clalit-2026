@@ -21,7 +21,8 @@
  * 30 second seamless loop for the CTO booth screen (1024x1024).
  * window.render(t) draws the frame at time t (seconds). Deterministic.
  */
-const W = 1024, H = 1024, D = 30;
+const W = 1024, H = 1024, D = 33;
+window.D = D;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 const logo = document.getElementById('logo');
@@ -342,7 +343,75 @@ const products = [
 ];
 
 /* ---------- timeline ---------- */
-const T = { introEnd: 9.2, prodStart: 9.2, prodLen: 1.675, outro: 22.6 };
+const T = { introEnd: 9.2, prodStart: 9.2, prodLen: 1.675, prodEnd: 22.6, more: 22.6, outro: 25.6 };
+
+/* "just the tip": the 8 products become 8 lights inside a much larger network */
+const NC = { x: W / 2, y: 360 };
+const core = products.map((p, i) => {
+  const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+  return { x: NC.x + Math.cos(a) * 70, y: NC.y + Math.sin(a) * 70, col: p.col, d: 0 };
+});
+const RN = rnd(77);
+const net = Array.from({ length: 230 }, () => {
+  const a = RN() * Math.PI * 2, d = 120 + Math.pow(RN(), 0.7) * 620;
+  return { x: NC.x + Math.cos(a) * d * 1.05, y: NC.y + Math.sin(a) * d * 0.85, d, col: [C.cyan, C.blue, C.teal, C.green, C.violet][Math.floor(RN() * 5)], r: 1.5 + RN() * 2 };
+});
+const links = [];
+const allN = core.concat(net);
+allN.forEach((n, i) => {
+  const near = allN.map((m, j) => [Math.hypot(m.x - n.x, m.y - n.y), j]).filter(([dd, j]) => j !== i).sort((a, b) => a[0] - b[0]).slice(0, 3);
+  near.forEach(([dd, j]) => links.push([i, j, Math.max(n.d, allN[j].d)]));
+});
+function moreBeat(t) {
+  const a = win(t, T.more, T.outro + 0.2, 0.25, 0.5);
+  if (a <= 0) return;
+  const grow = out(seg(t, T.more + 0.35, T.more + 1.9));
+  const reach = 60 + grow * 760;
+  const zoom = lerp(1.35, 1, ease(seg(t, T.more, T.more + 2.2)));
+  ctx.save();
+  ctx.translate(NC.x, NC.y); ctx.scale(zoom, zoom); ctx.translate(-NC.x, -NC.y);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineWidth = 1;
+  links.forEach(([i, j, d]) => {
+    const k = clamp((reach - d) / 120);
+    if (k <= 0) return;
+    const n = allN[i], m = allN[j];
+    ctx.globalAlpha = a * k * 0.35; ctx.strokeStyle = C.cyan;
+    ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.stroke();
+  });
+  net.forEach((n) => {
+    const k = clamp((reach - n.d) / 80);
+    if (k > 0) glowDot(n.x, n.y, n.r * (0.6 + 0.4 * k), n.col, a * k * (0.55 + 0.25 * Math.sin(t * 4 + n.d)));
+  });
+  const pulse = 1 + 0.15 * Math.sin(t * 6);
+  core.forEach((n) => glowDot(n.x, n.y, 6 * pulse, n.col, a));
+  ctx.restore();
+  // soft dark band so the line reads over the network
+  ctx.save();
+  const bandA = a * seg(t, T.more + 0.8, T.more + 1.3);
+  const bg2 = ctx.createLinearGradient(0, 620, 0, 900);
+  bg2.addColorStop(0, 'rgba(2,10,34,0)'); bg2.addColorStop(0.35, 'rgba(2,10,34,0.75)'); bg2.addColorStop(0.7, 'rgba(2,10,34,0.75)'); bg2.addColorStop(1, 'rgba(2,10,34,0)');
+  ctx.globalAlpha = bandA; ctx.fillStyle = bg2; ctx.fillRect(0, 620, W, 280);
+  ctx.restore();
+  // headline: plain part + brand gradient keyword, laid out RTL by hand
+  const hA = T.more + 0.9, hB = T.outro + 0.1;
+  const k = win(t, hA, hB, 0.45, 0.35);
+  if (k > 0) {
+    const inK = out(seg(t, hA, hA + 0.6)), outK = seg(t, hB - 0.35, hB);
+    const y = 710 + (1 - inK) * 40 - outK * 30;
+    ctx.save();
+    ctx.filter = `blur(${(1 - inK) * 14 + outK * 10}px)`;
+    ctx.font = '900 84px Heebo';
+    const p1 = 'וזה רק על ', p2 = 'קצה המזלג';
+    const w1 = ctx.measureText(p1).width, w2 = ctx.measureText(p2).width;
+    const right = W / 2 + (w1 + w2) / 2;
+    text(p1, right, y, 84, { weight: 900, align: 'right', alpha: k });
+    text(p2, right - w1, y, 84, { weight: 900, align: 'right', alpha: k, grad: ['#6fe04c', '#38d6ff'], glow: 'rgba(111,224,76,0.55)' });
+    ctx.restore();
+  }
+  reveal('ה-CTO מוביל עוד מגוון רחב של מוצרים', W / 2, 800, 42, t, T.more + 1.3, T.outro + 0.1, { weight: 600, color: '#dbeaff' });
+  reveal('ופלטפורמות בחטיבה', W / 2, 856, 42, t, T.more + 1.45, T.outro + 0.1, { weight: 600, color: '#dbeaff' });
+}
 
 function flash(t, at, dur = 0.22, col = '255,255,255') {
   const k = 1 - Math.abs((t - at) / dur);
@@ -364,7 +433,7 @@ window.render = function (t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.filter = 'none';
   ctx.globalCompositeOperation = 'source-over';
-  const inProducts = t >= T.prodStart && t < T.outro;
+  const inProducts = t >= T.prodStart && t < T.prodEnd;
   bg(t, inProducts ? 0.6 : 0);
 
   /* ---- 0-4.4s: infinity draws itself, opening line ---- */
@@ -411,7 +480,11 @@ window.render = function (t) {
     flash(t, t0, 0.12);
   }
 
-  /* ---- 22.6-30s: convergence and logo ---- */
+  /* ---- 22.6-25.6s: just the tip of the iceberg ---- */
+  moreBeat(t);
+  flash(t, T.more, 0.15);
+
+  /* ---- 25.6-33s: convergence and logo ---- */
   if (t >= T.outro - 0.3) {
     const c = seg(t, T.outro - 0.3, T.outro + 1.4);
     // streams converging to the centre

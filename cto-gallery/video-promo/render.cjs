@@ -1,5 +1,5 @@
 // Renders promo.html frame by frame into an mp4 (or stills with --stills).
-// Usage: node render.cjs out.mp4 [fps]   |   node render.cjs --stills dir t1,t2,...
+// Usage (length comes from window.D): node render.cjs out.mp4 [fps]   |   node render.cjs --stills dir t1,t2,...
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -17,7 +17,7 @@ const path = require('path');
     const fs = require('fs');
     for (const t of process.argv[4].split(',').map(Number)) fs.writeFileSync(path.join(process.argv[3], `t${t}.png`), await grab(t));
   } else {
-    const fps = +(process.argv[3] || 30), out = process.argv[2], N = 30 * fps;
+    const fps = +(process.argv[3] || 30), out = process.argv[2], N = Math.round((await p.evaluate(() => window.D)) * fps);
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let i = 0; i < N; i++) {
       const buf = await grab(i / fps);
