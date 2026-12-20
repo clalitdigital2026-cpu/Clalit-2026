@@ -21,7 +21,7 @@
  * 30 second seamless loop for the CTO booth screen (1024x1024).
  * window.render(t) draws the frame at time t (seconds). Deterministic.
  */
-const W = 1024, H = 1024, D = 33;
+const W = 1024, H = 1024, D = 35.2;
 window.D = D;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
@@ -343,74 +343,168 @@ const products = [
 ];
 
 /* ---------- timeline ---------- */
-const T = { introEnd: 9.2, prodStart: 9.2, prodLen: 1.675, prodEnd: 22.6, more: 22.6, outro: 25.6 };
+const T = { introEnd: 9.2, prodStart: 9.2, prodLen: 1.675, prodEnd: 22.6, more: 22.6, outro: 27.8 };
 
-/* "just the tip": the 8 products become 8 lights inside a much larger network */
-const NC = { x: W / 2, y: 360 };
+/* "just the tip": camera starts tight on the 8 product lights, they ignite,
+   a shockwave bursts and the camera pulls back through a huge 3D network */
+const NC = { x: W / 2, y: 380 };
+const RN = rnd(77);
 const core = products.map((p, i) => {
   const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-  return { x: NC.x + Math.cos(a) * 70, y: NC.y + Math.sin(a) * 70, col: p.col, d: 0 };
+  return { x: Math.cos(a) * 70, y: Math.sin(a) * 70, z: 0, d: 0, col: p.col, r: 6 };
 });
-const RN = rnd(77);
-const net = Array.from({ length: 230 }, () => {
-  const a = RN() * Math.PI * 2, d = 120 + Math.pow(RN(), 0.7) * 620;
-  return { x: NC.x + Math.cos(a) * d * 1.05, y: NC.y + Math.sin(a) * d * 0.85, d, col: [C.cyan, C.blue, C.teal, C.green, C.violet][Math.floor(RN() * 5)], r: 1.5 + RN() * 2 };
+const net = Array.from({ length: 340 }, () => {
+  const u = RN() * 2 - 1, th = RN() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+  const d = 130 + Math.pow(RN(), 0.85) * 1050;
+  return { x: s * Math.cos(th) * d * 1.15, y: u * d * 0.75, z: s * Math.sin(th) * d, d,
+    col: [C.cyan, C.blue, C.teal, C.green, C.violet, C.cyan][Math.floor(RN() * 6)], r: 1.6 + RN() * 2.6, ph: RN() * 10 };
 });
-const links = [];
 const allN = core.concat(net);
+const links = [];
 allN.forEach((n, i) => {
-  const near = allN.map((m, j) => [Math.hypot(m.x - n.x, m.y - n.y), j]).filter(([dd, j]) => j !== i).sort((a, b) => a[0] - b[0]).slice(0, 3);
-  near.forEach(([dd, j]) => links.push([i, j, Math.max(n.d, allN[j].d)]));
+  allN.map((m, j) => [Math.hypot(m.x - n.x, m.y - n.y, m.z - n.z), j]).filter(([, j]) => j !== i)
+    .sort((a, b) => a[0] - b[0]).slice(0, 3)
+    .forEach(([, j]) => { if (!links.some(([a, b]) => a === j && b === i)) links.push([i, j, Math.max(n.d, allN[j].d), RN()]); });
 });
+// core ring links + spokes from every product light into the network
+core.forEach((c, i) => {
+  links.push([i, (i + 1) % 8, 0, RN()]);
+  const near = net.map((m, j) => [Math.hypot(m.x - c.x, m.y - c.y, m.z - c.z), j + 8]).sort((a, b) => a[0] - b[0]).slice(0, 3);
+  near.forEach(([, j]) => links.push([i, j, allN[j].d, RN()]));
+});
+
 function moreBeat(t) {
-  const a = win(t, T.more, T.outro + 0.2, 0.25, 0.5);
+  const r = t - T.more, L = T.outro - T.more;
+  const a = win(t, T.more, T.outro + 0.25, 0.2, 0.6);
   if (a <= 0) return;
-  const grow = out(seg(t, T.more + 0.35, T.more + 1.9));
-  const reach = 60 + grow * 760;
-  const zoom = lerp(1.35, 1, ease(seg(t, T.more, T.more + 2.2)));
+  // camera: very close on the core, then a long pull-back with a slow orbit
+  const pull = ease(seg(r, 0.35, 4.2));
+  const camZ = lerp(190, 1250, pull);
+  const rot = lerp(-0.55, 0.45, seg(r, 0, L)) ;
+  const tilt = lerp(0.35, 0.12, pull);
+  const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const F = 900;
+  const proj = (n) => {
+    const x1 = n.x * cr + n.z * sr, z1 = -n.x * sr + n.z * cr;
+    const y1 = n.y * ct - z1 * st, z2 = n.y * st + z1 * ct;
+    const zz = z2 + camZ;
+    if (zz < 40) return null;
+    const s = F / zz;
+    return { x: NC.x + x1 * s, y: NC.y + y1 * s, s, fog: clamp(1.25 - zz / 2400) };
+  };
+  const P = allN.map(proj);
+  const burst = T.more + 0.75;
+  const reach = r < 0.75 ? 0 : 40 + out(seg(r, 0.75, 3.2)) * 1200;
+
+  // accent bloom behind everything
   ctx.save();
-  ctx.translate(NC.x, NC.y); ctx.scale(zoom, zoom); ctx.translate(-NC.x, -NC.y);
+  const bl = ctx.createRadialGradient(NC.x, NC.y, 0, NC.x, NC.y, 700);
+  bl.addColorStop(0, 'rgba(56,214,255,0.35)'); bl.addColorStop(0.5, 'rgba(30,107,255,0.12)'); bl.addColorStop(1, 'rgba(30,107,255,0)');
+  ctx.globalAlpha = a * (0.4 + 0.6 * seg(r, 0.6, 1.2)); ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'lighter';
-  ctx.lineWidth = 1;
-  links.forEach(([i, j, d]) => {
-    const k = clamp((reach - d) / 120);
+
+  // links + travelling light packets
+  links.forEach(([i, j, d, h]) => {
+    const p = P[i], q = P[j];
+    if (!p || !q) return;
+    const k = i < 8 && j < 8 ? seg(r, 0.4, 0.75) : clamp((reach - d) / 140);
     if (k <= 0) return;
-    const n = allN[i], m = allN[j];
-    ctx.globalAlpha = a * k * 0.35; ctx.strokeStyle = C.cyan;
-    ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.stroke();
+    const fog = Math.min(p.fog, q.fog);
+    ctx.globalAlpha = a * k * fog * 0.5;
+    ctx.strokeStyle = i < 8 ? allN[i].col : C.cyan;
+    ctx.lineWidth = Math.max(0.6, Math.min(3, (p.s + q.s) * 0.9));
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    if (h < 0.45) {
+      const f = (r * (0.9 + h) + h * 7) % 1;
+      const x = lerp(p.x, q.x, f), y = lerp(p.y, q.y, f);
+      glowDot(x, y, Math.max(1.2, 2.2 * (p.s + q.s) / 2), '#bff6ff', a * k * fog);
+    }
   });
-  net.forEach((n) => {
-    const k = clamp((reach - n.d) / 80);
-    if (k > 0) glowDot(n.x, n.y, n.r * (0.6 + 0.4 * k), n.col, a * k * (0.55 + 0.25 * Math.sin(t * 4 + n.d)));
+  // network nodes
+  net.forEach((n, idx) => {
+    const p = P[idx + 8];
+    if (!p) return;
+    const k = clamp((reach - n.d) / 90);
+    if (k <= 0) return;
+    const pop = 1 + 1.4 * Math.max(0, 1 - (reach - n.d) / 160); // flare as it lights up
+    glowDot(p.x, p.y, Math.max(1, n.r * p.s * pop), n.col, a * k * p.fog * (0.7 + 0.3 * Math.sin(t * 5 + n.ph)));
   });
-  const pulse = 1 + 0.15 * Math.sin(t * 6);
-  core.forEach((n) => glowDot(n.x, n.y, 6 * pulse, n.col, a));
-  ctx.restore();
-  // soft dark band so the line reads over the network
-  ctx.save();
-  const bandA = a * seg(t, T.more + 0.8, T.more + 1.3);
-  const bg2 = ctx.createLinearGradient(0, 620, 0, 900);
-  bg2.addColorStop(0, 'rgba(2,10,34,0)'); bg2.addColorStop(0.35, 'rgba(2,10,34,0.75)'); bg2.addColorStop(0.7, 'rgba(2,10,34,0.75)'); bg2.addColorStop(1, 'rgba(2,10,34,0)');
-  ctx.globalAlpha = bandA; ctx.fillStyle = bg2; ctx.fillRect(0, 620, W, 280);
-  ctx.restore();
-  // headline: plain part + brand gradient keyword, laid out RTL by hand
-  const hA = T.more + 0.9, hB = T.outro + 0.1;
-  const k = win(t, hA, hB, 0.45, 0.35);
-  if (k > 0) {
-    const inK = out(seg(t, hA, hA + 0.6)), outK = seg(t, hB - 0.35, hB);
-    const y = 710 + (1 - inK) * 40 - outK * 30;
-    ctx.save();
-    ctx.filter = `blur(${(1 - inK) * 14 + outK * 10}px)`;
-    ctx.font = '900 84px Heebo';
-    const p1 = 'וזה רק על ', p2 = 'קצה המזלג';
-    const w1 = ctx.measureText(p1).width, w2 = ctx.measureText(p2).width;
-    const right = W / 2 + (w1 + w2) / 2;
-    text(p1, right, y, 84, { weight: 900, align: 'right', alpha: k });
-    text(p2, right - w1, y, 84, { weight: 900, align: 'right', alpha: k, grad: ['#6fe04c', '#38d6ff'], glow: 'rgba(111,224,76,0.55)' });
-    ctx.restore();
+  // the 8 product lights ignite one after another
+  core.forEach((n, i) => {
+    const p = P[i];
+    if (!p) return;
+    const ig = seg(r, 0.05 + i * 0.045, 0.2 + i * 0.045);
+    const pulse = 1 + 0.18 * Math.sin(t * 7 + i);
+    glowDot(p.x, p.y, Math.max(3, n.r * p.s * pulse * (1 + (1 - ig) * 2)), n.col, a * ig);
+  });
+  // shockwave rings at the burst
+  for (let w = 0; w < 3; w++) {
+    const k = seg(t, burst + w * 0.12, burst + w * 0.12 + 1.1);
+    if (k <= 0 || k >= 1) continue;
+    ctx.globalAlpha = a * (1 - k) * 0.8;
+    ctx.strokeStyle = w === 1 ? C.green : C.cyan; ctx.lineWidth = 6 * (1 - k) + 1;
+    ctx.shadowColor = C.cyan; ctx.shadowBlur = 30;
+    ctx.beginPath(); ctx.ellipse(NC.x, NC.y, out(k) * 900, out(k) * 900 * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
   }
-  reveal('ה-CTO מוביל עוד מגוון רחב של מוצרים', W / 2, 800, 42, t, T.more + 1.3, T.outro + 0.1, { weight: 600, color: '#dbeaff' });
-  reveal('ופלטפורמות בחטיבה', W / 2, 856, 42, t, T.more + 1.45, T.outro + 0.1, { weight: 600, color: '#dbeaff' });
+  ctx.restore();
+  flash(t, burst, 0.14, '200,240,255');
+
+  // dark band so the line reads over the network
+  ctx.save();
+  const bandA = a * seg(r, 1.6, 2.1);
+  const g2 = ctx.createLinearGradient(0, 640, 0, 940);
+  g2.addColorStop(0, 'rgba(2,10,34,0)'); g2.addColorStop(0.3, 'rgba(2,10,34,0.8)'); g2.addColorStop(0.75, 'rgba(2,10,34,0.8)'); g2.addColorStop(1, 'rgba(2,10,34,0)');
+  ctx.globalAlpha = bandA; ctx.fillStyle = g2; ctx.fillRect(0, 640, W, 300);
+  ctx.restore();
+
+  // headline: words land one by one, keyword in brand gradient with a light sweep
+  const hB = T.outro + 0.1;
+  const words = [['וזה', 0], ['רק', 0], ['על', 0], ['קצה', 1], ['המזלג', 1]];
+  const size = 86, y0 = 745;
+  ctx.save();
+  ctx.font = `900 ${size}px Heebo`;
+  const sp = ctx.measureText(' ').width;
+  const ws = words.map(([w]) => ctx.measureText(w).width);
+  const total = ws.reduce((s, v) => s + v, 0) + sp * (words.length - 1);
+  ctx.restore();
+  let xr = W / 2 + total / 2;
+  const kwL = W / 2 - total / 2, kwR = kwL + ws[3] + ws[4] + sp;
+  words.forEach(([w, kw], i) => {
+    const s0 = T.more + 1.7 + i * 0.13;
+    const k = win(t, s0, hB, 0.3, 0.35);
+    if (k > 0) {
+      const inK = out(seg(t, s0, s0 + 0.45)), outK = seg(t, hB - 0.35, hB);
+      const sc = lerp(1.6, 1, inK);
+      ctx.save();
+      ctx.filter = `blur(${(1 - inK) * 16 + outK * 10}px)`;
+      ctx.globalAlpha = k;
+      ctx.font = `900 ${size}px Heebo`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+      const cx = xr - ws[i] / 2;
+      ctx.translate(cx, y0 - outK * 30); ctx.scale(sc, sc); ctx.translate(-cx, -y0);
+      if (kw) {
+        const g = ctx.createLinearGradient(kwL, 0, kwR, 0);
+        g.addColorStop(0, '#6fe04c'); g.addColorStop(1, '#38d6ff');
+        ctx.fillStyle = g;
+        ctx.shadowColor = 'rgba(111,224,76,0.7)'; ctx.shadowBlur = 36;
+      } else { ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(56,214,255,0.5)'; ctx.shadowBlur = 24; }
+      ctx.fillText(w, xr, y0);
+      if (kw) {
+        const sw = clamp((t - (T.more + 2.6)) / 0.9);
+        if (sw > 0 && sw < 1) {
+          const c = kwR - (kwR - kwL + 240) * sw + 120;
+          const hl = ctx.createLinearGradient(c - 120, 0, c + 120, 0);
+          hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.5, 'rgba(255,255,255,0.95)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'source-atop';
+          ctx.fillStyle = hl; ctx.fillText(w, xr, y0);
+        }
+      }
+      ctx.restore();
+    }
+    xr -= ws[i] + sp;
+  });
+  reveal('ה-CTO מוביל עוד מגוון רחב של מוצרים', W / 2, 838, 42, t, T.more + 2.5, hB, { weight: 600, color: '#dbeaff' });
+  reveal('ופלטפורמות בחטיבה', W / 2, 892, 42, t, T.more + 2.65, hB, { weight: 600, color: '#dbeaff' });
 }
 
 function flash(t, at, dur = 0.22, col = '255,255,255') {
@@ -480,11 +574,11 @@ window.render = function (t) {
     flash(t, t0, 0.12);
   }
 
-  /* ---- 22.6-25.6s: just the tip of the iceberg ---- */
+  /* ---- 22.6-27.8s: just the tip ---- */
   moreBeat(t);
   flash(t, T.more, 0.15);
 
-  /* ---- 25.6-33s: convergence and logo ---- */
+  /* ---- 27.8-35.2s: convergence and logo ---- */
   if (t >= T.outro - 0.3) {
     const c = seg(t, T.outro - 0.3, T.outro + 1.4);
     // streams converging to the centre
