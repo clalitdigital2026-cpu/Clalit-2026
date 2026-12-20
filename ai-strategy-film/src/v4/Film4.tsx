@@ -11,6 +11,7 @@ import {CanvasLayer, glowDot, mulberry} from '../components/Canvas';
 import {Grain, Vignette} from '../components/Overlays';
 import {Clip, useT} from '../v3/kit';
 import VO from './vo_words.json';
+import {KnowledgeWall, LifeLine} from './storyKnow';
 
 type Wd = {w: string; s: number; e: number};
 const WD = VO.words as unknown as Record<string, Wd[]>;
@@ -106,76 +107,6 @@ const Flash: React.FC<{at: number; dur?: number; peak?: number; color?: string}>
 	if (t < at - dur * 0.3 || t > at + dur) return null;
 	const a = t < at ? ramp(t, at - dur * 0.3, at, easeIn) : 1 - ramp(t, at, at + dur, ease);
 	return <AbsoluteFill style={{background: `rgba(${color},${a * peak})`}} />;
-};
-
-// ---------------------------------------------------------------- 08-19: one man's story. Moments of his life gather into one thread.
-const STORY = [
-	{label: 'ביקורים', i: 6, x: 1080, y: 150, icon: 0},
-	{label: 'בדיקות', i: 7, x: 640, y: 110, icon: 1},
-	{label: 'אשפוזים', i: 8, x: 250, y: 260, icon: 2},
-];
-const StoryIcon: React.FC<{k: number}> = ({k}) => {
-	const st = {fill: 'none', stroke: '#fff4d8', strokeWidth: 5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const};
-	return (
-		<svg width={58} height={58} viewBox="-30 -30 60 60">
-			{k === 0 && <g {...st}><circle r={22} /><path d="M-10,0 H10 M0,-10 V10" /></g>}
-			{k === 1 && <g {...st}><path d="M-24,2 H-12 L-6,-14 L2,16 L8,-4 L12,2 H24" /></g>}
-			{k === 2 && <g {...st}><path d="M-24,12 V-14 M-24,4 H24 V14 M-16,-4 H4 a6,6 0 0 1 6,6 V4" /><circle cx={-14} cy={-6} r={4} /></g>}
-		</svg>
-	);
-};
-const StoryCards: React.FC = () => {
-	const t = useT();
-	const T0 = w(2, 6) - 0.3;
-	const CONV = w(2, 12) - 0.1; // "סיפור"
-	if (!vis(t, T0, CONV + 1.4)) return null;
-	const c = ramp(t, CONV, CONV + 1.1, easeInOut);
-	return (
-		<AbsoluteFill>
-			{STORY.map((s) => {
-				const at = w(2, s.i);
-				const k = ramp(t, at - 0.15, at + 0.5, ease);
-				const drift = Math.sin(t * 0.7 + s.icon) * 10;
-				const x = mix(s.x, 960 - 130, c);
-				const y = mix(s.y + drift, 520, c);
-				return (
-					<div key={s.label} style={{position: 'absolute', left: x, top: y, width: 260, height: 150, borderRadius: 22, background: 'rgba(255,240,210,0.10)', border: '1.5px solid rgba(255,235,190,0.55)', boxShadow: '0 0 40px rgba(245,185,58,0.25), inset 0 0 30px rgba(255,240,210,0.08)', backdropFilter: 'blur(6px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, direction: 'rtl', fontFamily: FONT, opacity: k * (1 - c), transform: `scale(${mix(0.8, 1, k) * mix(1, 0.3, c)})`}}>
-						<StoryIcon k={s.icon} />
-						<div style={{fontSize: 40, fontWeight: 600, color: '#fff7e6', textShadow: SH}}>{s.label}</div>
-					</div>
-				);
-			})}
-		</AbsoluteFill>
-	);
-};
-/** "אלפי פרטים" -> hundreds of points of light; "סיפור אחד" -> they line up into one luminous thread */
-const StoryParticles: React.FC = () => {
-	const A = w(2, 9) - 0.15; // אלפי
-	const CONV = w(2, 12) - 0.1;
-	const END = 19.6;
-	const pts = useMemo(() => {
-		const r = mulberry(77);
-		return Array.from({length: 900}, (_, i) => ({x: r() * 1920, y: r() * 1080, d: r() * 0.9, s: 0.6 + r() * 1.8, u: i / 900, g: r()}));
-	}, []);
-	const draw = useCallback(
-		(ctx: CanvasRenderingContext2D, t: number) => {
-			if (t < A || t > END) return;
-			const c = ramp(t, CONV, CONV + 1.6, easeInOut);
-			const out = 1 - ramp(t, END - 0.8, END, easeIn);
-			for (const p of pts) {
-				const a = ramp(t, A + p.d, A + p.d + 0.5) * out;
-				if (a <= 0) continue;
-				const tx = 120 + p.u * 1680;
-				const ty = 560 + Math.sin(p.u * 7 + t * 1.3) * 70 + Math.sin(p.u * 23) * 6;
-				const x = mix(p.x + Math.sin(t + p.g * 6) * 12, tx, c);
-				const y = mix(p.y + Math.cos(t * 0.8 + p.g * 5) * 12, ty, c);
-				const col: [number, number, number] = p.g < 0.55 ? [255, 214, 140] : p.g < 0.8 ? [24, 214, 150] : [0, 200, 240];
-				glowDot(ctx, x, y, p.s * (1 + c * 0.6), col, a * 0.9);
-			}
-		},
-		[pts, A, CONV],
-	);
-	return <CanvasLayer draw={draw} />;
 };
 
 // ---------------------------------------------------------------- 43-55: information becomes insight, questions get answers
@@ -430,16 +361,26 @@ export const Film4: React.FC = () => {
 			{/* 00-08 the encounter */}
 			<Clip src={v4('v4_meet')} from={0} to={8.0} enter="fade" fadeDur={1.6} zoom={[1.0, 1.07]} grade="warm" punch={0} />
 			{/* 08-13 behind the doctor; light gathers around him */}
-			<Clip src={v4('v4_behind')} from={7.5} to={11.2} startAt={0.4} enter="fade" fadeDur={0.9} zoom={[1.0, 1.08]} grade="warm" punch={0} exit="zoomThrough" />
-			<Flash at={11.2} dur={0.55} peak={0.55} />
-			{/* 13-19.6 his story: fragments of a life gather into one thread */}
-			<Clip src={v4('v4_memories')} from={11.1} to={19.7} enter="fade" fadeDur={0.4} glowIn={0.8} zoom={[1.0, 1.08]} grade="cool" punch={0} dim={0.15} rate={0.92} />
-			<StoryParticles />
-			<StoryCards />
-			{/* 19-28.4 the world of medical knowledge */}
-			<Clip src={v4('v4_knowledge')} from={19.25} to={28.45} enter="fade" fadeDur={0.9} glowIn={0.4} zoom={[1.0, 1.1]} grade="cool" punch={0} rate={0.88} />
-			<Words pieces={[{text: 'מחקרים', at: 21.4, weight: 300}, {text: '·', at: 21.6, weight: 300}, {text: 'הנחיות', at: 22.0, weight: 300}, {text: '·', at: 22.2, weight: 300}, {text: 'טיפולים', at: 22.6, weight: 300}]} tout={26.6} y={880} size={58} />
-			<Words pieces={[{text: 'ידע', at: w(3, 8), weight: 300}, {text: 'שממשיך להתפתח', at: w(3, 9), accent: 'gold', weight: 700}, {text: 'בכל יום', at: w(3, 11), weight: 300}]} tout={28.2} y={180} size={64} />
+			<Clip src={v4('v4_behind')} from={7.5} to={10.95} startAt={0.4} enter="fade" fadeDur={0.9} zoom={[1.0, 1.08]} grade="warm" punch={0} />
+			{/* 11-14 moments of his life: the same man, years earlier (memory look) */}
+			<Clip src={v4('st_visit')} from={10.95} to={w(2, 7) - 0.12} enter="fade" fadeDur={0.25} glowIn={0.7} zoom={[1.04, 1.1]} grade="warm" punch={0} />
+			<Clip src={v4('st_test')} from={w(2, 7) - 0.12} to={w(2, 8) - 0.12} enter="fade" fadeDur={0.2} glowIn={0.5} zoom={[1.04, 1.1]} grade="warm" punch={0} startAt={0.5} />
+			<Clip src={v4('st_hosp')} from={w(2, 8) - 0.12} to={14.15} enter="fade" fadeDur={0.2} glowIn={0.5} zoom={[1.04, 1.1]} grade="warm" punch={0} startAt={0.3} />
+			<Flash at={10.95} dur={0.5} peak={0.45} />
+			{/* 14-19.3 back in the present: thousands of details make one story */}
+			<Clip src={v4('v4_behind')} from={14.1} to={19.35} startAt={3.4} rate={0.8} enter="fade" fadeDur={0.45} zoom={[1.06, 1.12]} grade="warm" punch={0} />
+			<LifeLine tin={10.95} tout={19.3} times={[w(2, 6), w(2, 7), w(2, 8), w(2, 9) - 0.1, w(2, 12) - 0.1]} />
+			<Words pieces={[{text: 'סיפור אחד.', at: w(2, 12), accent: 'gold', weight: 800}]} tout={19.2} y={170} size={92} />
+			{/* 19.3-28.4 the world of medical knowledge: research, guidelines, treatments */}
+			<Clip src={v4('kn_research')} from={19.3} to={21.35} enter="fade" fadeDur={0.6} zoom={[1.02, 1.08]} grade="bright" punch={0} />
+			<RoleTag tin={19.5} tout={21.3} text="מחקרים" />
+			<Clip src={v4('kn_guidelines')} from={21.35} to={22.95} zoom={[1.02, 1.08]} grade="bright" punch={0.02} />
+			<RoleTag tin={21.45} tout={22.9} text="הנחיות" />
+			<Words pieces={[{text: 'עולם שלם', at: w(3, 3), weight: 800}, {text: 'של ידע רפואי', at: w(3, 5), weight: 300}]} tout={23.6} y={150} size={72} />
+			<Clip src={v4('kn_treatment')} from={22.95} to={24.5} zoom={[1.32, 1.38]} pan={[10, 2, 10, 2]} grade="bright" punch={0.02} />
+			<RoleTag tin={23.05} tout={23.75} text="טיפולים" />
+			<KnowledgeWall tin={24.4} tout={28.45} evolve={25.2} />
+			<Words pieces={[{text: 'ידע', at: w(3, 8), weight: 300}, {text: 'שממשיך להתפתח', at: w(3, 9), accent: 'gold', weight: 700}, {text: 'בכל יום', at: w(3, 11), weight: 300}]} tout={28.2} y={975} size={64} />
 			{/* 28-31 the people who move the world */}
 			<Clip src="f2_engineer" from={28.4} to={29.75} enter="whip" zoom={[1.04, 1.1]} grade="cool" punch={0.03} />
 			<RoleTag tin={28.55} tout={29.7} text="תשתיות" />

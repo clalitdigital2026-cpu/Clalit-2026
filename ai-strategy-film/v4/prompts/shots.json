@@ -1,15 +1,91 @@
 {
  "globalStyle": "Photorealistic cinematic footage for a premium film, shot on ARRI Alexa 65 with anamorphic lenses, slow graceful camera movement, crisp detail, natural film grain. Color: warm natural skin tones and golden light balanced with deep blue shadows, emerald green and cyan accent light. Any screens or surfaces show only soft abstract shapes and blurred color, never readable text, letters, numbers, logos or signage.",
  "shots": [
-  {"id": "v4_meet", "image": "public/v4/stills/meet.jpg", "duration": 8, "prompt": "Very slow, gentle push-in toward the two of them. The man speaks quietly and the doctor listens, nodding once with a soft, attentive expression. Warm sunlight shifts subtly across the wall. Calm, intimate, real."},
-  {"id": "v4_behind", "image": "public/v4/stills/meet.jpg", "duration": 8, "prompt": "The camera glides slowly in a smooth arc around and behind the doctor until it looks over her shoulder at the man's face. As it moves, tiny warm particles of light begin to appear and drift gently in the air around him, like dust in sunlight that glows faintly emerald and gold."},
-  {"id": "v4_return", "image": "public/v4/stills/meet.jpg", "duration": 8, "prompt": "Both of them smile warmly at each other; the doctor places her hand reassuringly near his on the desk. The camera slowly pulls back. Golden sunlight brightens gently across the room. Peaceful, human, hopeful."},
-  {"id": "v4_memories", "duration": 8, "prompt": "Hundreds of small translucent glass fragments of soft light drift weightlessly in a deep blue darkness, each one glowing with a faint warm blurred image like a distant memory. Slowly they begin to move together, aligning and gathering into one continuous luminous ribbon of golden and emerald light that flows past the camera. Slow, dreamlike, emotional."},
-  {"id": "v4_knowledge", "duration": 8, "prompt": "An infinite cathedral-like library built of light: towering shelves of softly glowing books and countless floating blank pages stretch endlessly into the distance and up into the darkness. Pages turn and drift like slow birds; thin threads of cyan and emerald light connect them. The camera rises slowly upward through the vast space, revealing its immense scale. Awe and wonder."},
-  {"id": "v4_factory", "duration": 8, "prompt": "A monumental futuristic AI factory hall of polished black metal and glass. Streams of raw glowing particles flow in along luminous channels, pass through towering precision machines of light, and emerge refined as clear, bright crystalline beams of emerald and cyan. The camera glides forward through the hall at a steady pace. Clean, powerful, precise."},
-  {"id": "v4_security", "duration": 6, "prompt": "A focused cybersecurity specialist, a woman in her thirties, in a calm dark operations room lit by soft blue light from large wall displays of blurred abstract shapes. She looks up and nods confidently to a colleague. Medium shot, slow dolly, serious and capable."},
-  {"id": "v4_pullout", "duration": 10, "prompt": "One continuous aerial pull-back at dusk: starting close on a single warmly lit clinic window, the camera rises up and away, revealing the building, then a whole city glowing in blue twilight, then a vast landscape of cities and towns down to the sea, where thousands of tiny emerald and gold points of light pulse like a living network connecting clinics and hospitals. Epic, breathtaking scale."},
-  {"id": "v4_monument", "duration": 8, "prompt": "A colossal monument made of thousands of thin stacked translucent layers of light, rising like geological strata of time into a dark sky, each layer glowing slightly differently from deep blue at the base to bright emerald and gold at the top. Tiny human figures stand at its base looking up. The camera cranes slowly upward along its towering face. Monumental and majestic."},
-  {"id": "v4_builders", "duration": 8, "prompt": "At sunrise in a bright modern glass atrium, a diverse team of technology people in their twenties to fifties stand together around a large luminous table of soft abstract light, building something together, one of them reaching in and shaping a glowing structure of emerald light that grows upward. Hopeful, proud, forward-looking. Slow orbiting camera."}
+  {
+   "id": "v4_meet",
+   "image": "public/v4/stills/meet.jpg",
+   "duration": 8,
+   "prompt": "Very slow, gentle push-in toward the two of them. The man speaks quietly and the doctor listens, nodding once with a soft, attentive expression. Warm sunlight shifts subtly across the wall. Calm, intimate, real."
+  },
+  {
+   "id": "v4_behind",
+   "image": "public/v4/stills/meet.jpg",
+   "duration": 8,
+   "prompt": "The camera glides slowly in a smooth arc around and behind the doctor until it looks over her shoulder at the man's face. As it moves, tiny warm particles of light begin to appear and drift gently in the air around him, like dust in sunlight that glows faintly emerald and gold."
+  },
+  {
+   "id": "v4_return",
+   "image": "public/v4/stills/meet.jpg",
+   "duration": 8,
+   "prompt": "Both of them smile warmly at each other; the doctor places her hand reassuringly near his on the desk. The camera slowly pulls back. Golden sunlight brightens gently across the room. Peaceful, human, hopeful."
+  },
+  {
+   "id": "v4_memories",
+   "duration": 8,
+   "prompt": "Hundreds of small translucent glass fragments of soft light drift weightlessly in a deep blue darkness, each one glowing with a faint warm blurred image like a distant memory. Slowly they begin to move together, aligning and gathering into one continuous luminous ribbon of golden and emerald light that flows past the camera. Slow, dreamlike, emotional."
+  },
+  {
+   "id": "v4_knowledge",
+   "duration": 8,
+   "prompt": "An infinite cathedral-like library built of light: towering shelves of softly glowing books and countless floating blank pages stretch endlessly into the distance and up into the darkness. Pages turn and drift like slow birds; thin threads of cyan and emerald light connect them. The camera rises slowly upward through the vast space, revealing its immense scale. Awe and wonder."
+  },
+  {
+   "id": "v4_factory",
+   "duration": 8,
+   "prompt": "A monumental futuristic AI factory hall of polished black metal and glass. Streams of raw glowing particles flow in along luminous channels, pass through towering precision machines of light, and emerge refined as clear, bright crystalline beams of emerald and cyan. The camera glides forward through the hall at a steady pace. Clean, powerful, precise."
+  },
+  {
+   "id": "v4_security",
+   "duration": 6,
+   "prompt": "A focused cybersecurity specialist, a woman in her thirties, in a calm dark operations room lit by soft blue light from large wall displays of blurred abstract shapes. She looks up and nods confidently to a colleague. Medium shot, slow dolly, serious and capable."
+  },
+  {
+   "id": "v4_pullout",
+   "duration": 10,
+   "prompt": "One continuous aerial pull-back at dusk: starting close on a single warmly lit clinic window, the camera rises up and away, revealing the building, then a whole city glowing in blue twilight, then a vast landscape of cities and towns down to the sea, where thousands of tiny emerald and gold points of light pulse like a living network connecting clinics and hospitals. Epic, breathtaking scale."
+  },
+  {
+   "id": "v4_monument",
+   "duration": 8,
+   "prompt": "A colossal monument made of thousands of thin stacked translucent layers of light, rising like geological strata of time into a dark sky, each layer glowing slightly differently from deep blue at the base to bright emerald and gold at the top. Tiny human figures stand at its base looking up. The camera cranes slowly upward along its towering face. Monumental and majestic."
+  },
+  {
+   "id": "v4_builders",
+   "duration": 8,
+   "prompt": "At sunrise in a bright modern glass atrium, a diverse team of technology people in their twenties to fifties stand together around a large luminous table of soft abstract light, building something together, one of them reaching in and shaping a glowing structure of emerald light that grows upward. Hopeful, proud, forward-looking. Slow orbiting camera."
+  },
+  {
+   "id": "st_visit",
+   "image": "public/v4/stills/st_visit.jpg",
+   "duration": 4,
+   "prompt": "Gentle, slow push-in. The nurse reads the blood pressure gauge and smiles; the man nods calmly. Soft warm light, subtle natural movement."
+  },
+  {
+   "id": "st_test",
+   "image": "public/v4/stills/st_test.jpg",
+   "duration": 4,
+   "prompt": "Slow gentle push-in. The nurse carefully places a small bandage on his arm and says something reassuring; he smiles slightly. Soft warm light, subtle natural movement."
+  },
+  {
+   "id": "st_hosp",
+   "image": "public/v4/stills/st_hosp.jpg",
+   "duration": 4,
+   "prompt": "Slow gentle push-in. The man and his wife smile at each other, she squeezes his hand; the nurse in the background adjusts the drip. Soft morning light, subtle natural movement."
+  },
+  {
+   "id": "kn_research",
+   "duration": 6,
+   "prompt": "A medical researcher, a woman in her thirties in a white lab coat, looks into a microscope in a bright modern research laboratory, then leans back and makes a note, satisfied. Glass equipment, sample racks and soft daylight. Medium close shot, slow dolly. Realistic and grounded."
+  },
+  {
+   "id": "kn_guidelines",
+   "duration": 6,
+   "prompt": "A group of four senior doctors of different ages in white coats sit around a table in a bright hospital conference room, reviewing printed medical papers and a tablet together; one points at a page and the others nod in agreement. Medium shot, slow push-in. Realistic, natural daylight."
+  },
+  {
+   "id": "kn_treatment",
+   "duration": 6,
+   "prompt": "A hospital pharmacist in a modern clean pharmacy room carefully prepares a medication, checking a small vial against a prescription, then places it gently into a tray. Close-medium shot, shallow depth of field, slow dolly. Realistic, calm, precise, soft daylight."
+  }
  ]
 }
