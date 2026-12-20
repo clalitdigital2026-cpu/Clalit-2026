@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { SmartImage } from '../components/SmartImage';
 import { GlowDefs, ServerIcon, seeded, useSvgId } from '../visuals/common';
 
@@ -7,7 +7,7 @@ import { GlowDefs, ServerIcon, seeded, useSvgId } from '../visuals/common';
 /* Shared clock                                                        */
 /* ------------------------------------------------------------------ */
 
-function useClock(running = true) {
+export function useClock(running = true) {
   const [t, setT] = useState(0);
   useEffect(() => {
     if (!running) return;
@@ -49,7 +49,7 @@ function satPos(i: number, t: number) {
   return { x, y: 92 + u * u * 230 };
 }
 
-function Satellite({ x, y, s = 1, active }: { x: number; y: number; s?: number; active?: boolean }) {
+export function Satellite({ x, y, s = 1, active }: { x: number; y: number; s?: number; active?: boolean }) {
   const col = active ? '#eafcff' : '#9fd8ff';
   return (
     <g transform={`translate(${x} ${y}) scale(${s}) rotate(-12)`}>
@@ -145,7 +145,7 @@ export function StarlinkScene({ compact = false, groundDown = false }: { compact
   const vb = compact ? '360 40 1060 500' : `0 0 ${VW} ${VH}`;
 
   return (
-    <svg viewBox={vb} className="viz starlink-scene" preserveAspectRatio="xMidYMid meet">
+    <svg viewBox={vb} className="viz starlink-scene rtl-text" preserveAspectRatio="xMidYMid meet">
       <defs>
         <GlowDefs id={id} std={5} />
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
@@ -395,7 +395,7 @@ export function StarlinkWhere() {
   const P = { x: 330, y: 250 };
   const sat = { x: 330 + Math.sin(t * 0.4) * 60, y: 40 };
   return (
-    <svg viewBox="0 0 640 470" className="viz" preserveAspectRatio="xMidYMid meet">
+    <svg viewBox="0 0 640 470" className="viz rtl-text" preserveAspectRatio="xMidYMid meet">
       <defs>
         <GlowDefs id={id} std={5} />
         <radialGradient id={`${id}-cov`}>
@@ -481,27 +481,112 @@ const QUOTES = [
 const PARTNERS = ['צוות מרפאת אל אטרש', 'מחוז דרום', 'חטיבת מערכות מידע ודיגיטל', 'קבוצת ה-CTO', 'צוותי התשתיות והתקשורת בכללית', 'Spotnet'];
 
 export function StarlinkVoices() {
+  const id = useSvgId();
+  const t = useClock();
+  const C = { x: 400, y: 300 };
+  const [q, setQ] = useState(0);
+  useEffect(() => {
+    const h = window.setInterval(() => setQ((v) => (v + 1) % QUOTES.length), 7000);
+    return () => window.clearInterval(h);
+  }, []);
+  const nodes = PARTNERS.map((p, i) => {
+    const a = (i / PARTNERS.length) * Math.PI * 2 - Math.PI / 2 + t * 0.06;
+    return { p, x: C.x + Math.cos(a) * 300, y: C.y + Math.sin(a) * 190, z: Math.sin(a) };
+  });
   return (
     <div className="sl-voices">
-      <div className="sl-quotes">
-        {QUOTES.map((x, i) => (
-          <motion.figure key={x.n} className="sl-quote" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.15 }}>
+      <svg viewBox="0 0 800 600" className="viz rtl-text" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <GlowDefs id={id} std={5} />
+          <radialGradient id={`${id}-core`}>
+            <stop offset="0" stopColor="#6fe04c" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#6fe04c" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {[1, 0.72, 0.44].map((k, i) => (
+          <ellipse key={i} cx={C.x} cy={C.y} rx={300 * k} ry={190 * k} fill="none" stroke="#38d6ff" strokeOpacity={0.18 + i * 0.05} strokeDasharray={i === 1 ? '3 9' : undefined} />
+        ))}
+        {/* mesh between partners */}
+        {nodes.map((n, i) => {
+          const m = nodes[(i + 1) % nodes.length];
+          const o = nodes[(i + 2) % nodes.length];
+          return (
+            <g key={`m${i}`}>
+              <line x1={n.x} y1={n.y} x2={m.x} y2={m.y} stroke="#38d6ff" strokeOpacity={0.35} strokeWidth={1.5} />
+              <line x1={n.x} y1={n.y} x2={o.x} y2={o.y} stroke="#38d6ff" strokeOpacity={0.12} />
+            </g>
+          );
+        })}
+        {/* spokes to the clinic with travelling light */}
+        {nodes.map((n, i) => {
+          const k = (t * 0.45 + i / nodes.length) % 1;
+          return (
+            <g key={`s${i}`}>
+              <line x1={n.x} y1={n.y} x2={C.x} y2={C.y} stroke="#6fe04c" strokeOpacity={0.45} strokeWidth={2} />
+              <circle cx={lerp(n.x, C.x, k)} cy={lerp(n.y, C.y, k)} r={5} fill="#d8ffc8" filter={`url(#${id}-glow)`} />
+            </g>
+          );
+        })}
+        {/* centre: the clinic with its dish */}
+        <circle cx={C.x} cy={C.y} r={130} fill={`url(#${id}-core)`} />
+        {[0, 1, 2].map((k) => {
+          const ph = (t * 0.5 + k / 3) % 1;
+          return <circle key={k} cx={C.x} cy={C.y} r={50 + ph * 90} fill="none" stroke="#6fe04c" strokeWidth={2} opacity={(1 - ph) * 0.6} />;
+        })}
+        <g transform={`translate(${C.x} ${C.y + 14})`}>
+          <rect x={-62} y={-44} width={124} height={68} rx={8} fill="#0b1f45" stroke="#9fd8ff" strokeWidth={2.5} />
+          {[-38, -14, 14, 38].map((x) => (
+            <rect key={x} x={x - 8} y={-30} width={16} height={14} rx={2} fill="#38d6ff" fillOpacity={0.3} />
+          ))}
+          <rect x={-10} y={-6} width={20} height={30} rx={2} fill="#071634" stroke="#9fd8ff" />
+          <line x1={36} y1={-44} x2={36} y2={-66} stroke="#cfe7ff" strokeWidth={3} />
+          <rect x={14} y={-82} width={46} height={8} rx={2} fill="#eaf4ff" transform="rotate(-18 36 -78)" filter={`url(#${id}-glow)`} />
+          <g transform="translate(-36 -58)">
+            <rect x={-3} y={-9} width={6} height={18} rx={1} fill="#6fe04c" />
+            <rect x={-9} y={-3} width={18} height={6} rx={1} fill="#6fe04c" />
+          </g>
+        </g>
+        <text x={C.x} y={C.y + 74} textAnchor="middle" fontSize={17} fontWeight={700} fill="#dbeaff">
+          מרפאת אל אטרש
+        </text>
+        {/* partner nodes, front ones larger */}
+        {[...nodes]
+          .sort((a, b) => a.z - b.z)
+          .map((n) => {
+            const s = 0.85 + (n.z + 1) * 0.12;
+            const w = Math.max(110, n.p.length * 11 + 34);
+            return (
+              <g key={n.p} transform={`translate(${n.x} ${n.y}) scale(${s})`}>
+                <rect x={-w / 2} y={-22} width={w} height={44} rx={22} fill="#071a40" stroke="#38d6ff" strokeWidth={2} filter={`url(#${id}-glow)`} />
+                <rect x={-w / 2} y={-22} width={w} height={44} rx={22} fill="#071a40" stroke="#6fe04c" strokeOpacity={0.6} strokeWidth={1.5} />
+                <text y={7} textAnchor="middle" fontSize={18} fontWeight={700} fill="#f2f8ff">
+                  {n.p}
+                </text>
+              </g>
+            );
+          })}
+      </svg>
+      <div className="sl-quote-stage">
+        <AnimatePresence mode="wait">
+          <motion.figure
+            key={q}
+            className="sl-quote"
+            initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -20, filter: 'blur(8px)' }}
+            transition={{ duration: 0.6 }}
+          >
             <span className="sl-qmark">”</span>
-            <blockquote>{x.q}</blockquote>
+            <blockquote>{QUOTES[q].q}</blockquote>
             <figcaption>
-              <b>{x.n}</b>
-              <span>{x.r}</span>
+              <b>{QUOTES[q].n}</b>
+              <span>{QUOTES[q].r}</span>
             </figcaption>
           </motion.figure>
-        ))}
-      </div>
-      <div className="sl-partners">
-        <div className="sl-partners-title">המהלך התאפשר בזכות שיתוף פעולה בין</div>
-        <div className="sl-chips">
-          {PARTNERS.map((p, i) => (
-            <motion.span key={p} className="sl-chip" dir="auto" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6 + i * 0.07 }}>
-              {p}
-            </motion.span>
+        </AnimatePresence>
+        <div className="sl-qdots">
+          {QUOTES.map((x, i) => (
+            <button key={x.n} className={i === q ? 'on' : ''} onClick={() => setQ(i)} aria-label={x.n} />
           ))}
         </div>
       </div>
