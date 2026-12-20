@@ -70,7 +70,7 @@ export function Home({ attract, dimmed, hidden, cardRefs, onOpen }: Props) {
           <IconTap /> בחרו מוצר כדי לגלות את הטכנולוגיה
         </div>
         <div className="footer-meta" dir="ltr">
-          13 PRODUCTS · 2027
+          {products.length} PRODUCTS · 2027
         </div>
       </footer>
 

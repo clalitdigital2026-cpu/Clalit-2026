@@ -30,7 +30,16 @@ export type VisualKey =
   | 'neteera-contactless'
   | 'neteera-tech'
   | 'neteera-healthgate'
-  | 'neteera-flow';
+  | 'neteera-flow'
+  | 'starlink-card'
+  | 'starlink-sky'
+  | 'starlink-where'
+  | 'starlink-photos'
+  | 'starlink-voices'
+  | 'zen-card'
+  | 'zen-chat'
+  | 'zen-flows'
+  | 'zen-secure';
 
 export interface Chapter {
   id: string;
@@ -65,7 +74,7 @@ export interface Product {
   chapters: Chapter[];
 }
 
-const comingSoon = (name: string): Chapter[] => [
+export const comingSoon = (name: string): Chapter[] => [
   {
     id: 'soon',
     label: 'בקרוב',
@@ -339,51 +348,101 @@ export const products: Product[] = [
   },
   {
     id: 'zenzap',
-    name: 'זנזאפ',
-    kicker: 'בקרוב',
-    tagline: 'התוכן יתווסף בהמשך',
+    name: 'Zenzap',
+    kicker: 'סוכני AI לבריאות',
+    tagline: 'סוכני AI שעובדים בצ׳אט פשוט',
     accent: '#5aa9ff',
     accent2: '#2de2c4',
     area: 'zen',
     size: 'single',
-    cardVisual: 'pending',
-    pending: true,
-    chapters: comingSoon('זנזאפ'),
+    cardVisual: 'zen-card',
+    chapters: [
+      {
+        id: 'chat',
+        label: 'סוכנים בצ׳אט',
+        title: 'סוכני AI לבריאות',
+        body: 'סוכני AI שמבצעים עבודה על פני ה-EMR, הכלים והצוותים, דרך צ׳אט פשוט.',
+        visual: 'zen-chat',
+        layout: 'wide',
+        note: 'מקור: zenzap.co · הדמיה להמחשה',
+      },
+      {
+        id: 'flows',
+        label: 'תהליכי עבודה',
+        title: 'מעדכון על מטופל לעבודה שהושלמה',
+        body: 'אוטומציה לכל תהליך עבודה.',
+        points: ['איכות הטיפול: טיפול טוב ומהיר יותר', 'ציות: צמצום סיכוני ציות', 'שימור כוח אדם: פחות שחיקה ועזיבה'],
+        visual: 'zen-flows',
+        note: 'מקור: zenzap.co',
+      },
+      {
+        id: 'secure',
+        label: 'אבטחה ושליטה',
+        title: 'בטוח, בשליטה ובבעלות הארגון',
+        body: 'אתם מחליטים מה כל סוכן יכול לעשות ומי יכול לגשת אליו.',
+        visual: 'zen-secure',
+        layout: 'wide',
+        note: 'מקור: zenzap.co',
+      },
+    ],
   },
   {
     id: 'starlink',
     name: 'Starlink',
-    kicker: 'בקרוב',
-    tagline: 'התוכן יתווסף בהמשך',
-    accent: '#9be7ff',
-    accent2: '#5aa9ff',
+    kicker: 'תקשורת לוויינית',
+    tagline: 'לראשונה בכללית: מרפאה בדרום מחוברת דרך הלוויין',
+    accent: '#6fe04c',
+    accent2: '#38d6ff',
     area: 'star',
-    size: 'single',
-    cardVisual: 'orbit',
-    pending: true,
-    chapters: comingSoon('Starlink'),
+    size: 'feature',
+    cardVisual: 'starlink-card',
+    chapters: [
+      {
+        id: 'sky',
+        label: 'מהשמיים למרפאה',
+        title: 'מהשמיים למרפאה',
+        body: 'לראשונה בכללית: מערכת תקשורת לוויינית מתקדמת במרפאת אל אטרש. גם כשהקו הקרקעי נופל, המרפאה נשארת מחוברת.',
+        visual: 'starlink-sky',
+        layout: 'wide',
+        note: 'הדמיה להמחשה',
+      },
+      {
+        id: 'where',
+        label: 'למה דווקא שם',
+        title: 'למה דווקא שם?',
+        body: 'מרפאת אל אטרש נמצאת בפזורה הבדואית בדרום, באזור שבו תשתיות התקשורת הקרקעיות לא תמיד יציבות.',
+        points: [
+          'המרפאה נשארת מחוברת גם בתקלות תקשורת',
+          'הטיפול במטופלים נמשך',
+          'גיוון תשתיות התקשורת של הארגון',
+          'זמינות השירותים הרפואיים בשגרה ובחירום',
+        ],
+        visual: 'starlink-where',
+      },
+      {
+        id: 'field',
+        label: 'מהשטח',
+        title: 'מהשטח',
+        body: 'Starlink של SpaceX נחתה אצלנו: ההתקנה במרפאת אל אטרש.',
+        visual: 'starlink-photos',
+        layout: 'wide',
+      },
+      {
+        id: 'voices',
+        label: 'שותפים לדרך',
+        title: 'גם השמיים הם לא הגבול',
+        body: 'כי כשמדובר בבריאות המטופלים שלנו, גם השמיים הם לא הגבול.',
+        visual: 'starlink-voices',
+        layout: 'wide',
+      },
+    ],
   },
-  ...[1, 2, 3].map(
-    (n): Product => ({
-      id: `extra-${n}`,
-      name: 'פרויקט נוסף',
-      kicker: 'מקום שמור',
-      tagline: 'פרויקט חדש יוצג כאן',
-      accent: '#5aa9ff',
-      accent2: '#2de2c4',
-      area: `p${n}`,
-      size: 'single',
-      cardVisual: 'pending',
-      pending: true,
-      chapters: comingSoon('הפרויקט'),
-    }),
-  ),
 ];
 
 /** Bento layout: 6 columns x 4 rows, read right to left (RTL). */
 export const gridAreas = [
   '"nexus nexus ai ai cure cure"',
   '"nexus nexus agent cloud cure cure"',
-  '"ident xray xray neteera neteera zen"',
-  '"star p1 p2 neteera neteera p3"',
+  '"star star xray xray neteera neteera"',
+  '"star star ident zen neteera neteera"',
 ].join(' ');
