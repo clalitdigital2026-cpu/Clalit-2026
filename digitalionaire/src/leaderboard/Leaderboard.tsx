@@ -8,6 +8,9 @@ import { celebrate } from '../components/Celebration';
 import { soundManager } from '../sound/SoundManager';
 import { formatDuration, formatPoints, rankEntries, type RankedEntry } from '../engine/core';
 import type { LeaderboardEntry } from '../engine/types';
+import qrPlay from '../assets/qr-play.svg';
+
+const PLAY_URL_LABEL = 'clalitdigital2026-cpu.github.io/Clalit-2026/digitalionaire';
 
 type View = 'players' | 'departments';
 interface Announcement { kind: 'leader' | 'million'; entry: LeaderboardEntry; id: number }
@@ -230,6 +233,12 @@ export function Leaderboard() {
           </motion.div>
         )}
       </AnimatePresence>
+      <aside className="board__qr" aria-label="סרקו כדי לשחק מהנייד">
+        <div className="board__qr-kicker">רוצים לנסות?</div>
+        <div className="board__qr-title">סרקו ושחקו<br />מהנייד</div>
+        <img src={qrPlay} alt={`קוד QR למשחק: ${PLAY_URL_LABEL}`} width={220} height={220} />
+        <div className="board__qr-hint">התוצאה שלכם תופיע כאן</div>
+      </aside>
       <div className="board__logo"><GameLogo size="sm" /></div>
     </div>
   );
