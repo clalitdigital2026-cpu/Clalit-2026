@@ -1,18 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { GlowDefs, LockIcon, PersonIcon, useSvgId } from '../visuals/common';
-import { useClock } from './StarlinkChapters';
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { GlowDefs, LockIcon, PersonIcon, useSvgId } from "../visuals/common";
+import { useClock } from "./StarlinkChapters";
 
-/* Content follows zenzap.co/solutions/healthcare. Nothing here is a Clalit figure. */
+/*
+ * Zenzap: secure internal messaging for clinical and professional teams.
+ * Everything shown is an illustration: no real people, patients or records.
+ */
 
-const BLUE = '#5aa9ff';
-const TEAL = '#2de2c4';
-const GREEN = '#6fe04c';
-const AMBER = '#ffc450';
-const RED = '#ff5a6a';
+const BLUE = "#5aa9ff";
+const TEAL = "#2de2c4";
+const GREEN = "#6fe04c";
+const AMBER = "#ffc450";
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const ease = (k: number) =>
+  k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 
 /** Step counter plus the time since the current step began. */
 function useSteps(count: number, ms: number, t: number, paused = false) {
@@ -27,200 +30,397 @@ function useSteps(count: number, ms: number, t: number, paused = false) {
   return { i, setI, local: t - mark.current.since };
 }
 
+const Dot = ({
+  x,
+  y,
+  r = 6,
+  c = "#d8fff6",
+  id,
+}: {
+  x: number;
+  y: number;
+  r?: number;
+  c?: string;
+  id: string;
+}) => <circle cx={x} cy={y} r={r} fill={c} filter={`url(#${id}-glow)`} />;
+
 /* ------------------------------------------------------------------ */
-/* The agent core: a glowing orb with orbiting rings                   */
+/* Team network around a secure hub                                    */
 /* ------------------------------------------------------------------ */
 
-function AgentCore({ x, y, r, t, id, busy = 0 }: { x: number; y: number; r: number; t: number; id: string; busy?: number }) {
+const TEAM_COL = [BLUE, TEAL, GREEN, AMBER, "#8b9bff", "#ff8fb1"];
+
+function TeamNetwork({
+  t,
+  step,
+  local,
+  compact = false,
+}: {
+  t: number;
+  step: number;
+  local: number;
+  compact?: boolean;
+}) {
+  const id = useSvgId();
+  const W = compact ? 320 : 760;
+  const H = compact ? 210 : 560;
+  const C = { x: W / 2, y: H / 2 };
+  const R = compact ? { x: 120, y: 72 } : { x: 290, y: 205 };
+  const n = 6;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2 + t * 0.05;
+    return { x: C.x + Math.cos(a) * R.x, y: C.y + Math.sin(a) * R.y };
+  });
+  const sender = step % n;
+  const k = clamp(local / 1.5);
+  const s = compact ? 0.62 : 1;
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <circle r={r * 2.4} fill={`url(#${id}-halo)`} opacity={0.6 + busy * 0.4} />
-      {[0, 1, 2].map((k) => (
-        <ellipse
-          key={k}
-          rx={r * (1.35 + k * 0.28)}
-          ry={r * (0.5 + k * 0.12)}
-          fill="none"
-          stroke={k === 1 ? TEAL : BLUE}
-          strokeOpacity={0.55}
-          strokeWidth={2}
-          strokeDasharray={k === 2 ? '3 9' : undefined}
-          transform={`rotate(${t * (20 + k * 14) * (k % 2 ? -1 : 1) + k * 60})`}
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="viz rtl-text"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <defs>
+        <GlowDefs id={id} std={compact ? 3 : 5} />
+        <radialGradient id={`${id}-hub`}>
+          <stop offset="0" stopColor={TEAL} stopOpacity="0.45" />
+          <stop offset="1" stopColor={TEAL} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* the organisation's secure perimeter */}
+      <ellipse
+        cx={C.x}
+        cy={C.y}
+        rx={R.x + 70 * s}
+        ry={R.y + 60 * s}
+        fill="none"
+        stroke={TEAL}
+        strokeOpacity={0.35}
+        strokeWidth={2}
+        strokeDasharray="10 10"
+        transform={`rotate(${t * 3} ${C.x} ${C.y})`}
+      />
+      {!compact && (
+        <text
+          x={C.x}
+          y={C.y - R.y - 76}
+          textAnchor="middle"
+          fontSize={17}
+          fontWeight={700}
+          fill={TEAL}
+          opacity={0.85}
+        >
+          בתוך הארגון · מאובטח
+        </text>
+      )}
+      {pts.map((p, i) => (
+        <line
+          key={i}
+          x1={p.x}
+          y1={p.y}
+          x2={C.x}
+          y2={C.y}
+          stroke={TEAM_COL[i]}
+          strokeOpacity={0.35}
+          strokeWidth={compact ? 1.4 : 2}
         />
       ))}
-      <circle r={r} fill={`url(#${id}-orb)`} filter={`url(#${id}-glow)`} />
-      {/* bot face */}
-      <rect x={-r * 0.48} y={-r * 0.3} width={r * 0.96} height={r * 0.66} rx={r * 0.22} fill="#04132f" opacity={0.85} />
-      <circle cx={-r * 0.2} cy={r * 0.02} r={r * 0.09} fill={TEAL}>
-        <animate attributeName="r" values={`${r * 0.09};${r * 0.02};${r * 0.09}`} dur="3.2s" repeatCount="indefinite" />
-      </circle>
-      <circle cx={r * 0.2} cy={r * 0.02} r={r * 0.09} fill={TEAL}>
-        <animate attributeName="r" values={`${r * 0.09};${r * 0.02};${r * 0.09}`} dur="3.2s" repeatCount="indefinite" />
-      </circle>
-      <line x1={0} y1={-r * 0.3} x2={0} y2={-r * 0.55} stroke={TEAL} strokeWidth={3} strokeLinecap="round" />
-      <circle cy={-r * 0.6} r={r * 0.08} fill={GREEN} />
-    </g>
-  );
-}
-
-function CoreDefs({ id }: { id: string }) {
-  return (
-    <>
-      <GlowDefs id={id} std={6} />
-      <radialGradient id={`${id}-orb`} cx="0.35" cy="0.3">
-        <stop offset="0" stopColor="#bff6ff" />
-        <stop offset="0.45" stopColor={TEAL} />
-        <stop offset="1" stopColor="#1e6bff" />
-      </radialGradient>
-      <radialGradient id={`${id}-halo`}>
-        <stop offset="0" stopColor={TEAL} stopOpacity="0.4" />
-        <stop offset="1" stopColor={TEAL} stopOpacity="0" />
-      </radialGradient>
-    </>
-  );
-}
-
-const Dot = ({ x, y, r = 6, c = '#d8fff6', id }: { x: number; y: number; r?: number; c?: string; id: string }) => (
-  <circle cx={x} cy={y} r={r} fill={c} filter={`url(#${id}-glow)`} />
-);
-
-/* ------------------------------------------------------------------ */
-/* Home card: chat bubble -> agent -> EMR / team / report             */
-/* ------------------------------------------------------------------ */
-
-export function ZenzapCard() {
-  const id = useSvgId();
-  const t = useClock();
-  const C = { x: 160, y: 108 };
-  const sats = [
-    { a: -0.5, label: 'EMR', c: BLUE },
-    { a: 1.6, label: 'team', c: GREEN },
-    { a: 3.6, label: 'doc', c: AMBER },
-  ];
-  return (
-    <svg viewBox="0 0 320 210" className="viz" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <CoreDefs id={id} />
-      </defs>
-      {/* chat bubble flowing into the agent */}
-      <g transform="translate(262 44)">
-        <path d="M-34 -18 H30 a8 8 0 0 1 8 8 V12 a8 8 0 0 1 -8 8 H-14 L-26 30 L-24 20 H-34 a8 8 0 0 1 -8 -8 V-10 a8 8 0 0 1 8 -8 Z" fill="#1e6bff" />
-        {[0, 1, 2].map((k) => (
-          <circle key={k} cx={-14 + k * 12} cy={1} r={3.4} fill="#fff" opacity={0.4 + 0.6 * Math.max(0, Math.sin(t * 5 - k))} />
-        ))}
+      {/* a message: sender -> hub -> everyone else */}
+      {k < 0.5 && (
+        <Dot
+          x={lerp(pts[sender].x, C.x, ease(k * 2))}
+          y={lerp(pts[sender].y, C.y, ease(k * 2))}
+          r={compact ? 4 : 7}
+          c="#eafcff"
+          id={id}
+        />
+      )}
+      {k >= 0.5 &&
+        k < 1 &&
+        pts.map((p, i) =>
+          i === sender ? null : (
+            <Dot
+              key={i}
+              x={lerp(C.x, p.x, ease((k - 0.5) * 2))}
+              y={lerp(C.y, p.y, ease((k - 0.5) * 2))}
+              r={compact ? 3.5 : 6}
+              c={TEAM_COL[i]}
+              id={id}
+            />
+          ),
+        )}
+      <circle
+        cx={C.x}
+        cy={C.y}
+        r={compact ? 60 : 120}
+        fill={`url(#${id}-hub)`}
+      />
+      <g transform={`translate(${C.x} ${C.y})`}>
+        <circle
+          r={compact ? 26 : 48}
+          fill="#071a40"
+          stroke={TEAL}
+          strokeWidth={3}
+          filter={`url(#${id}-glow)`}
+        />
+        {[0, 1].map((r) => {
+          const ph = (t * 0.6 + r / 2) % 1;
+          return (
+            <circle
+              key={r}
+              r={(compact ? 26 : 48) + ph * (compact ? 24 : 50)}
+              fill="none"
+              stroke={TEAL}
+              strokeWidth={2}
+              opacity={(1 - ph) * 0.5}
+            />
+          );
+        })}
+        <LockIcon x={0} y={-2} s={compact ? 1.4 : 2.4} color={TEAL} />
       </g>
-      <path id={`${id}-in`} d={`M236 66 Q210 92 ${C.x + 26} ${C.y - 8}`} fill="none" stroke={BLUE} strokeOpacity={0.5} strokeDasharray="3 6" />
-      {[0, 0.5].map((o) => {
-        const k = (t * 0.7 + o) % 1;
-        const x = lerp(236, C.x + 26, k), y = lerp(66, C.y - 8, k) + Math.sin(k * Math.PI) * 8;
-        return <Dot key={o} x={x} y={y} r={3.5} id={id} />;
-      })}
-      {sats.map((s, i) => {
-        const a = s.a + t * 0.35;
-        const x = C.x + Math.cos(a) * 112, y = C.y + Math.sin(a) * 62;
-        const k = (t * 0.6 + i / 3) % 1;
+      {pts.map((p, i) => {
+        const got = k >= 0.75 && i !== sender;
+        const isS = i === sender && k < 0.6;
         return (
-          <g key={i}>
-            <line x1={C.x} y1={C.y} x2={x} y2={y} stroke={s.c} strokeOpacity={0.45} strokeWidth={1.5} />
-            <Dot x={lerp(C.x, x, k)} y={lerp(C.y, y, k)} r={3} c={s.c} id={id} />
-            <g transform={`translate(${x} ${y})`}>
-              <circle r={17} fill="#071a40" stroke={s.c} strokeWidth={2} />
-              {s.label === 'EMR' && (
-                <g fill="none" stroke={s.c} strokeWidth={1.8}>
-                  <ellipse cy={-6} rx={8} ry={3} />
-                  <path d="M-8 -6 V6 A8 3 0 0 0 8 6 V-6 M-8 0 A8 3 0 0 0 8 0" />
-                </g>
-              )}
-              {s.label === 'team' && (
-                <>
-                  <PersonIcon x={-5} y={1} s={0.55} color={s.c} />
-                  <PersonIcon x={5} y={3} s={0.55} color={s.c} />
-                </>
-              )}
-              {s.label === 'doc' && (
-                <g fill="none" stroke={s.c} strokeWidth={1.8}>
-                  <rect x={-7} y={-9} width={14} height={18} rx={2} />
-                  <path d="M-3 -3 H3 M-3 1 H3 M-3 5 H1" />
-                </g>
-              )}
-            </g>
+          <g key={`a${i}`} transform={`translate(${p.x} ${p.y})`}>
+            <circle
+              r={(compact ? 19 : 36) * (isS ? 1.12 : 1)}
+              fill="#0b1f45"
+              stroke={TEAM_COL[i]}
+              strokeWidth={compact ? 2 : 3}
+            />
+            <PersonIcon
+              x={0}
+              y={compact ? 2 : 4}
+              s={compact ? 0.85 : 1.6}
+              color={TEAM_COL[i]}
+            />
+            {/* chat bubble pops on the sender, tick on the receivers */}
+            {isS && (
+              <g
+                transform={`translate(${compact ? 16 : 30} ${compact ? -20 : -38})`}
+              >
+                <rect
+                  x={compact ? -14 : -24}
+                  y={compact ? -9 : -15}
+                  width={compact ? 28 : 48}
+                  height={compact ? 18 : 30}
+                  rx={compact ? 7 : 12}
+                  fill={TEAM_COL[i]}
+                />
+                {[0, 1, 2].map((d) => (
+                  <circle
+                    key={d}
+                    cx={(d - 1) * (compact ? 6 : 10)}
+                    cy={0}
+                    r={compact ? 2 : 3.2}
+                    fill="#04132f"
+                    opacity={0.4 + 0.6 * Math.max(0, Math.sin(t * 8 - d))}
+                  />
+                ))}
+              </g>
+            )}
+            {got && (
+              <g
+                transform={`translate(${compact ? 15 : 28} ${compact ? -15 : -28})`}
+              >
+                <circle r={compact ? 7 : 12} fill={GREEN} />
+                <path
+                  d={compact ? "M-3 0 L-1 2.5 L3.5 -2.5" : "M-5 0 L-1 4 L6 -4"}
+                  fill="none"
+                  stroke="#04132f"
+                  strokeWidth={compact ? 1.8 : 2.6}
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
           </g>
         );
       })}
-      <AgentCore x={C.x} y={C.y} r={24} t={t} id={id} />
     </svg>
   );
 }
 
+export function ZenzapCard() {
+  const t = useClock();
+  const { i, local } = useSteps(6, 1700, t);
+  return <TeamNetwork t={t} step={i} local={local} compact />;
+}
+
 /* ------------------------------------------------------------------ */
-/* Chapter 1: the chat drives a live agent                             */
+/* Chapter 1: secure team chat                                         */
 /* ------------------------------------------------------------------ */
 
-type Msg = { from: 'me' | 'bot'; kind?: 'text' | 'voice' | 'work' | 'flag'; text: string };
-const HANDOFF: Msg[] = [
-  { from: 'me', kind: 'voice', text: 'המשמרת מסתיימת. תכין העברת משמרת' },
-  { from: 'bot', kind: 'work', text: 'שולף היסטוריה ותוצאות בדיקות אחרונות מה-EMR' },
-  { from: 'bot', text: 'סיכום מה השתנה מאז תחילת המשמרת מוכן' },
-  { from: 'bot', kind: 'flag', text: 'סימנתי את מה שהמשמרת הבאה צריכה לטפל בו' },
+type Kind = "text" | "image" | "video" | "poll" | "more";
+type Msg = {
+  from: "me" | "them";
+  who?: string;
+  kind: Kind;
+  text?: string;
+  c?: string;
+};
+
+const CHAT: Msg[] = [
+  {
+    from: "them",
+    who: "צוות קליני",
+    kind: "text",
+    text: "בוקר טוב לכולם, מעדכנים כאן על המשמרת",
+    c: TEAL,
+  },
+  { from: "me", kind: "image", text: "צילום ששיתפתי" },
+  { from: "them", who: "צוות מקצועי", kind: "video", c: AMBER },
+  { from: "me", kind: "poll", text: "מתי נוח לישיבת צוות?" },
 ];
-const BotAvatar = () => (
-  <span className="zz-avatar bot">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <rect x="4" y="7" width="16" height="12" rx="4" />
-      <path d="M12 3v4M9 13h.01M15 13h.01" />
-    </svg>
-  </span>
-);
+const FEATURES: { k: Kind | "chat"; t: string }[] = [
+  { k: "chat", t: "התכתבות 1:1 ובקבוצות" },
+  { k: "image", t: "שיתוף תמונות" },
+  { k: "video", t: "שיתוף סרטונים" },
+  { k: "poll", t: "סקרים" },
+  { k: "more", t: "ועוד" },
+];
 
-function Phone({ n }: { n: number }) {
-  const shown = HANDOFF.slice(0, Math.min(n + 1, HANDOFF.length));
+function PollBubble({ local }: { local: number }) {
+  const v = [0.62, 0.38].map((x) => x * ease(clamp((local - 0.3) / 1.2)));
+  return (
+    <div className="zz-poll">
+      <b>מתי נוח לישיבת צוות?</b>
+      {["בוקר", "צהריים"].map((o, i) => (
+        <div key={o} className="zz-poll-opt">
+          <span className="zz-poll-bar" style={{ width: `${v[i] * 100}%` }} />
+          <span className="zz-poll-l">{o}</span>
+          <span className="zz-poll-n">{Math.round(v[i] * 100)}%</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ChatPhone({ step, local }: { step: number; local: number }) {
+  const last = Math.min(step, CHAT.length - 1);
+  const first = Math.max(0, last - 1);
+  const shown = CHAT.slice(first, last + 1);
   return (
     <div className="zz-phone">
       <div className="zz-head">
-        <BotAvatar />
+        <span className="zz-avatar group">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <circle cx="9" cy="8" r="3.2" />
+            <path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
+            <circle cx="17" cy="9" r="2.6" />
+            <path d="M16 13.6c2.9.2 5 2.2 5 5" />
+          </svg>
+        </span>
         <div>
-          <b>סוכן העברת משמרת</b>
-          <small>מחובר ל-EMR</small>
+          <b>צוות המרפאה</b>
+          <small>
+            <svg
+              viewBox="0 0 24 24"
+              width="12"
+              height="12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+            >
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>{" "}
+            קבוצה מאובטחת · 6 משתתפים
+          </small>
         </div>
       </div>
       <div className="zz-msgs">
         <AnimatePresence initial={false}>
-          {shown.map((m, i) => (
-            <motion.div
-              key={i}
-              className={`zz-msg ${m.from} ${m.kind ?? 'text'}`}
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.35 }}
-            >
-              {m.kind === 'voice' && (
-                <span className="zz-wave" aria-hidden>
-                  {Array.from({ length: 14 }, (_, k) => (
-                    <i key={k} style={{ height: `${6 + ((k * 7) % 13)}px` }} />
-                  ))}
-                </span>
-              )}
-              {m.kind === 'work' && <span className="zz-spin" aria-hidden />}
-              {m.kind === 'flag' && (
-                <span className="zz-flag" aria-hidden>
-                  !
-                </span>
-              )}
-              <span>{m.text}</span>
-            </motion.div>
-          ))}
+          {shown.map((m, j) => {
+            const i = first + j;
+            return (
+              <motion.div
+                key={i}
+                layout
+                className={`zz-msg ${m.from === "me" ? "me" : "bot"} k-${m.kind}`}
+                initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+              >
+                {m.who && (
+                  <span className="zz-who" style={{ color: m.c }}>
+                    {m.who}
+                  </span>
+                )}
+                {m.kind === "text" && <span>{m.text}</span>}
+                {m.kind === "image" && (
+                  <span className="zz-media img">
+                    <svg
+                      viewBox="0 0 160 96"
+                      preserveAspectRatio="xMidYMid slice"
+                    >
+                      <rect width="160" height="96" fill="#1e6bff" />
+                      <circle cx="122" cy="26" r="12" fill="#ffd36b" />
+                      <path
+                        d="M0 96 L44 46 L76 78 L104 54 L160 96 Z"
+                        fill="#2de2c4"
+                      />
+                      <path
+                        d="M0 96 L44 46 L60 64 L30 96 Z"
+                        fill="#6fe04c"
+                        opacity="0.7"
+                      />
+                    </svg>
+                  </span>
+                )}
+                {m.kind === "video" && (
+                  <span className="zz-media vid">
+                    <span className="zz-play">▶</span>
+                    <span className="zz-dur">0:42</span>
+                    {i === last && (
+                      <span
+                        className="zz-prog"
+                        style={{ width: `${clamp(local / 2) * 100}%` }}
+                      />
+                    )}
+                  </span>
+                )}
+                {m.kind === "poll" && (
+                  <PollBubble local={i === last ? local : 9} />
+                )}
+                <span className="zz-ticks">✓✓</span>
+              </motion.div>
+            );
+          })}
         </AnimatePresence>
       </div>
       <div className="zz-input">
-        <span>כתבו, שלחו הודעה קולית או תמונה</span>
+        <span>הודעה לצוות…</span>
         <span className="zz-icons" aria-hidden>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <rect x="3" y="5" width="18" height="14" rx="3" />
             <circle cx="12" cy="12" r="3.5" />
           </svg>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <rect x="9" y="3" width="6" height="12" rx="3" />
-            <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
           </svg>
         </span>
       </div>
@@ -228,406 +428,545 @@ function Phone({ n }: { n: number }) {
   );
 }
 
-const EMR_ROWS = ['היסטוריה רפואית', 'תוצאות בדיקות', '', '', ''];
-
 export function ZenzapChat() {
-  const id = useSvgId();
   const t = useClock();
-  // 0 voice note in, 1 agent reads the EMR, 2 summary built, 3 flags sent to next shift, 4 hold
-  const { i: step, local } = useSteps(5, 2300, t);
-  const core = { x: 760, y: 270 };
-  const emr = { x: 120, y: 70, w: 330, h: 250 };
-  const team = { x: 285, y: 470 };
-  const doc = { x: 520, y: 280 };
-  const pk = (a: { x: number; y: number }, b: { x: number; y: number }, k: number, lift = 0) => ({
-    x: lerp(a.x, b.x, k),
-    y: lerp(a.y, b.y, k) - Math.sin(k * Math.PI) * lift,
-  });
-  const p0 = clamp(local / 1.2);
-  const reading = step === 1;
-  const docOn = step >= 2;
-  const sending = step >= 3;
-  const sendK = step === 3 ? ease(clamp(local / 1.4)) : step > 3 ? 1 : 0;
-
+  const { i: step, local } = useSteps(6, 2200, t);
+  const on = (k: Kind | "chat") => {
+    if (k === "chat") return step >= 0;
+    if (k === "more") return step >= 4;
+    return CHAT.findIndex((m) => m.kind === k) <= step;
+  };
+  const current: Kind | "chat" =
+    step === 0 ? "chat" : step < CHAT.length ? CHAT[step].kind : "more";
   return (
     <div className="zz-live">
-      <Phone n={step} />
-      <svg viewBox="70 40 940 500" className="viz rtl-text" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <CoreDefs id={id} />
-          <linearGradient id={`${id}-scan`} x1="0" x2="1">
-            <stop offset="0" stopColor={TEAL} stopOpacity="0" />
-            <stop offset="0.5" stopColor={TEAL} stopOpacity="0.55" />
-            <stop offset="1" stopColor={TEAL} stopOpacity="0" />
-          </linearGradient>
-        </defs>
+      <ChatPhone step={step} local={local} />
+      <div className="zz-net">
+        <TeamNetwork t={t} step={step} local={local} />
+        <div className="zz-features">
+          {FEATURES.map((f) => (
+            <span
+              key={f.t}
+              className={`zz-feat ${on(f.k) ? "on" : ""} ${current === f.k ? "now" : ""}`}
+            >
+              {f.t}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-        {/* phone -> core */}
-        <path d={`M1000 270 C930 270 880 ${core.y} ${core.x + 70} ${core.y}`} fill="none" stroke={BLUE} strokeOpacity={0.35} strokeWidth={2} strokeDasharray="4 8" />
-        {step === 0 &&
-          [0, 0.15, 0.3].map((o) => {
-            const k = clamp(p0 * 1.3 - o);
-            const p = pk({ x: 1000, y: 270 }, { x: core.x + 60, y: core.y }, k);
-            return k > 0 && k < 1 ? <Dot key={o} x={p.x} y={p.y} c="#bfe0ff" id={id} /> : null;
-          })}
+/* ------------------------------------------------------------------ */
+/* Chapter 2: sharing from the medical record into the conversation    */
+/* ------------------------------------------------------------------ */
 
-        {/* EMR panel */}
-        <g>
-          <rect x={emr.x} y={emr.y} width={emr.w} height={emr.h} rx={18} fill="#071a40" stroke={reading ? TEAL : BLUE} strokeWidth={reading ? 3 : 2} strokeOpacity={reading ? 1 : 0.6} />
-          <rect x={emr.x} y={emr.y} width={emr.w} height={46} rx={18} fill={BLUE} fillOpacity={0.18} />
-          <g fill="none" stroke={BLUE} strokeWidth={2.2} transform={`translate(${emr.x + emr.w - 32} ${emr.y + 23})`}>
-            <ellipse cy={-7} rx={11} ry={4} />
-            <path d="M-11 -7 V7 A11 4 0 0 0 11 7 V-7 M-11 0 A11 4 0 0 0 11 0" />
-          </g>
-          <text x={emr.x + emr.w - 56} y={emr.y + 30} textAnchor="end" fontSize={22} fontWeight={800} fill="#eaf4ff">
-            EMR
-          </text>
-          {EMR_ROWS.map((label, r) => {
-            const y = emr.y + 66 + r * 36;
-            const lit = reading && Math.floor(local * 2.4) % EMR_ROWS.length === r;
-            const picked = (step >= 1 && r < 2 && (step > 1 || local * 2.4 > r + 1)) || (step === 1 && lit);
-            return (
-              <g key={r}>
-                <rect x={emr.x + 18} y={y} width={emr.w - 36} height={26} rx={7} fill={picked ? TEAL : '#123468'} fillOpacity={picked ? 0.28 : 0.7} stroke={picked ? TEAL : 'none'} />
-                {label ? (
-                  <text x={emr.x + emr.w - 32} y={y + 19} textAnchor="end" fontSize={16} fontWeight={600} fill={picked ? '#d8fff6' : '#9fb8d8'}>
-                    {label}
-                  </text>
-                ) : (
-                  <rect x={emr.x + 40} y={y + 10} width={120 + ((r * 53) % 110)} height={6} rx={3} fill="#2a4f8f" />
-                )}
-              </g>
-            );
-          })}
-          {reading && <rect x={emr.x + 10} y={emr.y + 56} width={emr.w - 20} height={emr.h - 66} fill={`url(#${id}-scan)`} transform={`translate(${Math.sin(local * 3) * 120} 0)`} opacity={0.7} />}
-        </g>
+const REC_ROWS = ["סיכום ביקור", "תוצאות בדיקות", "מסמכים", "הפניות"];
 
-        {/* core <-> EMR beams */}
-        <path d={`M${core.x - 60} ${core.y - 20} C640 160 560 ${emr.y + emr.h / 2} ${emr.x + emr.w} ${emr.y + emr.h / 2}`} fill="none" stroke={TEAL} strokeOpacity={reading ? 0.8 : 0.25} strokeWidth={reading ? 3 : 2} />
-        {reading &&
-          [0, 0.25, 0.5, 0.75].map((o) => {
-            const k = (local * 0.9 + o) % 1;
-            const a = { x: emr.x + emr.w, y: emr.y + emr.h / 2 }, b = { x: core.x - 60, y: core.y - 20 };
-            const p = pk(a, b, k, 50);
-            return <Dot key={o} x={p.x} y={p.y} r={5} c={TEAL} id={id} />;
-          })}
-
-        <AgentCore x={core.x} y={core.y} r={62} t={t} id={id} busy={reading ? 1 : 0} />
-        <text x={core.x} y={core.y + 120} textAnchor="middle" fontSize={22} fontWeight={800} fill="#eaf4ff">
-          סוכן AI
+export function ZenzapRecord() {
+  const id = useSvgId();
+  const t = useClock();
+  // 0 pick a row, 1 it flies into the chat, 2 team members see it, 3 hold
+  const { i: step, local } = useSteps(4, 2100, t);
+  const [row, setRow] = useState(0);
+  useEffect(() => {
+    if (step === 0) setRow((r) => (r + 1) % REC_ROWS.length);
+  }, [step]);
+  const rec = { x: 90, y: 90, w: 380, h: 380 };
+  const chat = { x: 900, y: 90, w: 420, h: 380 };
+  const rowY = rec.y + 100 + row * 62;
+  const fly = step === 1 ? ease(clamp(local / 1.4)) : step > 1 ? 1 : 0;
+  const from = { x: rec.x + rec.w - 20, y: rowY + 20 };
+  const to = { x: chat.x + 40, y: chat.y + 250 };
+  const card = {
+    x: lerp(from.x, to.x, fly),
+    y: lerp(from.y, to.y, fly) - Math.sin(fly * Math.PI) * 120,
+  };
+  return (
+    <svg
+      viewBox="0 0 1400 560"
+      className="viz rtl-text"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <defs>
+        <GlowDefs id={id} std={6} />
+        <linearGradient id={`${id}-arc`} x1="0" x2="1">
+          <stop offset="0" stopColor={BLUE} />
+          <stop offset="1" stopColor={TEAL} />
+        </linearGradient>
+      </defs>
+      {/* medical record */}
+      <g>
+        <rect
+          x={rec.x}
+          y={rec.y}
+          width={rec.w}
+          height={rec.h}
+          rx={22}
+          fill="#071a40"
+          stroke={BLUE}
+          strokeWidth={2.5}
+        />
+        <rect
+          x={rec.x}
+          y={rec.y}
+          width={rec.w}
+          height={60}
+          rx={22}
+          fill={BLUE}
+          fillOpacity={0.18}
+        />
+        <text
+          x={rec.x + rec.w - 26}
+          y={rec.y + 38}
+          textAnchor="end"
+          fontSize={24}
+          fontWeight={800}
+          fill="#eaf4ff"
+        >
+          תיק רפואי
         </text>
-
-        {/* summary document */}
-        {docOn && (
-          <g transform={`translate(${lerp(doc.x, team.x + 120, sendK)} ${lerp(doc.y, team.y - 30, sendK)}) scale(${lerp(1, 0.6, sendK) * (step === 2 ? ease(clamp(local / 0.6)) : 1)})`}>
-            <rect x={-70} y={-88} width={140} height={176} rx={14} fill="#eaf4ff" filter={`url(#${id}-glow)`} />
-            <text y={-54} textAnchor="middle" fontSize={17} fontWeight={800} fill="#0b1f45">
-              מה השתנה
-            </text>
-            {[0, 1, 2, 3].map((r) => (
-              <rect key={r} x={-50} y={-34 + r * 24} width={[100, 80, 92, 64][r]} height={8} rx={4} fill="#8fa9c8" />
-            ))}
-            {step >= 3 &&
-              [0, 1].map((f) => (
-                <g key={f} transform={`translate(${62 - f * 30} -88)`}>
-                  <circle r={13} fill={AMBER} />
-                  <text y={6} textAnchor="middle" fontSize={17} fontWeight={900} fill="#2a1800">
-                    !
-                  </text>
-                </g>
-              ))}
-          </g>
-        )}
-        {sending && (
-          <path d={`M${doc.x} ${doc.y} Q${(doc.x + team.x) / 2 + 40} ${team.y - 10} ${team.x + 110} ${team.y - 20}`} fill="none" stroke={AMBER} strokeOpacity={0.5} strokeWidth={2} strokeDasharray="5 8" />
-        )}
-
-        {/* next shift */}
-        <g>
-          <rect x={team.x - 165} y={team.y - 52} width={250} height={100} rx={20} fill="#071a40" stroke={step >= 4 ? GREEN : '#2a4f8f'} strokeWidth={step >= 4 ? 3 : 2} />
-          {[-120, -80, -40].map((dx, k) => (
-            <PersonIcon key={k} x={team.x + dx} y={team.y - 8} s={1.3} color={step >= 4 ? GREEN : '#9fd8ff'} />
-          ))}
-          <text x={team.x + 64} y={team.y + 30} textAnchor="end" fontSize={18} fontWeight={700} fill="#dbeaff">
-            המשמרת הבאה
-          </text>
-          {step >= 4 && (
-            <g transform={`translate(${team.x + 70} ${team.y - 30})`}>
-              <circle r={18} fill={GREEN} />
-              <path d="M-8 0 L-2 6 L9 -6" fill="none" stroke="#04132f" strokeWidth={3.5} strokeLinecap="round" />
-            </g>
-          )}
+        <g
+          transform={`translate(${rec.x + 40} ${rec.y + 30})`}
+          fill="none"
+          stroke={BLUE}
+          strokeWidth={2.4}
+        >
+          <rect x={-12} y={-14} width={24} height={28} rx={3} />
+          <path d="M-5 -2 H5 M0 -7 V3" stroke={GREEN} />
         </g>
-      </svg>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Chapter 2: workflows as a live pipeline                             */
-/* ------------------------------------------------------------------ */
-
-const FLOWS = [
-  { name: 'העברת משמרת', trigger: 'משמרת מסתיימת', steps: ['שולף היסטוריה ותוצאות בדיקות מה-EMR', 'מסכם מה השתנה', 'מסמן מה המשמרת הבאה צריכה לטפל בו'] },
-  { name: 'מעקב אחר מטופלים', trigger: 'הגיע מועד מעקב', steps: ['מעדכן את האדם הנכון', 'עוקב אחר מה שעוד נשאר לעשות', 'ממשיך לעקוב עד שהנושא נסגר'] },
-  { name: 'תיאום טיפול מאובטח', trigger: 'צריך לשתף מידע רפואי (PHI)', steps: ['מנתב את המידע רק למי שצריך אותו', 'המנהלים שומרים על שליטה בהרשאות'] },
-  { name: 'דיווח ומנהלה', trigger: 'הגיע מועד דוח תקופתי', steps: ['אוסף עדכונים', 'מכין את הדוח', 'עוקב אחר כל מה שחסר'] },
-];
-
-function wrap(s: string, max = 18) {
-  if (s.length <= max) return [s];
-  const words = s.split(' ');
-  let best = 1,
-    diff = 1e9;
-  for (let k = 1; k < words.length; k++) {
-    const a = words.slice(0, k).join(' ').length,
-      b = words.slice(k).join(' ').length;
-    if (Math.abs(a - b) < diff) {
-      diff = Math.abs(a - b);
-      best = k;
-    }
-  }
-  return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
-}
-
-export function ZenzapFlows() {
-  const id = useSvgId();
-  const t = useClock();
-  const [paused, setPaused] = useState(false);
-  const { i, setI, local } = useSteps(FLOWS.length, 6000, t, paused);
-  const f = FLOWS[i];
-  const nodes = useMemo(() => {
-    const list = [{ kind: 'trigger', label: f.trigger }, { kind: 'agent', label: 'סוכן AI' }, ...f.steps.map((s) => ({ kind: 'step', label: s })), { kind: 'done', label: 'בוצע' }];
-    const n = list.length;
-    return list.map((x, k) => {
-      const u = k / (n - 1);
-      return { ...x, x: lerp(1290, 110, u), y: k % 2 ? 270 : 170 };
-    });
-  }, [f]);
-  const pathD = useMemo(() => {
-    let d = `M${nodes[0].x} ${nodes[0].y}`;
-    for (let k = 1; k < nodes.length; k++) {
-      const a = nodes[k - 1],
-        b = nodes[k];
-      const mx = (a.x + b.x) / 2;
-      d += ` C${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`;
-    }
-    return d;
-  }, [nodes]);
-  const prog = clamp((local - 0.3) / 4.2);
-  const at = prog * (nodes.length - 1);
-  const head = (() => {
-    const k = Math.min(Math.floor(at), nodes.length - 2);
-    const u = ease(at - k);
-    const a = nodes[k],
-      b = nodes[k + 1];
-    return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, (1 - Math.cos(u * Math.PI)) / 2) };
-  })();
-
-  return (
-    <div className="zz-flows">
-      <div className="zz-tabs">
-        {FLOWS.map((x, k) => (
-          <button
-            key={x.name}
-            className={`zz-tab ${k === i ? 'on' : ''}`}
-            onClick={() => {
-              setPaused(true);
-              setI(k);
-            }}
-          >
-            {x.name}
-            {k === i && !paused && <motion.span key={`bar-${i}`} className="zz-tab-bar" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 6, ease: 'linear' }} />}
-          </button>
-        ))}
-      </div>
-      <svg viewBox="0 0 1400 440" className="viz rtl-text" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <CoreDefs id={id} />
-        </defs>
-        <path d={pathD} fill="none" stroke="#2a4f8f" strokeWidth={4} strokeLinecap="round" />
-        <path d={pathD} fill="none" stroke={TEAL} strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray={`${prog} 1`} filter={`url(#${id}-glow)`} />
-        {nodes.map((n, k) => {
-          const lit = at >= k - 0.02;
-          const pop = clamp((at - k + 0.25) * 4);
-          const lines = wrap(n.label);
-          const col = n.kind === 'trigger' ? AMBER : n.kind === 'done' ? GREEN : TEAL;
+        {REC_ROWS.map((r, i) => {
+          const y = rec.y + 100 + i * 62;
+          const sel = i === row && step <= 1;
           return (
-            <g key={`${i}-${k}`} transform={`translate(${n.x} ${n.y})`}>
-              {n.kind === 'agent' ? (
-                <AgentCore x={0} y={0} r={40} t={t} id={id} busy={lit && !(at > k + 1) ? 1 : 0} />
-              ) : (
-                <>
-                  <circle r={34 + pop * 6} fill={col} opacity={lit ? 0.18 * (1 - Math.abs(pop - 0.5)) + 0.08 : 0} />
-                  <circle r={30} fill={lit ? col : '#0b1f45'} stroke={col} strokeWidth={3} strokeOpacity={lit ? 1 : 0.4} filter={lit ? `url(#${id}-glow)` : undefined} />
-                  <text y={8} textAnchor="middle" fontSize={22} fontWeight={900} fill={lit ? '#04132f' : col}>
-                    {n.kind === 'trigger' ? '⚡' : n.kind === 'done' ? '✓' : k - 1}
-                  </text>
-                </>
-              )}
-              {n.kind !== 'agent' &&
-                lines.map((ln, li) => (
-                  <text
-                    key={li}
-                    y={(n.y > 220 ? 72 : -56) + li * 26 - (n.y > 220 ? 0 : (lines.length - 1) * 26)}
-                    textAnchor="middle"
-                    fontSize={21}
-                    fontWeight={700}
-                    fill={lit ? '#f2f8ff' : '#7f98b8'}
-                  >
-                    {ln}
-                  </text>
-                ))}
-              {n.kind === 'trigger' && (
-                <text y={n.y > 220 ? 130 : -112} textAnchor="middle" fontSize={15} fontWeight={700} fill={AMBER}>
-                  הטריגר
-                </text>
-              )}
-            </g>
-          );
-        })}
-        {prog > 0 && prog < 1 && (
-          <g>
-            <circle cx={head.x} cy={head.y} r={14} fill={TEAL} opacity={0.35} filter={`url(#${id}-glow)`} />
-            <circle cx={head.x} cy={head.y} r={7} fill="#eafffb" filter={`url(#${id}-glow)`} />
-          </g>
-        )}
-      </svg>
-      <div className="zz-goals">
-        {[
-          ['איכות הטיפול', 'טיפול טוב ומהיר יותר'],
-          ['ציות', 'צמצום סיכוני ציות'],
-          ['שימור כוח אדם', 'פחות שחיקה ועזיבה'],
-        ].map(([a, b]) => (
-          <span key={a}>
-            <b>{a}</b> {b}
-          </span>
-        ))}
-        <span className="zz-more">ואפשר לבנות אוטומציה לכל תהליך עבודה אחר</span>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Chapter 3: PHI reaches only the people who need it                  */
-/* ------------------------------------------------------------------ */
-
-const PEOPLE = [
-  { y: 110, ok: true, label: 'הצוות המטפל' },
-  { y: 230, ok: false, label: 'ללא הרשאה' },
-  { y: 350, ok: true, label: 'רופא תורן' },
-  { y: 470, ok: false, label: 'ללא הרשאה' },
-];
-
-export function ZenzapSecure() {
-  const id = useSvgId();
-  const t = useClock();
-  const core = { x: 560, y: 290 };
-  const src = { x: 930, y: 290 };
-  const SH = 118;
-  return (
-    <div className="zz-secure">
-      <svg viewBox="0 0 1000 580" className="viz rtl-text" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <CoreDefs id={id} />
-          <radialGradient id={`${id}-sh`}>
-            <stop offset="0.75" stopColor={TEAL} stopOpacity="0" />
-            <stop offset="1" stopColor={TEAL} stopOpacity="0.22" />
-          </radialGradient>
-        </defs>
-
-        {/* source: PHI record */}
-        <g transform={`translate(${src.x} ${src.y})`}>
-          <rect x={-54} y={-70} width={108} height={140} rx={14} fill="#071a40" stroke={BLUE} strokeWidth={2.5} />
-          <text y={-38} textAnchor="middle" fontSize={22} fontWeight={900} fill="#eaf4ff">
-            PHI
-          </text>
-          {[0, 1, 2].map((r) => (
-            <rect key={r} x={-34} y={-18 + r * 20} width={[68, 52, 60][r]} height={7} rx={3.5} fill="#2a4f8f" />
-          ))}
-          <LockIcon x={0} y={50} s={1.1} color={TEAL} />
-          <text y={102} textAnchor="middle" fontSize={17} fontWeight={700} fill="#b9d3ea">
-            מידע רפואי
-          </text>
-        </g>
-        <line x1={src.x - 60} y1={src.y} x2={core.x + SH} y2={core.y} stroke={BLUE} strokeOpacity={0.4} strokeWidth={2} strokeDasharray="4 8" />
-        {[0, 0.33, 0.66].map((o) => {
-          const k = (t * 0.55 + o) % 1;
-          return <Dot key={o} x={lerp(src.x - 60, core.x + SH, k)} y={core.y} r={6} c="#bfe0ff" id={id} />;
-        })}
-
-        {/* shield */}
-        <circle cx={core.x} cy={core.y} r={SH + 6} fill={`url(#${id}-sh)`} />
-        <circle cx={core.x} cy={core.y} r={SH} fill="none" stroke={TEAL} strokeWidth={3} strokeDasharray="14 10" transform={`rotate(${t * 18} ${core.x} ${core.y})`} />
-        <circle cx={core.x} cy={core.y} r={SH - 14} fill="none" stroke={BLUE} strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="2 8" transform={`rotate(${-t * 26} ${core.x} ${core.y})`} />
-        <AgentCore x={core.x} y={core.y} r={52} t={t} id={id} />
-
-        {/* routing to people */}
-        {PEOPLE.map((p, k) => {
-          const px = 130;
-          const ph = (t * 0.45 + k * 0.27) % 1;
-          const ex = core.x - SH, ey = core.y + (p.y - core.y) * 0.35;
-          const col = p.ok ? GREEN : RED;
-          let dot = null;
-          if (p.ok) {
-            const x = lerp(ex, px + 70, ph), y = lerp(ey, p.y, ph);
-            dot = <Dot x={x} y={y} r={6} c="#d8ffc8" id={id} />;
-          } else {
-            // rejected packet: leaves the shield, hits the barrier, fades
-            const k2 = ph < 0.5 ? ph / 0.5 : 1;
-            const x = lerp(ex, 330, k2), y = lerp(ey, lerp(ey, p.y, 0.6), k2);
-            dot = ph < 0.62 ? <Dot x={x} y={y} r={6} c="#ffb3bb" id={id} /> : null;
-          }
-          return (
-            <g key={k}>
-              <path
-                d={`M${ex} ${ey} C${ex - 120} ${ey} ${px + 200} ${p.y} ${px + 70} ${p.y}`}
-                fill="none"
-                stroke={col}
-                strokeOpacity={p.ok ? 0.6 : 0.25}
-                strokeWidth={p.ok ? 2.5 : 2}
-                strokeDasharray={p.ok ? undefined : '4 8'}
+            <g key={r}>
+              <rect
+                x={rec.x + 22}
+                y={y}
+                width={rec.w - 44}
+                height={44}
+                rx={10}
+                fill={sel ? TEAL : "#123468"}
+                fillOpacity={sel ? 0.25 : 0.7}
+                stroke={sel ? TEAL : "none"}
+                strokeWidth={2}
               />
-              {!p.ok && (
-                <g transform={`translate(330 ${lerp(ey, lerp(ey, p.y, 0.6), 1)})`}>
-                  <circle r={18} fill="#2a0712" stroke={RED} strokeWidth={2.5} opacity={ph > 0.45 && ph < 0.75 ? 1 : 0.55} />
-                  <path d="M-7 -7 L7 7 M7 -7 L-7 7" stroke="#ff8a96" strokeWidth={3} strokeLinecap="round" />
+              <text
+                x={rec.x + rec.w - 42}
+                y={y + 29}
+                textAnchor="end"
+                fontSize={19}
+                fontWeight={700}
+                fill={sel ? "#d8fff6" : "#b9d3ea"}
+              >
+                {r}
+              </text>
+              <rect
+                x={rec.x + 44}
+                y={y + 18}
+                width={90 + ((i * 41) % 60)}
+                height={8}
+                rx={4}
+                fill="#2a4f8f"
+              />
+              {sel && (
+                <g transform={`translate(${rec.x + rec.w - 6} ${y + 22})`}>
+                  <circle r={14} fill={TEAL} />
+                  <path
+                    d="M-5 0 H5 M1 -5 L6 0 L1 5"
+                    fill="none"
+                    stroke="#04132f"
+                    strokeWidth={2.6}
+                    strokeLinecap="round"
+                  />
                 </g>
               )}
-              {dot}
-              <g transform={`translate(${px} ${p.y})`}>
-                <circle r={40} fill="#071a40" stroke={col} strokeWidth={2.5} strokeOpacity={p.ok ? 1 : 0.5} />
-                <PersonIcon x={0} y={4} s={1.5} color={p.ok ? '#d8ffc8' : '#7f98b8'} />
-                {p.ok && (
-                  <g transform="translate(28 -28)">
-                    <circle r={12} fill={GREEN} />
-                    <path d="M-5 0 L-1 4 L6 -4" fill="none" stroke="#04132f" strokeWidth={2.6} strokeLinecap="round" />
-                  </g>
-                )}
-              </g>
-              <text x={px} y={p.y + 62} textAnchor="middle" fontSize={16} fontWeight={700} fill={p.ok ? '#d8ffc8' : '#7f98b8'}>
-                {p.label}
-              </text>
             </g>
           );
         })}
-        <text x={core.x} y={core.y + SH + 40} textAnchor="middle" fontSize={20} fontWeight={800} fill="#eaf4ff">
-          ההרשאות בשליטת המנהלים
+      </g>
+
+      {/* the link between the systems */}
+      <path
+        d={`M${rec.x + rec.w} ${rec.y + rec.h / 2} C700 ${rec.y - 40} 760 ${rec.y - 40} ${chat.x} ${chat.y + chat.h / 2}`}
+        fill="none"
+        stroke={`url(#${id}-arc)`}
+        strokeWidth={3}
+        strokeOpacity={0.4}
+        strokeDasharray="6 10"
+      />
+      {[0, 1, 2, 3].map((q) => {
+        const u = (t * 0.35 + q / 4) % 1;
+        const P0 = [rec.x + rec.w, rec.y + rec.h / 2];
+        const P1 = [700, rec.y - 40];
+        const P2 = [760, rec.y - 40];
+        const P3 = [chat.x, chat.y + chat.h / 2];
+        const b = (a: number, b1: number, c: number, d: number) =>
+          (1 - u) ** 3 * a +
+          3 * (1 - u) ** 2 * u * b1 +
+          3 * (1 - u) * u * u * c +
+          u ** 3 * d;
+        return (
+          <circle
+            key={q}
+            cx={b(P0[0], P1[0], P2[0], P3[0])}
+            cy={b(P0[1], P1[1], P2[1], P3[1])}
+            r={5}
+            fill={q % 2 ? TEAL : BLUE}
+            filter={`url(#${id}-glow)`}
+            opacity={Math.sin(u * Math.PI)}
+          />
+        );
+      })}
+      <g transform={`translate(685 ${rec.y + 30})`}>
+        <circle
+          r={34}
+          fill="#071a40"
+          stroke={TEAL}
+          strokeWidth={2.5}
+          filter={`url(#${id}-glow)`}
+        />
+        <LockIcon x={0} y={-1} s={1.8} color={TEAL} />
+      </g>
+      <text
+        x={685}
+        y={rec.y + 96}
+        textAnchor="middle"
+        fontSize={18}
+        fontWeight={700}
+        fill={TEAL}
+      >
+        חיבור מאובטח
+      </text>
+
+      {/* chat */}
+      <g>
+        <rect
+          x={chat.x}
+          y={chat.y}
+          width={chat.w}
+          height={chat.h}
+          rx={30}
+          fill="#06173a"
+          stroke={TEAL}
+          strokeWidth={2.5}
+        />
+        <rect
+          x={chat.x}
+          y={chat.y}
+          width={chat.w}
+          height={64}
+          rx={30}
+          fill={TEAL}
+          fillOpacity={0.12}
+        />
+        <text
+          x={chat.x + chat.w - 26}
+          y={chat.y + 40}
+          textAnchor="end"
+          fontSize={22}
+          fontWeight={800}
+          fill="#eaf4ff"
+        >
+          צוות המרפאה
         </text>
-      </svg>
-      <div className="zz-pillars">
-        {[
-          { t: 'בטוח ובשליטה', d: 'אתם מחליטים מה כל סוכן יכול לעשות ומי יכול לגשת אליו.' },
-          { t: 'אבטחה ברמה ארגונית', d: 'שליטה מלאה, והמידע שלכם לעולם לא משמש לאימון מודלים של AI.' },
-          { t: 'מידע רפואי רק למי שצריך', d: 'הסוכן מנתב PHI רק לאנשים הנכונים.' },
-        ].map((x, i) => (
-          <motion.div key={x.t} className="zz-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.12 }}>
-            <b>{x.t}</b>
-            <span>{x.d}</span>
-          </motion.div>
+        <rect
+          x={chat.x + chat.w - 290}
+          y={chat.y + 90}
+          width={264}
+          height={52}
+          rx={16}
+          fill="#143264"
+        />
+        <text
+          x={chat.x + chat.w - 44}
+          y={chat.y + 122}
+          textAnchor="end"
+          fontSize={17}
+          fill="#dbeaff"
+        >
+          אפשר לשתף את המידע הרלוונטי?
+        </text>
+        {step >= 2 && (
+          <g>
+            {[0, 1, 2].map((k) => (
+              <g
+                key={k}
+                transform={`translate(${chat.x + 70 + k * 46} ${chat.y + chat.h - 40}) scale(${ease(clamp((local - k * 0.25) / 0.4))})`}
+              >
+                <circle
+                  r={18}
+                  fill="#0b1f45"
+                  stroke={TEAM_COL[k]}
+                  strokeWidth={2.5}
+                />
+                <PersonIcon x={0} y={2} s={0.8} color={TEAM_COL[k]} />
+              </g>
+            ))}
+            <text
+              x={chat.x + 216}
+              y={chat.y + chat.h - 33}
+              fontSize={16}
+              fill={GREEN}
+              fontWeight={700}
+              opacity={clamp((local - 0.6) / 0.4)}
+            >
+              ✓✓ נצפה
+            </text>
+          </g>
+        )}
+      </g>
+
+      {/* the shared record card */}
+      <g
+        transform={`translate(${card.x} ${card.y}) scale(${lerp(0.85, 1, fly)})`}
+        opacity={step === 3 && local > 1.6 ? 1 - clamp((local - 1.6) / 0.4) : 1}
+      >
+        <rect
+          x={0}
+          y={-36}
+          width={250}
+          height={86}
+          rx={16}
+          fill="#eaf4ff"
+          filter={`url(#${id}-glow)`}
+        />
+        <rect
+          x={14}
+          y={-22}
+          width={44}
+          height={58}
+          rx={8}
+          fill={BLUE}
+          fillOpacity={0.2}
+          stroke={BLUE}
+          strokeWidth={2}
+        />
+        <path
+          d="M26 -6 H46 M26 6 H46 M26 18 H40"
+          stroke={BLUE}
+          strokeWidth={2.4}
+          strokeLinecap="round"
+        />
+        <text
+          x={232}
+          y={-4}
+          textAnchor="end"
+          fontSize={18}
+          fontWeight={800}
+          fill="#0b1f45"
+        >
+          {REC_ROWS[row]}
+        </text>
+        <text x={232} y={22} textAnchor="end" fontSize={14} fill="#3d5a80">
+          מתוך התיק הרפואי
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Chapter 3: tasks and Group Practice                                 */
+/* ------------------------------------------------------------------ */
+
+const COLS = ["פתוחה", "בטיפול", "הושלמה"];
+const TASKS = [
+  { t: "מעקב אחרי מטופל", c: TEAL },
+  { t: "תיאום בדיקה", c: AMBER },
+  { t: "עדכון הצוות", c: "#8b9bff" },
+];
+
+export function ZenzapTasks() {
+  const id = useSvgId();
+  const t = useClock();
+  const cycle = 9;
+  const T = t % cycle;
+  // each task: created from a chat bubble, assigned, then moves column by column
+  const pos = TASKS.map((_, i) => {
+    const t0 = i * 1.2;
+    const col =
+      T < t0 + 1.2
+        ? 0
+        : T < t0 + 3.6
+          ? lerp(0, 1, ease(clamp((T - t0 - 1.2) / 0.8)))
+          : lerp(1, 2, ease(clamp((T - t0 - 3.6) / 0.8)));
+    return { born: clamp((T - t0) / 0.6), col };
+  });
+  const colX = (c: number) => 1150 - c * 300;
+  const ring = Array.from({ length: 5 }, (_, i) => {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2 + t * 0.12;
+    return { x: 190 + Math.cos(a) * 125, y: 290 + Math.sin(a) * 125 };
+  });
+  return (
+    <svg
+      viewBox="0 0 1400 560"
+      className="viz rtl-text"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <defs>
+        <GlowDefs id={id} std={5} />
+      </defs>
+      {/* task board */}
+      {COLS.map((c, i) => (
+        <g key={c}>
+          <rect
+            x={colX(i) - 130}
+            y={70}
+            width={260}
+            height={440}
+            rx={22}
+            fill="#071a40"
+            stroke={i === 2 ? GREEN : BLUE}
+            strokeOpacity={0.45}
+            strokeWidth={2}
+          />
+          <text
+            x={colX(i)}
+            y={110}
+            textAnchor="middle"
+            fontSize={22}
+            fontWeight={800}
+            fill={i === 2 ? GREEN : "#eaf4ff"}
+          >
+            {c}
+          </text>
+        </g>
+      ))}
+      {TASKS.map((task, i) => {
+        const p = pos[i];
+        if (p.born <= 0) return null;
+        const x = lerp(
+          colX(Math.floor(p.col)),
+          colX(Math.ceil(p.col)),
+          p.col - Math.floor(p.col),
+        );
+        const y = 150 + i * 112 - (1 - ease(p.born)) * 30;
+        const done = p.col > 1.95;
+        return (
+          <g
+            key={task.t}
+            transform={`translate(${x} ${y})`}
+            opacity={ease(p.born)}
+          >
+            <rect
+              x={-115}
+              y={0}
+              width={230}
+              height={92}
+              rx={16}
+              fill={done ? "#0e3a2a" : "#10295a"}
+              stroke={done ? GREEN : task.c}
+              strokeWidth={2.5}
+              filter={
+                p.col % 1 > 0.05 && p.col % 1 < 0.95
+                  ? `url(#${id}-glow)`
+                  : undefined
+              }
+            />
+            <text
+              x={100}
+              y={36}
+              textAnchor="end"
+              fontSize={19}
+              fontWeight={800}
+              fill="#f2f8ff"
+            >
+              {task.t}
+            </text>
+            <g transform="translate(-86 58)">
+              <circle
+                r={15}
+                fill="#0b1f45"
+                stroke={TEAM_COL[i + 1]}
+                strokeWidth={2}
+              />
+              <PersonIcon x={0} y={2} s={0.7} color={TEAM_COL[i + 1]} />
+            </g>
+            <text x={100} y={66} textAnchor="end" fontSize={14} fill="#9fb8d8">
+              משויכת לאיש צוות
+            </text>
+            {done && (
+              <g transform="translate(96 -2)">
+                <circle r={14} fill={GREEN} />
+                <path
+                  d="M-6 0 L-1 5 L7 -5"
+                  fill="none"
+                  stroke="#04132f"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
+          </g>
+        );
+      })}
+      {/* Group Practice: the team around the patient */}
+      <g>
+        <circle
+          cx={190}
+          cy={290}
+          r={160}
+          fill="none"
+          stroke={TEAL}
+          strokeOpacity={0.3}
+          strokeDasharray="6 10"
+        />
+        {ring.map((p, i) => (
+          <g key={i}>
+            <line
+              x1={p.x}
+              y1={p.y}
+              x2={190}
+              y2={290}
+              stroke={TEAM_COL[i]}
+              strokeOpacity={0.4}
+              strokeWidth={2}
+            />
+            <circle
+              cx={lerp(p.x, 190, (t * 0.5 + i / 5) % 1)}
+              cy={lerp(p.y, 290, (t * 0.5 + i / 5) % 1)}
+              r={4}
+              fill={TEAM_COL[i]}
+              filter={`url(#${id}-glow)`}
+            />
+            <circle
+              cx={p.x}
+              cy={p.y}
+              r={26}
+              fill="#0b1f45"
+              stroke={TEAM_COL[i]}
+              strokeWidth={2.5}
+            />
+            <PersonIcon x={p.x} y={p.y + 2} s={1.1} color={TEAM_COL[i]} />
+          </g>
         ))}
-      </div>
-    </div>
+        <circle
+          cx={190}
+          cy={290}
+          r={46}
+          fill={TEAL}
+          fillOpacity={0.2}
+          stroke={TEAL}
+          strokeWidth={3}
+          filter={`url(#${id}-glow)`}
+        />
+        <PersonIcon x={190} y={294} s={1.8} color="#eafffb" />
+        <text
+          x={190}
+          y={486}
+          textAnchor="middle"
+          fontSize={22}
+          fontWeight={800}
+          fill="#eaf4ff"
+        >
+          Group Practice
+        </text>
+        <text x={190} y={514} textAnchor="middle" fontSize={16} fill="#9fb8d8">
+          הצוות כולו סביב המטופל
+        </text>
+      </g>
+    </svg>
   );
 }

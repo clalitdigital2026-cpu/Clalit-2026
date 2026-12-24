@@ -4,6 +4,7 @@ import { products } from '../data/products';
 import { renderVisual } from '../visuals/registry';
 import { FullscreenButton } from './FullscreenButton';
 import { IconArrowNext, IconArrowPrev, IconGrid } from './Icons';
+import { initials } from './ProductCard';
 import logo from '../assets/brand/cto-logo.webp';
 
 interface Props {
@@ -63,6 +64,15 @@ export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onP
         </nav>
 
         <div className="page-top-left">
+          {p.architect && (
+            <div className="page-arch">
+              <span className="arch-av">{initials(p.architect)}</span>
+              <span className="page-arch-t">
+                <small>ארכיטקטורה</small>
+                <b>{p.architect}</b>
+              </span>
+            </div>
+          )}
           <div className="counter num" dir="ltr">
             <b>{String(index + 1).padStart(2, '0')}</b>
             <span>/ {total}</span>

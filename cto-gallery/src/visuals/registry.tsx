@@ -14,7 +14,7 @@ import { SmartImage } from '../components/SmartImage';
 import { VideoSlot } from '../components/VideoSlot';
 import { CureGazeDemo, CureIntro, CureJourney, CureStats } from '../chapters/CureChapters';
 import { HealthGateSim, NeteeraContactless, NeteeraFlow, NeteeraTech } from '../chapters/NeteeraChapters';
-import { ZenzapCard, ZenzapChat, ZenzapFlows, ZenzapSecure } from '../chapters/ZenzapChapters';
+import { ZenzapCard, ZenzapChat, ZenzapRecord, ZenzapTasks } from '../chapters/ZenzapChapters';
 import { StarlinkPhotos, StarlinkScene, StarlinkSky, StarlinkVoices, StarlinkWhere } from '../chapters/StarlinkChapters';
 
 /** Maps a visual key from the content file to the component that draws it. */
@@ -76,10 +76,10 @@ export function renderVisual(key: VisualKey, mode: VizMode, chapter?: Chapter): 
       return <ZenzapCard />;
     case 'zen-chat':
       return <ZenzapChat />;
-    case 'zen-flows':
-      return <ZenzapFlows />;
-    case 'zen-secure':
-      return <ZenzapSecure />;
+    case 'zen-record':
+      return <ZenzapRecord />;
+    case 'zen-tasks':
+      return <ZenzapTasks />;
     default:
       return <PendingViz mode={mode} />;
   }

@@ -38,8 +38,8 @@ export type VisualKey =
   | 'starlink-voices'
   | 'zen-card'
   | 'zen-chat'
-  | 'zen-flows'
-  | 'zen-secure';
+  | 'zen-record'
+  | 'zen-tasks';
 
 export interface Chapter {
   id: string;
@@ -71,6 +71,8 @@ export interface Product {
   size: 'feature' | 'wide' | 'single';
   cardVisual: VisualKey;
   pending?: boolean;
+  /** Architect assigned to the project, shown on the card and the product page */
+  architect?: string;
   chapters: Chapter[];
 }
 
@@ -87,6 +89,7 @@ export const comingSoon = (name: string): Chapter[] => [
 export const products: Product[] = [
   {
     id: 'nexus',
+    architect: 'אבירז שמואלוף',
     name: 'Nexus',
     kicker: 'דאטה בזמן אמת ו-EDA',
     tagline: 'שוברים את איי המידע: הזרמת נתונים בזמן אמת בין הקהילה, בתי החולים והדיגיטל',
@@ -226,6 +229,7 @@ export const products: Product[] = [
   },
   {
     id: 'xray',
+    architect: 'עופר בר',
     name: 'תמונת רנטגן ארגונית',
     kicker: 'מפת מערכות ותלויות',
     tagline: 'מפת Waze חיה של כל המערכות והתשתיות בכללית',
@@ -255,6 +259,7 @@ export const products: Product[] = [
   },
   {
     id: 'curesight',
+    architect: 'עופר בר',
     name: 'CureSight',
     kicker: 'טיפול דיגיטלי בעין עצלה',
     tagline: 'טיפול ביתי בעין עצלה באמצעות צפייה בתכני וידאו ומעקב אחר תנועות העיניים',
@@ -302,6 +307,7 @@ export const products: Product[] = [
   },
   {
     id: 'neteera',
+    architect: 'עופר בר',
     name: 'Neteera',
     kicker: 'ניטור מטופלים ללא מגע',
     tagline: 'ניטור דופק ונשימה ללא מגע, ללא מצלמה וללא חיבור למוניטור',
@@ -349,9 +355,10 @@ export const products: Product[] = [
   },
   {
     id: 'zenzap',
+    architect: 'עופר בר',
     name: 'Zenzap',
-    kicker: 'סוכני AI לבריאות',
-    tagline: 'סוכני AI שעובדים בצ׳אט פשוט',
+    kicker: 'תקשורת ארגונית מאובטחת',
+    tagline: 'תקשורת פנים ארגונית מאובטחת לצוותים קליניים ומקצועיים',
     accent: '#5aa9ff',
     accent2: '#2de2c4',
     area: 'zen',
@@ -360,35 +367,36 @@ export const products: Product[] = [
     chapters: [
       {
         id: 'chat',
-        label: 'סוכנים בצ׳אט',
-        title: 'סוכני AI לבריאות',
-        body: 'אם יודעים לשלוח הודעה, יודעים לעבוד עם סוכני AI: מקלידים, שולחים הודעה קולית או תמונה, והסוכן מבצע על פני ה-EMR, הכלים והצוותים.',
+        label: 'תקשורת בין צוותים',
+        title: 'תקשורת מאובטחת בין צוותים',
+        body: 'מערכת תקשורת פנים ארגונית מאובטחת, בדומה ל-WhatsApp, לצוותים קליניים ומקצועיים: התכתבות 1:1 ובקבוצות, שיתוף תמונות, סרטונים, סקרים ועוד.',
         visual: 'zen-chat',
         layout: 'wide',
-        note: 'מקור: zenzap.co · הדמיה להמחשה',
+        note: 'הדמיה להמחשה',
       },
       {
-        id: 'flows',
-        label: 'תהליכי עבודה',
-        title: 'מעדכון על מטופל לעבודה שהושלמה',
-        body: 'אוטומציה לכל תהליך עבודה.',
-        visual: 'zen-flows',
+        id: 'record',
+        label: 'מידע מהתיק הרפואי',
+        title: 'מידע מהתיק הרפואי, ישר לשיחה',
+        body: 'חיבור לתיקים הרפואיים ושיתוף המידע עם הצוות, בתוך השיחה.',
+        visual: 'zen-record',
         layout: 'wide',
-        note: 'מקור: zenzap.co',
+        note: 'הדמיה להמחשה. אין במסך מידע רפואי אמיתי.',
       },
       {
-        id: 'secure',
-        label: 'אבטחה ושליטה',
-        title: 'בטוח, בשליטה ובבעלות הארגון',
-        body: 'אתם מחליטים מה כל סוכן יכול לעשות ומי יכול לגשת אליו.',
-        visual: 'zen-secure',
+        id: 'tasks',
+        label: 'משימות ו-Group Practice',
+        title: 'משימות וטיפול צוותי',
+        body: 'ניהול ומעקב אחרי משימות, וטיפול במתודולוגיית Group Practice.',
+        visual: 'zen-tasks',
         layout: 'wide',
-        note: 'מקור: zenzap.co',
+        note: 'הדמיה להמחשה',
       },
     ],
   },
   {
     id: 'starlink',
+    architect: 'אביטל ינאי',
     name: 'Starlink',
     kicker: 'תקשורת לוויינית',
     tagline: 'לראשונה בכללית: מרפאה בדרום מחוברת דרך הלוויין',

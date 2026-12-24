@@ -11,6 +11,13 @@ interface Props {
   onOpen: (index: number) => void;
 }
 
+export const initials = (n: string) =>
+  n
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('');
+
 /** Bento card with pointer-following light, 3D tilt and a unique live visual. */
 export const ProductCard = forwardRef<HTMLButtonElement, Props>(function ProductCard({ product, index, spotlight, onOpen }, ref) {
   const inner = useRef<HTMLDivElement>(null);
@@ -57,6 +64,12 @@ export const ProductCard = forwardRef<HTMLButtonElement, Props>(function Product
         <div className="card-shade" />
         <div className="card-light" />
         <span className="card-num num">{String(index + 1).padStart(2, '0')}</span>
+        {product.architect && (
+          <span className="card-arch" title={`ארכיטקטורה: ${product.architect}`}>
+            <span className="arch-av">{initials(product.architect)}</span>
+            <span>{product.architect}</span>
+          </span>
+        )}
         <div className="card-text">
           <span className="card-kicker">{product.kicker}</span>
           <span className="card-name" dir="auto">
