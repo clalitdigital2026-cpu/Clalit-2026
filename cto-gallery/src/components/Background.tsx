@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { lite, pageSize, watchSize } from '../hooks/device';
 
 /**
  * Full-viewport animated backdrop: deep blue depth, flowing light ribbons in
@@ -15,20 +16,20 @@ export function Background({ intensity = 1 }: { intensity?: number }) {
     let w = 0;
     let h = 0;
     let raf = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = lite ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.5);
+    let skip = false;
 
     type P = { x: number; y: number; v: number; r: number; a: number; lane: number };
     let parts: P[] = [];
 
     const resize = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
+      ({ w, h } = pageSize());
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      parts = Array.from({ length: Math.round((w * h) / 16000) }, () => ({
+      parts = Array.from({ length: Math.round((w * h) / (lite ? 40000 : 16000)) }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
         v: 0.15 + Math.random() * 0.6,
@@ -38,7 +39,7 @@ export function Background({ intensity = 1 }: { intensity?: number }) {
       }));
     };
     resize();
-    window.addEventListener('resize', resize);
+    const stop = watchSize(resize);
 
     const ribbon = (t: number, baseY: number, amp: number, freq: number, speed: number, hueA: string, hueB: string, lines: number, alpha: number) => {
       const grad = ctx.createLinearGradient(0, 0, w, 0);
@@ -65,6 +66,12 @@ export function Background({ intensity = 1 }: { intensity?: number }) {
     };
 
     const draw = (ms: number) => {
+      // phones draw every other frame
+      skip = lite && !skip;
+      if (skip) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
       const t = ms / 1000;
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = 'lighter';
@@ -94,7 +101,7 @@ export function Background({ intensity = 1 }: { intensity?: number }) {
     raf = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
+      stop();
     };
   }, []);
 

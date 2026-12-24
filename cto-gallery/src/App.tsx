@@ -6,6 +6,7 @@ import { Home } from './components/Home';
 import { ProductPage } from './components/ProductPage';
 import { useIdle } from './hooks/useIdle';
 import { STAGE_H, STAGE_W, useStageScale } from './hooks/useStageScale';
+import { lite } from './hooks/device';
 
 type View = { p: number; c: number } | null;
 type Rect = { x: number; y: number; w: number; h: number };
@@ -34,7 +35,7 @@ export function App() {
     (i: number): Rect => {
       const el = cardRefs.current[i];
       const st = stageRef.current;
-      if (!el || !st) return FULL;
+      if (!el || !st || lite) return FULL;
       const a = el.getBoundingClientRect();
       const s = st.getBoundingClientRect();
       return { x: (a.left - s.left) / scale, y: (a.top - s.top) / scale, w: a.width / scale, h: a.height / scale };
@@ -135,7 +136,9 @@ export function App() {
           transform: `translate(-50%, -50%) scale(${scale})`,
         }}
       >
-        <Home attract={attract} dimmed={!!view} hidden={homeHidden && !!view} cardRefs={cardRefs} onOpen={open} />
+        {!(lite && homeHidden && view) && (
+          <Home attract={attract} dimmed={!!view} hidden={homeHidden && !!view} cardRefs={cardRefs} onOpen={open} />
+        )}
 
         <AnimatePresence custom={exitRect}>
           {view && (
@@ -143,13 +146,14 @@ export function App() {
               key="layer"
               className="layer"
               custom={exitRect}
-              initial={{ clipPath: clip(origin, 22) }}
-              animate={{ clipPath: clip(FULL, 0) }}
+              initial={lite ? { opacity: 0 } : { clipPath: clip(origin, 22) }}
+              animate={lite ? { opacity: 1 } : { clipPath: clip(FULL, 0) }}
               exit="exit"
-              variants={{ exit: (r: Rect) => ({ clipPath: clip(r, 22), opacity: 0.4 }) }}
-              transition={{ duration: 0.75, ease: [0.76, 0, 0.18, 1] }}
+              variants={{ exit: (r: Rect) => (lite ? { opacity: 0 } : { clipPath: clip(r, 22), opacity: 0.4 }) }}
+              transition={{ duration: lite ? 0.35 : 0.75, ease: [0.76, 0, 0.18, 1] }}
               onAnimationComplete={(def) => {
-                if (view && typeof def === 'object' && 'clipPath' in def && def.clipPath === clip(FULL, 0)) setHomeHidden(true);
+                if (!view || typeof def !== 'object') return;
+                if (lite ? 'opacity' in def && def.opacity === 1 : 'clipPath' in def && def.clipPath === clip(FULL, 0)) setHomeHidden(true);
               }}
             >
               <ProductPage

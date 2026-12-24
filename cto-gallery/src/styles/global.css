@@ -2713,3 +2713,46 @@ button:focus-visible {
   position: relative;
   font-weight: 700;
 }
+
+/* ---------------- lite: phones and tablets (hooks/device.ts) ----------------
+   Blurs, SVG glow filters and fixed boxes each keep a layer of their own in memory, and a rotation rebuilds
+   all of them at once. Here nearly everything is painted flat. Exhibition screens never get this. */
+html.lite {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+.lite .viewport {
+  position: absolute;
+}
+.lite .bg-glow,
+.lite .logo-halo,
+.lite .bg-grid {
+  display: none;
+}
+.lite .home.dim {
+  filter: none;
+  transform: none;
+  opacity: 0.3;
+}
+.lite .layer {
+  will-change: auto;
+}
+.lite *:not(.blur-layer *) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.lite svg *,
+.lite .card-inner,
+.lite .card-light {
+  filter: none !important;
+}
+.lite .card-inner {
+  transform: none !important;
+}
+.lite .card-light {
+  display: none;
+}
+html.lite,
+.lite body {
+  overflow: hidden;
+}

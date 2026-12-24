@@ -1,11 +1,13 @@
 import { media } from '../data/media';
+import { lite } from '../hooks/device';
 
 /** Plays a product video when present; otherwise an elegant "video coming" frame. */
 export function VideoSlot({ videoKey, title }: { videoKey?: string; title: string }) {
   const src = media(videoKey);
   if (src) {
     // muted by default: the kiosk never plays sound automatically
-    return <video className="video" src={src} controls muted playsInline loop autoPlay />;
+    // phones load the film only when it is played
+    return <video className="video" src={src} controls muted playsInline loop autoPlay={!lite} preload={lite ? 'none' : 'auto'} />;
   }
   return (
     <div className="video-ph">
