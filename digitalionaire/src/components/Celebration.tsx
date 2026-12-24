@@ -68,8 +68,9 @@ export function CelebrationLayer() {
     const ctx = canvas.getContext('2d')!;
     let parts: P[] = [];
     let raf = 0, running = false, last = 0;
+    let dpr = 1;
     const resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
       canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
@@ -78,7 +79,13 @@ export function CelebrationLayer() {
     const loop = (now: number) => {
       const dt = Math.min(0.04, (now - last) / 1000); last = now;
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      ctx.clearRect(0, 0, w, h);
+      // Clear in device pixels with a fresh identity transform. Safari skips clearRect while the current
+      // transform is non-invertible, which left confetti trails smeared over the questions.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       parts = parts.filter((p) => p.life < p.max && p.y < h + 40);
       for (const p of parts) {
         p.life += dt;
@@ -94,12 +101,13 @@ export function CelebrationLayer() {
         } else {
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
           if (p.kind === 1) { ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); }
-          else { ctx.scale(1, Math.cos(p.life * 8 + p.rot)); ctx.fillRect(-p.size, -p.size / 3, p.size * 2, p.size * 0.66); }
+          else { const flip = Math.cos(p.life * 8 + p.rot); ctx.scale(1, Math.abs(flip) < 0.08 ? (flip < 0 ? -0.08 : 0.08) : flip); ctx.fillRect(-p.size, -p.size / 3, p.size * 2, p.size * 0.66); }
           ctx.restore();
         }
       }
       ctx.globalAlpha = 1;
-      if (parts.length) raf = requestAnimationFrame(loop); else running = false;
+      if (parts.length) raf = requestAnimationFrame(loop);
+      else { running = false; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     };
     const l = (fn: (spawn: (p: P) => void, w: number, h: number) => void) => {
       fn((p) => parts.push(p), canvas.clientWidth, canvas.clientHeight);
