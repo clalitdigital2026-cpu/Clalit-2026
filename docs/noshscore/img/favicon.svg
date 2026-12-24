@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#F8F1E3"/>
+  <!-- fork tines rising from the stem of a serif "h" -->
+  <path d="M19.5 6v9.5M23.5 6v9.5M27.5 6v9.5" stroke="#242C29" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M18 14.5c0 4 2.2 6 4 6.6V44h-4v3h13v-3h-4V31c1.6-3 4.4-4.6 7-4.6 2.9 0 4 1.8 4 5.2V44h-3.6v3H46.4v-3H43V30.6c0-5.6-2.9-8.6-7.6-8.6-3.4 0-6.3 1.6-8.4 4.4V21.1c1.8-.6 4-2.6 4-6.6z" fill="#242C29"/>
+  <path d="M14 54c10-4 26-4 36-1" stroke="#D7272A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <circle cx="52" cy="44.5" r="3.6" fill="#D7272A"/>
+</svg>
