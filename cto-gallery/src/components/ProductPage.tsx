@@ -5,6 +5,7 @@ import { renderVisual } from '../visuals/registry';
 import { FullscreenButton } from './FullscreenButton';
 import { IconArrowNext, IconArrowPrev, IconGrid } from './Icons';
 import { initials } from './ProductCard';
+import { lite } from '../hooks/device';
 import logo from '../assets/brand/cto-logo.webp';
 
 interface Props {
@@ -89,10 +90,10 @@ export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onP
             key={`${p.id}-${ch.id}`}
             className={`chapter ${wide ? 'chapter-wide' : 'chapter-split'}`}
             custom={dir}
-            initial={{ opacity: 0, x: -60 * dir, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, x: 60 * dir, filter: 'blur(8px)' }}
-            transition={{ duration: 0.45, ease: EASE, delay: d0 }}
+            initial={lite ? { opacity: 0 } : { opacity: 0, x: -60 * dir, filter: 'blur(8px)' }}
+            animate={lite ? { opacity: 1 } : { opacity: 1, x: 0, filter: 'blur(0px)' }}
+            exit={lite ? { opacity: 0 } : { opacity: 0, x: 60 * dir, filter: 'blur(8px)' }}
+            transition={{ duration: lite ? 0.25 : 0.45, ease: EASE, delay: d0 }}
           >
             <div className="copy">
               <div className="copy-kicker">
@@ -115,7 +116,7 @@ export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onP
                 </ul>
               )}
             </div>
-            <motion.div className="stage-visual" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: d0 + 0.1, duration: 0.6, ease: EASE }}>
+            <motion.div className="stage-visual" initial={lite ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: d0 + 0.1, duration: 0.6, ease: EASE }}>
               <div className="stage-visual-inner">{renderVisual(ch.visual, 'hero', ch)}</div>
               {ch.note && <div className="visual-note">{ch.note}</div>}
             </motion.div>

@@ -3,4 +3,5 @@ dist
 # Product videos stay out of git while the repository is public
 src/assets/products/**/*.mp4
 src/assets/products/**/*.webm
+src/assets/products/**/video-poster.jpg
 dist-web
