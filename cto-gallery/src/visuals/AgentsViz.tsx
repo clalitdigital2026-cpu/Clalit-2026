@@ -16,7 +16,8 @@ export function AgentsViz({ mode }: VizProps) {
           <stop offset="1" stopColor="#2de2c4" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse id={`${id}-orbit`} cx={C.x} cy={C.y} rx={170} ry={120} fill="none" stroke="#2de2c4" strokeOpacity={0.25} strokeWidth={1.5} strokeDasharray="3 7" />
+      {/* a path, not an ellipse: Chrome's mpath only follows <path> elements */}
+      <path id={`${id}-orbit`} d={`M${C.x + 170} ${C.y} a170 120 0 1 1 -340 0 a170 120 0 1 1 340 0`} fill="none" stroke="#2de2c4" strokeOpacity={0.25} strokeWidth={1.5} strokeDasharray="3 7" />
       <ellipse cx={C.x} cy={C.y} rx={110} ry={76} fill="none" stroke="#8b9bff" strokeOpacity={0.25} strokeWidth={1.5} />
       <circle cx={C.x} cy={C.y} r={110} fill={`url(#${id}-core)`} />
 

@@ -3,7 +3,7 @@ import { media } from '../data/media';
 
 /**
  * Shows the original product picture when it exists in src/assets/products,
- * otherwise a technical illustration with a discreet "original image" tag.
+ * otherwise a technical illustration with a discreet "illustration" tag.
  */
 export function SmartImage({
   mediaKey,
@@ -32,7 +32,7 @@ export function SmartImage({
   return (
     <div className={`smart-img smart-img-fallback ${className}`} role="img" aria-label={alt}>
       {fallback}
-      {tag && <span className="img-tag">המחשה · תמונת המוצר המקורית תשולב כאן</span>}
+      {tag && <span className="img-tag">המחשה</span>}
     </div>
   );
 }
