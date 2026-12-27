@@ -39,7 +39,12 @@ export type VisualKey =
   | 'zen-card'
   | 'zen-chat'
   | 'zen-record'
-  | 'zen-tasks';
+  | 'zen-tasks'
+  | 'md-card'
+  | 'md-board'
+  | 'md-numbers'
+  | 'md-vectors'
+  | 'md-table';
 
 export interface Chapter {
   id: string;
@@ -229,7 +234,7 @@ export const products: Product[] = [
     accent: '#9be7ff',
     accent2: '#ffb547',
     area: 'xray',
-    size: 'wide',
+    size: 'single',
     cardVisual: 'xray',
     chapters: [
       {
@@ -439,12 +444,61 @@ export const products: Product[] = [
       },
     ],
   },
+  {
+    id: 'monday',
+    name: 'Monday',
+    kicker: 'ניהול פרויקטים ומשימות',
+    tagline: 'שקיפות מלאה וראייה רחבה של העשייה בחטיבה',
+    accent: '#fdbc00',
+    accent2: '#ff3d57',
+    area: 'monday',
+    size: 'single',
+    cardVisual: 'md-card',
+    chapters: [
+      {
+        id: 'board',
+        label: 'בורד אחד לכולם',
+        title: 'כולם יודעים מה מונח על השולחן',
+        body: 'חטיבת מערכות מידע ודיגיטל עוברת לניהול פרויקטים ומשימות ב-Monday. לא עוד כלי PPM, אלא פלטפורמת עבודה: שיתוף פעולה בין הצוותים, שקיפות מלאה מול השותפים העסקיים וראייה ברורה ורחבה של העשייה.',
+        visual: 'md-board',
+        layout: 'wide',
+        note: 'הדמיה להמחשה. השורות בבורד אינן משימות אמיתיות.',
+      },
+      {
+        id: 'numbers',
+        label: 'הבורד במספרים',
+        title: 'בורד המשימות של ארכיטקטי ה-CTO',
+        body: 'כל המשימות של קבוצת ה-CTO, והסטטוס של כל אחת מהן.',
+        visual: 'md-numbers',
+        layout: 'wide',
+        note: 'מקור: בורד משימות ארכיטקטים, קבוצת CTO · Monday · 27.12.2026',
+      },
+      {
+        id: 'vectors',
+        label: 'לפי וקטורים',
+        title: 'במה הארכיטקטים עובדים',
+        body: 'התפלגות המשימות לפי וקטורי העבודה ולפי סטטוס.',
+        visual: 'md-vectors',
+        layout: 'wide',
+        note: 'מקור: בורד משימות ארכיטקטים, קבוצת CTO · Monday · 27.12.2026',
+      },
+      {
+        id: 'table',
+        label: 'על השולחן',
+        title: 'מי מחכה לנו על השולחן',
+        body: 'משימות על השולחן מיחידות החטיבה, מהמוסדות ומהחברות הבנות.',
+        visual: 'md-table',
+        layout: 'wide',
+        note: 'מקור: בורד משימות ארכיטקטים, קבוצת CTO · Monday · 27.12.2026',
+      },
+    ],
+  },
 ];
 
 /** Bento layout: 6 columns x 4 rows, read right to left (RTL). */
 export const gridAreas = [
   '"nexus nexus ai ai cure cure"',
   '"nexus nexus agent cloud cure cure"',
-  '"star star xray xray neteera neteera"',
+  '"star star xray monday neteera neteera"',
   '"star star ident zen neteera neteera"',
 ].join(' ');

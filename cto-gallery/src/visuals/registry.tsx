@@ -15,6 +15,7 @@ import { VideoSlot } from '../components/VideoSlot';
 import { CureGazeDemo, CureIntro, CureJourney, CureStats } from '../chapters/CureChapters';
 import { HealthGateSim, NeteeraContactless, NeteeraFlow, NeteeraTech } from '../chapters/NeteeraChapters';
 import { ZenzapCard, ZenzapChat, ZenzapRecord, ZenzapTasks } from '../chapters/ZenzapChapters';
+import { MondayBoard, MondayCard, MondayNumbers, MondayTable, MondayVectors } from '../chapters/MondayChapters';
 import { StarlinkPhotos, StarlinkScene, StarlinkSky, StarlinkVoices, StarlinkWhere } from '../chapters/StarlinkChapters';
 
 /** Maps a visual key from the content file to the component that draws it. */
@@ -80,6 +81,16 @@ export function renderVisual(key: VisualKey, mode: VizMode, chapter?: Chapter): 
       return <ZenzapRecord />;
     case 'zen-tasks':
       return <ZenzapTasks />;
+    case 'md-card':
+      return <MondayCard />;
+    case 'md-board':
+      return <MondayBoard />;
+    case 'md-numbers':
+      return <MondayNumbers />;
+    case 'md-vectors':
+      return <MondayVectors />;
+    case 'md-table':
+      return <MondayTable />;
     default:
       return <PendingViz mode={mode} />;
   }
