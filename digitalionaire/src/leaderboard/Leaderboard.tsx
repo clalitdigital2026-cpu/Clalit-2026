@@ -169,7 +169,6 @@ export function Leaderboard() {
                         <div className="podium__dept">{e.departmentName}</div>
                         <div className="podium__score tabular">{formatPoints(e.score)}</div>
                         <div className="podium__meta">{e.correctCount}/{e.totalQuestions} נכונות · {formatDuration(e.timeMs)}</div>
-                        {e.isDemo && <span className="demo-tag">הדגמה</span>}
                       </>
                     ) : <div className="podium__empty">המקום הזה מחכה לך</div>}
                     <div className="podium__base"><span>{pos + 1}</span></div>
@@ -187,7 +186,7 @@ export function Leaderboard() {
                 <motion.div layout key={e.key} role="row" className={`board-row ${fresh.has(e.key) ? 'is-fresh' : ''} ${e.won ? 'is-million' : ''}`}
                   initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }} transition={{ type: 'spring', stiffness: 200, damping: 24 }}>
                   <span className="board-row__rank tabular">{e.rank}</span>
-                  <span className="board-row__name">{e.name}{e.isDemo && <span className="demo-tag">הדגמה</span>}</span>
+                  <span className="board-row__name">{e.name}</span>
                   <span className="board-row__dept">{e.departmentName}</span>
                   <span className="board-row__score tabular">{formatPoints(e.score)}</span>
                   <span className="tabular">{e.correctCount}/{e.totalQuestions}</span>

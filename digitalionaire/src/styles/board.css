@@ -46,7 +46,8 @@
 .podium__spot.is-fresh .podium__name { animation: fresh 1.5s ease-in-out 3; }
 @keyframes fresh { 50% { color: var(--green-hi); text-shadow: 0 0 20px var(--green-glow); } }
 
-.board-table { width: 100%; max-width: 1400px; justify-self: center; display: grid; gap: 6px; }
+.board-table { width: 100%; max-width: 1400px; justify-self: center; display: grid; gap: 6px; align-content: start; }
+.fit-stage .board-table { max-width: 1280px; } /* keeps clear of the scan-to-play card */
 .board-row { display: grid; grid-template-columns: 70px 1.4fr 1.2fr 1fr .7fr .8fr; align-items: center; gap: 10px; padding: 6px 18px; border-radius: 14px; background: rgba(4, 18, 43, .62); border: 1px solid rgba(111, 224, 255, .14); font-size: clamp(15px, calc(1.15 * var(--vw)), 23px); backdrop-filter: blur(6px); }
 .board-table--dept .board-row { grid-template-columns: 70px 1.5fr .8fr 1fr .8fr 1.5fr; }
 .board-row--head { background: none; border: 0; color: var(--ink-faint); font-size: 14px; padding-block: 2px; backdrop-filter: none; }
