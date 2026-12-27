@@ -2776,3 +2776,8 @@ html.lite,
   border-radius: 12px;
   background: rgba(2, 12, 38, 0.7);
 }
+
+.arch-avs {
+  display: flex;
+  gap: 4px;
+}

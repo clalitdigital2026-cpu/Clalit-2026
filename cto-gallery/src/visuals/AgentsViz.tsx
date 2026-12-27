@@ -8,7 +8,7 @@ export function AgentsViz({ mode }: VizProps) {
   const hero = mode === 'hero';
   const C = { x: hero ? 230 : 320, y: 210 };
   return (
-    <svg viewBox="0 0 640 420" className="viz" preserveAspectRatio="xMidYMid meet">
+    <svg viewBox="0 0 640 420" className="viz rtl-text" preserveAspectRatio="xMidYMid meet">
       <defs>
         <GlowDefs id={id} std={4} />
         <radialGradient id={`${id}-core`}>
@@ -50,10 +50,10 @@ export function AgentsViz({ mode }: VizProps) {
           {TASKS.map((t, i) => (
             <g key={t} transform={`translate(${430} ${110 + i * 95})`}>
               <g className={`task task-${i}`}>
-                <rect x={0} y={-30} width={196} height={60} rx={16} fill="#071f50" stroke="#2de2c4" strokeOpacity={0.6} strokeWidth={1.8} />
+                <rect x={-14} y={-30} width={210} height={60} rx={16} fill="#071f50" stroke="#2de2c4" strokeOpacity={0.6} strokeWidth={1.8} />
                 <circle cx={170} cy={0} r={14} fill="#2de2c4" opacity={0.18} />
                 <path d="M163 0 L168 6 L178 -6" fill="none" stroke="#6fe04c" strokeWidth={3} strokeLinecap="round" className="task-check" />
-                <text x={146} y={6} textAnchor="end" fontSize={17} fill="#e9fbff" fontWeight={600}>
+                <text x={76} y={6} textAnchor="middle" fontSize={17} fill="#e9fbff" fontWeight={600}>
                   {t}
                 </text>
               </g>

@@ -18,9 +18,13 @@ export const initials = (n: string) =>
     .slice(0, 2)
     .join('');
 
+export const archList = (a?: string | string[]): string[] => (a ? (Array.isArray(a) ? a : [a]) : []);
+export const archNames = (a: string[]): string => (a.length > 1 ? `${a.slice(0, -1).join(', ')} ו${a[a.length - 1]}` : a[0]);
+
 /** Bento card with pointer-following light, 3D tilt and a unique live visual. */
 export const ProductCard = forwardRef<HTMLButtonElement, Props>(function ProductCard({ product, index, spotlight, onOpen }, ref) {
   const inner = useRef<HTMLDivElement>(null);
+  const arch = archList(product.architect);
 
   const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -64,10 +68,16 @@ export const ProductCard = forwardRef<HTMLButtonElement, Props>(function Product
         <div className="card-shade" />
         <div className="card-light" />
         <span className="card-num num">{String(index + 1).padStart(2, '0')}</span>
-        {product.architect && (
-          <span className="card-arch" title={`ארכיטקטורה: ${product.architect}`}>
-            <span className="arch-av">{initials(product.architect)}</span>
-            <span>{product.architect}</span>
+        {arch.length > 0 && (
+          <span className="card-arch" title={`ארכיטקטורה: ${archNames(arch)}`}>
+            <span className="arch-avs">
+              {arch.map((a) => (
+                <span key={a} className="arch-av">
+                  {initials(a)}
+                </span>
+              ))}
+            </span>
+            <span>{product.size === 'single' && arch.length > 1 ? arch.map((a) => a.split(' ')[0]).join(' ו') : archNames(arch)}</span>
           </span>
         )}
         <div className="card-text">

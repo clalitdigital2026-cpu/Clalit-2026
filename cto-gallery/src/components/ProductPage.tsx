@@ -4,7 +4,7 @@ import { products } from '../data/products';
 import { renderVisual } from '../visuals/registry';
 import { FullscreenButton } from './FullscreenButton';
 import { IconArrowNext, IconArrowPrev, IconGrid } from './Icons';
-import { initials } from './ProductCard';
+import { archList, archNames, initials } from './ProductCard';
 import { lite } from '../hooks/device';
 import logo from '../assets/brand/cto-logo.webp';
 
@@ -24,6 +24,7 @@ const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onPrev, onProduct, onHome }: Props) {
   const p = products[index];
+  const arch = archList(p.architect);
   const ch = p.chapters[chapter];
   const total = products.length;
   const prevP = products[(index - 1 + total) % total];
@@ -65,12 +66,18 @@ export function ProductPage({ index, chapter, dir, first, onChapter, onNext, onP
         </nav>
 
         <div className="page-top-left">
-          {p.architect && (
+          {arch.length > 0 && (
             <div className="page-arch">
-              <span className="arch-av">{initials(p.architect)}</span>
+              <span className="arch-avs">
+                {arch.map((a) => (
+                  <span key={a} className="arch-av">
+                    {initials(a)}
+                  </span>
+                ))}
+              </span>
               <span className="page-arch-t">
                 <small>ארכיטקטורה</small>
-                <b>{p.architect}</b>
+                <b>{archNames(arch)}</b>
               </span>
             </div>
           )}

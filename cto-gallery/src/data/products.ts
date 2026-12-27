@@ -71,8 +71,8 @@ export interface Product {
   size: 'feature' | 'wide' | 'single';
   cardVisual: VisualKey;
   pending?: boolean;
-  /** Architect assigned to the project, shown on the card and the product page */
-  architect?: string;
+  /** Architects assigned to the project, shown on the card and the product page */
+  architect?: string | string[];
   chapters: Chapter[];
 }
 
@@ -175,14 +175,6 @@ export const products: Product[] = [
         points: ['סקירת פערים אוטומטית', 'שרטוטי ארכיטקטורה', 'ניתוב למסלול ירוק'],
         visual: 'agents',
       },
-      {
-        id: 'video',
-        label: 'הדגמה',
-        title: 'הסוכנים בפעולה',
-        body: 'סרטון ההדגמה יוצג כאן.',
-        visual: 'video',
-        video: 'agentic/video',
-      },
     ],
   },
   {
@@ -208,13 +200,14 @@ export const products: Product[] = [
   },
   {
     id: 'identity',
+    architect: ['אודי שטרנפלד', 'אביטל ינאי'],
     name: 'Identity Modernization',
     kicker: 'אסטרטגיית זהויות',
     tagline: 'זהות אחת חכמה ומאובטחת לכל עובד, מערכת וסוכן AI',
     accent: '#6fe04c',
     accent2: '#38d6ff',
-    area: 'ident',
-    size: 'single',
+    area: 'cure',
+    size: 'feature',
     cardVisual: 'identity',
     chapters: [
       {
@@ -265,8 +258,8 @@ export const products: Product[] = [
     tagline: 'טיפול ביתי בעין עצלה באמצעות צפייה בתכני וידאו ומעקב אחר תנועות העיניים',
     accent: '#4be3a0',
     accent2: '#38d6ff',
-    area: 'cure',
-    size: 'feature',
+    area: 'ident',
+    size: 'single',
     cardVisual: 'cure-card',
     chapters: [
       {
