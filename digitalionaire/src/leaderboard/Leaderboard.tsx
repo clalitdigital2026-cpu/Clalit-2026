@@ -90,9 +90,8 @@ export function Leaderboard() {
         top: list[0],
         list,
       }))
-      .filter((d) => d.players >= (cfg.minDeptParticipants || 1))
       .sort((a, b) => b.avg - a.avg || b.players - a.players);
-  }, [ranked, departments, cfg.minDeptParticipants]);
+  }, [ranked, departments]); // every department with at least one player is shown
 
   const deptPageSize = 10; // department cards: 5 x 2 on the big screen
   const deptPages = Math.max(1, Math.ceil(deptRows.length / deptPageSize));
@@ -229,7 +228,7 @@ export function Leaderboard() {
                   <div className="dept-card__avg tabular">{formatPoints(d.avg)}</div>
                   <div className="dept-card__label">ניקוד ממוצע</div>
                   <div className="dept-card__stats">
-                    <span><b className="tabular">{d.players}</b> משתתפים</span>
+                    <span>{d.players === 1 ? <>משתתף <b>אחד</b></> : <><b className="tabular">{d.players}</b> משתתפים</>}</span>
                     {d.millionaires > 0 && <span className="dept-card__mil">★ <b className="tabular">{d.millionaires}</b></span>}
                   </div>
                   <ol className="dept-card__players">
@@ -240,7 +239,7 @@ export function Leaderboard() {
                       </li>
                     ))}
                   </ol>
-                  {d.list.length > shown.length && <div className="dept-card__more">ועוד {d.list.length - shown.length} משתתפים</div>}
+                  {d.list.length > shown.length && <div className="dept-card__more">{d.list.length - shown.length === 1 ? 'ועוד משתתף אחד' : `ועוד ${d.list.length - shown.length} משתתפים`}</div>}
                 </motion.section>
               );
             })}
@@ -248,7 +247,7 @@ export function Leaderboard() {
           {deptPages > 1 && (
             <div className="board-pages">{Array.from({ length: deptPages }, (_, k) => <button key={k} className={k === deptPage ? 'is-on' : ''} onClick={() => setDeptPage(k)} aria-label={`עמוד ${k + 1}`} />)}</div>
           )}
-          {!deptRows.length && <div className="board-empty">עדיין אין מספיק משתתפים לדירוג מחלקות (מינימום {cfg.minDeptParticipants})</div>}
+          {!deptRows.length && <div className="board-empty">עוד אין תוצאות – איזו מחלקה תהיה הראשונה?</div>}
         </div>
       )}
 
