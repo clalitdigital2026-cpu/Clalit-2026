@@ -123,6 +123,16 @@ export function Leaderboard() {
   useEffect(() => { if (deptPage >= deptPages) setDeptPage(0); }, [deptPage, deptPages]);
 
   const top3 = ranked.slice(0, 3);
+  // ⚡ fastest player: lowest average time per correct answer, among players with at least 5 correct answers
+  const fastestKey = useMemo(() => {
+    let best: RankedEntry | null = null;
+    for (const e of ranked) {
+      if (e.correctCount < 5 || !(e.timeMs > 0)) continue;
+      if (!best || e.timeMs / e.correctCount < best.timeMs / best.correctCount) best = e;
+    }
+    return best?.key ?? null;
+  }, [ranked]);
+  const fastTag = (e: RankedEntry) => (e.key === fastestKey ? <span className="fast-tag" title="הממוצע הכי מהיר לתשובה">⚡ הכי מהיר</span> : null);
   const visibleRows = search ? rest : rest.slice(page * pageSize, page * pageSize + pageSize);
 
   return (
@@ -168,7 +178,8 @@ export function Leaderboard() {
                         <div className="podium__name">{e.name}{e.won && <span className="crown" title="דיגיטליונר"> ★</span>}</div>
                         <div className="podium__dept">{e.departmentName}</div>
                         <div className="podium__score tabular">{formatPoints(e.score)}</div>
-                        <div className="podium__meta">{e.correctCount}/{e.totalQuestions} נכונות · {formatDuration(e.timeMs)}</div>
+                        <div className="podium__time tabular">⏱ {formatDuration(e.timeMs)}{fastTag(e)}</div>
+                        <div className="podium__meta">{e.correctCount}/{e.totalQuestions} נכונות</div>
                       </>
                     ) : <div className="podium__empty">המקום הזה מחכה לך</div>}
                     <div className="podium__base"><span>{pos + 1}</span></div>
@@ -186,11 +197,11 @@ export function Leaderboard() {
                 <motion.div layout key={e.key} role="row" className={`board-row ${fresh.has(e.key) ? 'is-fresh' : ''} ${e.won ? 'is-million' : ''}`}
                   initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }} transition={{ type: 'spring', stiffness: 200, damping: 24 }}>
                   <span className="board-row__rank tabular">{e.rank}</span>
-                  <span className="board-row__name">{e.name}</span>
+                  <span className="board-row__name">{e.name}{fastTag(e)}</span>
                   <span className="board-row__dept">{e.departmentName}</span>
                   <span className="board-row__score tabular">{formatPoints(e.score)}</span>
                   <span className="tabular">{e.correctCount}/{e.totalQuestions}</span>
-                  <span className="tabular">{formatDuration(e.timeMs)}</span>
+                  <span className="board-row__time tabular">⏱ {formatDuration(e.timeMs)}</span>
                 </motion.div>
               ))}
             </AnimatePresence>

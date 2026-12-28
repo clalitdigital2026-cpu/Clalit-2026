@@ -35,6 +35,9 @@
 .podium__name { font-family: var(--font-display); font-weight: 900; font-size: clamp(20px, calc(2 * var(--vw)), 42px); color: #fff; line-height: 1.1; }
 .podium__spot--1 .podium__name { font-size: clamp(24px, calc(2.6 * var(--vw)), 54px); }
 .crown { color: var(--gold); }
+.podium__time { font-family: var(--font-display); font-weight: 800; color: var(--cyan-hi); font-size: clamp(16px, calc(1.35 * var(--vw)), 26px); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.board-row__time { font-weight: 800; color: var(--cyan-hi); }
+.fast-tag { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border-radius: 8px; font-family: var(--font-body, inherit); font-size: .62em; font-weight: 800; color: #04122B; background: linear-gradient(90deg, #FFE27A, #FFB020); vertical-align: middle; white-space: nowrap; }
 .podium__dept { color: var(--ink-dim); font-size: clamp(14px, calc(1.1 * var(--vw)), 21px); }
 .podium__score { font-family: var(--font-display); font-weight: 900; font-size: clamp(26px, calc(2.6 * var(--vw)), 56px); color: var(--medal); text-shadow: 0 0 24px color-mix(in srgb, var(--medal) 60%, transparent); }
 .podium__meta { color: var(--ink-faint); font-size: clamp(12px, calc(.9 * var(--vw)), 16px); margin-bottom: 8px; }
