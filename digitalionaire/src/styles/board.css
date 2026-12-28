@@ -93,3 +93,34 @@
   .fluid .podium__meta { display: none; }
   .fluid .board__logo { display: none; }
 }
+
+/* Department view: one card per department, its players listed underneath */
+.dept-grid-wrap { display: grid; gap: 14px; align-content: start; width: 100%; max-width: 1280px; min-width: 0; justify-self: center; }
+.dept-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px; }
+.dept-grid > .dept-card { flex: 0 0 calc((100% - 4 * 16px) / 5); min-width: 0; }
+.dept-card { --edge: rgba(111, 224, 255, .28); position: relative; display: grid; gap: 2px; padding: 14px 14px 12px; border-radius: 18px; text-align: center;
+  background: linear-gradient(180deg, rgba(10, 40, 84, .9), rgba(4, 18, 43, .88)); border: 1px solid var(--edge); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); backdrop-filter: blur(6px); }
+.dept-card--1 { --edge: rgba(255, 216, 107, .75); box-shadow: 0 0 34px rgba(255, 201, 74, .25), 0 10px 30px rgba(0, 0, 0, .35); }
+.dept-card--2 { --edge: rgba(201, 214, 227, .6); }
+.dept-card--3 { --edge: rgba(240, 168, 106, .6); }
+.dept-card__head { display: flex; align-items: center; gap: 8px; justify-content: center; min-height: 56px; }
+.dept-card__rank { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: 18px;
+  color: #04122B; background: radial-gradient(circle at 35% 30%, #fff, #9FD8EE 60%, #4F93B5); }
+.dept-card--1 .dept-card__rank { background: radial-gradient(circle at 35% 30%, #FFF6CF, #FFD86B 55%, #D9960E); }
+.dept-card--2 .dept-card__rank { background: radial-gradient(circle at 35% 30%, #fff, #C9D6E3 55%, #8C9BAA); }
+.dept-card--3 .dept-card__rank { background: radial-gradient(circle at 35% 30%, #FFE2C8, #F0A86A 55%, #A75B22); }
+.dept-card__name { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.15; color: #fff; text-align: start; overflow-wrap: anywhere; }
+.dept-card__avg { font-family: var(--font-display); font-weight: 900; font-size: 34px; line-height: 1.05; color: var(--green-hi); margin-top: 4px; }
+.dept-card--1 .dept-card__avg { color: var(--gold); }
+.dept-card__label { color: var(--ink-faint); font-size: 13px; font-weight: 600; }
+.dept-card__stats { display: flex; justify-content: center; gap: 12px; color: var(--ink-dim); font-size: 14px; margin: 6px 0 8px; }
+.dept-card__mil { color: var(--gold); }
+.dept-card__players { list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid rgba(111, 224, 255, .16); display: grid; gap: 4px; counter-reset: p; }
+.dept-card__players li { counter-increment: p; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 9px; background: rgba(255, 255, 255, .04); font-size: 15px; transition: background .6s; }
+.dept-card__players li::before { content: counter(p); color: var(--ink-faint); font-size: 12px; font-weight: 700; width: 14px; flex: none; }
+.dept-card__players li.is-fresh { background: rgba(61, 255, 162, .18); }
+.dept-card__pname { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.dept-card__pscore { color: var(--cyan-hi); font-weight: 800; font-size: 14px; }
+.dept-card__more { color: var(--ink-faint); font-size: 13px; margin-top: 4px; }
+.fluid .dept-grid > .dept-card { flex-basis: min(100%, 300px); }
+@media (max-width: 760px) { .fluid .dept-grid { gap: 10px; } .fluid .dept-grid > .dept-card { flex-basis: 100%; } }

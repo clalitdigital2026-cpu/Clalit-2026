@@ -13,6 +13,7 @@ import qrPlay from '../assets/qr-play.svg';
 const PLAY_URL_LABEL = 'clalitdigital2026-cpu.github.io/Clalit-2026/digitalionaire';
 
 type View = 'players' | 'departments';
+const DEPT_PLAYERS = 5; // participants listed under each department card
 interface Announcement { kind: 'leader' | 'million'; entry: LeaderboardEntry; id: number }
 
 export function Leaderboard() {
@@ -87,12 +88,13 @@ export function Leaderboard() {
         avg: Math.round(list.reduce((n, e) => n + e.score, 0) / list.length),
         millionaires: list.filter((e) => e.won).length,
         top: list[0],
+        list,
       }))
       .filter((d) => d.players >= (cfg.minDeptParticipants || 1))
       .sort((a, b) => b.avg - a.avg || b.players - a.players);
   }, [ranked, departments, cfg.minDeptParticipants]);
 
-  const deptPageSize = pageSize + 3; // department rows have no podium above them
+  const deptPageSize = 10; // department cards: 5 x 2 on the big screen
   const deptPages = Math.max(1, Math.ceil(deptRows.length / deptPageSize));
   const [deptPage, setDeptPage] = useState(0);
   const rotate = cfg.showDepartments && cfg.autoScroll;
@@ -212,20 +214,37 @@ export function Leaderboard() {
           )}
         </LayoutGroup>
       ) : (
-        <div className="board-table board-table--dept" role="table" aria-label="דירוג המחלקות">
-          <div className="board-row board-row--head" role="row">
-            <span>מקום</span><span>מחלקה</span><span>משתתפים</span><span>ניקוד ממוצע</span><span>דיגיטליונרים</span><span>המוביל/ה במחלקה</span>
+        <div className="dept-grid-wrap">
+          <div className="dept-grid" aria-label="דירוג המחלקות">
+            {deptRows.slice(deptPage * deptPageSize, deptPage * deptPageSize + deptPageSize).map((d, j) => {
+              const i = deptPage * deptPageSize + j;
+              const shown = d.list.slice(0, DEPT_PLAYERS);
+              return (
+                <motion.section layout key={d.id} className={`dept-card ${i < 3 ? `dept-card--${i + 1}` : ''}`}
+                  initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: j * 0.06, type: 'spring', stiffness: 180, damping: 20 }}>
+                  <header className="dept-card__head">
+                    <span className="dept-card__rank tabular">{i + 1}</span>
+                    <h3 className="dept-card__name">{d.name}</h3>
+                  </header>
+                  <div className="dept-card__avg tabular">{formatPoints(d.avg)}</div>
+                  <div className="dept-card__label">ניקוד ממוצע</div>
+                  <div className="dept-card__stats">
+                    <span><b className="tabular">{d.players}</b> משתתפים</span>
+                    {d.millionaires > 0 && <span className="dept-card__mil">★ <b className="tabular">{d.millionaires}</b></span>}
+                  </div>
+                  <ol className="dept-card__players">
+                    {shown.map((e) => (
+                      <li key={e.key} className={fresh.has(e.key) ? 'is-fresh' : ''}>
+                        <span className="dept-card__pname">{e.name}{e.won && <span className="crown"> ★</span>}</span>
+                        <span className="dept-card__pscore tabular">{formatPoints(e.score)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  {d.list.length > shown.length && <div className="dept-card__more">ועוד {d.list.length - shown.length} משתתפים</div>}
+                </motion.section>
+              );
+            })}
           </div>
-          {deptRows.slice(deptPage * deptPageSize, deptPage * deptPageSize + deptPageSize).map((d, j) => { const i = deptPage * deptPageSize + j; return (
-            <motion.div layout key={d.id} className="board-row" role="row" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: j * 0.05 }}>
-              <span className="board-row__rank tabular">{i + 1}</span>
-              <span className="board-row__name">{d.name}</span>
-              <span className="tabular">{d.players}</span>
-              <span className="board-row__score tabular">{formatPoints(d.avg)}</span>
-              <span className="tabular">{d.millionaires}</span>
-              <span>{d.top.name} · <span className="tabular">{formatPoints(d.top.score)}</span></span>
-            </motion.div>
-          ); })}
           {deptPages > 1 && (
             <div className="board-pages">{Array.from({ length: deptPages }, (_, k) => <button key={k} className={k === deptPage ? 'is-on' : ''} onClick={() => setDeptPage(k)} aria-label={`עמוד ${k + 1}`} />)}</div>
           )}
